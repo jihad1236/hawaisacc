@@ -27,8 +27,10 @@ class CustomPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final buttonColor = backgroundColor ?? (isDark ? AppColors.darkButtonColor : AppColors.primaryColor);
-    final buttonTextColor = textColor ?? AppColors.blackColor;
+    final buttonColor =
+        backgroundColor ??
+        (isDark ? AppColors.darkButtonColor : AppColors.primaryColor);
+    final buttonTextColor = textColor ?? AppColors.white;
 
     return Padding(
       padding: margin ?? EdgeInsets.zero,
