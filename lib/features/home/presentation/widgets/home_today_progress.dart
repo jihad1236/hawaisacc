@@ -16,55 +16,173 @@ class HomeTodayProgress extends StatelessWidget {
         return const _TodayProgressSkeleton();
       }
 
-      if (!controller.hasTodayProgress) {
-        return const _TodayProgressEmptyState();
-      }
-
-      final progress = controller.todayProgress.value!;
+      final progress = controller.todayProgress.value;
       final isDark = Theme.of(context).brightness == Brightness.dark;
-      final metrics = [
-        _TodayMetric(
-          value: progress.totalWorkouts.toString(),
-          label: 'Workouts',
-          icon: Icons.directions_run_outlined,
-          color: const Color(0xFF6C5CE7),
-          backgroundColor: const Color(0xFFECE9FF),
-          darkBackgroundColor: const Color(0xFF28234A),
-        ),
-        _TodayMetric(
-          value: _formatDuration(progress.avgDuration),
-          label: 'Minutes',
-          icon: Icons.timer_outlined,
-          color: const Color(0xFF1683E8),
-          backgroundColor: const Color(0xFFE5F2FF),
-          darkBackgroundColor: const Color(0xFF173754),
-        ),
-        _TodayMetric(
-          value: progress.totalSets.toString(),
-          label: 'Sets',
-          icon: Icons.layers_outlined,
-          color: const Color(0xFF00A878),
-          backgroundColor: const Color(0xFFE2F8F0),
-          darkBackgroundColor: const Color(0xFF143E38),
-        ),
-      ];
+      final calories = controller.caloriesBurnedDisplay.value.isNotEmpty
+          ? controller.caloriesBurnedDisplay.value
+          : '0';
+      final mins = progress?.avgDuration ?? 0;
+      final workouts = progress?.totalWorkouts ?? 0;
 
-      return AnimatedSize(
-        duration: const Duration(milliseconds: 420),
-        curve: Curves.easeOutCubic,
-        child: _TodayProgressCard(metrics: metrics, isDark: isDark),
+      return _DailyActivityCard(
+        calories: calories,
+        activeMins: mins.toString(),
+        workouts: workouts.toString(),
+        isDark: isDark,
       );
     });
   }
+}
 
-  String _formatDuration(int minutes) {
-    if (minutes < 60) return '${minutes}m';
+class _DailyActivityCard extends StatelessWidget {
+  const _DailyActivityCard({
+    required this.calories,
+    required this.activeMins,
+    required this.workouts,
+    required this.isDark,
+  });
 
-    final hours = minutes ~/ 60;
-    final remainingMinutes = minutes % 60;
-    return remainingMinutes == 0
-        ? '${hours}h'
-        : '${hours}h ${remainingMinutes}m';
+  final String calories;
+  final String activeMins;
+  final String workouts;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final borderColor =
+        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+    final dividerColor =
+        isDark ? const Color(0xFF2A3B58) : const Color(0xFFD0E0F4);
+    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final labelColor =
+        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 18.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          if (!isDark)
+            BoxShadow(
+              color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your Daily Activity',
+            style: TextStyle(
+              color: titleColor,
+              fontSize: 16.5.sp,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+          SizedBox(height: 14.h),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _DailyActivityMetric(
+                    icon: Icons.local_fire_department_rounded,
+                    value: calories,
+                    label: 'Calories',
+                    valueColor: titleColor,
+                    labelColor: labelColor,
+                  ),
+                ),
+                VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
+                Expanded(
+                  child: _DailyActivityMetric(
+                    icon: Icons.access_time_rounded,
+                    value: activeMins,
+                    label: 'Active mins',
+                    valueColor: titleColor,
+                    labelColor: labelColor,
+                  ),
+                ),
+                VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
+                Expanded(
+                  child: _DailyActivityMetric(
+                    icon: Icons.fitness_center_rounded,
+                    value: workouts,
+                    label: 'Workouts',
+                    valueColor: titleColor,
+                    labelColor: labelColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyActivityMetric extends StatelessWidget {
+  const _DailyActivityMetric({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.valueColor,
+    required this.labelColor,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color valueColor;
+  final Color labelColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFF1074DC), size: 26.sp),
+        SizedBox(width: 8.w),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w800,
+                  color: valueColor,
+                  height: 1.1,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w500,
+                  color: labelColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
