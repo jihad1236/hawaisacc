@@ -49,22 +49,40 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
 
-          // Bottom Text
+          // Bottom Text & Optional Loading Indicator
           Positioned(
             left: 0,
             right: 0,
             bottom: 50.h,
-            child: Center(
-              child: Text(
-                'by Ventyy Company',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.2,
-                  color: theme.colorScheme.onSurface,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Obx(
+                  () => controller.isCheckingSession.value
+                      ? Padding(
+                          padding: EdgeInsets.only(bottom: 14.h),
+                          child: SizedBox(
+                            width: 20.w,
+                            height: 20.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
-              ),
+                Text(
+                  'by Ventyy Company',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.2,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

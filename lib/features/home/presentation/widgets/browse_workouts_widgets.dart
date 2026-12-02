@@ -2,10 +2,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/common/widgets/app_gradient_button.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
 import 'package:hawiisaac/core/utils/constants/colors.dart';
+import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/home/controller/browse_workouts_controller.dart';
 import 'package:hawiisaac/features/home/model/browse_workout_item.dart';
+import 'package:hawiisaac/features/home/presentation/screens/browse_workouts_screen.dart';
+import 'package:hawiisaac/routes/app_routes.dart';
 
 class BrowseWorkoutsIntro extends StatelessWidget {
   const BrowseWorkoutsIntro({super.key});
@@ -13,31 +17,349 @@ class BrowseWorkoutsIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor = isDark
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF536580);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 14.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Find your next workout',
-            style: TextStyle(
-              color: isDark ? Colors.white : const Color(0xFF111111),
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 32.h),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: navyColor,
+                      size: 20.sp,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Get.key.currentState?.canPop() ?? false) {
+                        Get.back();
+                      } else if (Get.isRegistered<
+                        BottomNavigationController
+                      >()) {
+                        Get.find<BottomNavigationController>().changeTab(0);
+                      }
+                    },
+                  ),
+                  Expanded(
+                    child: Text(
+                      'New to Fitness?',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: navyColor,
+                        fontSize: 21.sp,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      if (Get.isRegistered<BottomNavigationController>()) {
+                        Get.find<BottomNavigationController>().changeTab(4);
+                      } else {
+                        Get.toNamed(AppRoute.getProfileScreen());
+                      }
+                    },
+                    child: Container(
+                      width: 40.w,
+                      height: 40.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark
+                            ? const Color(0xFF1E2D45)
+                            : const Color(0xFFE2EEFC),
+                      ),
+                      child: Icon(
+                        Icons.person_rounded,
+                        color: const Color(0xFF1074DC),
+                        size: 21.sp,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                child: Text(
+                  "Whether you're starting out at the gym or prefer exercising from home, we have a workout programme to help you get started, build confidence, and reach your fitness goals.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: mutedColor,
+                    fontSize: 13.5.sp,
+                    height: 1.5,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              _WorkoutPlanIntroCard(
+                title: 'Gym Workout Plan',
+                badge: 'Equipment & Weights',
+                meta: '4-Day Split • Guided Sets',
+                subtitle:
+                    'Follow our structured gym workout programme designed for steady strength gains.',
+                buttonLabel: 'View Gym Plan',
+                icon: Icons.fitness_center_rounded,
+                imageUrl:
+                    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80',
+                fallbackAsset: 'assets/images/img_workout.webp',
+                isDark: isDark,
+                onTap: () => Get.to(() => const BrowseWorkoutsScreen()),
+              ),
+              SizedBox(height: 18.h),
+              _WorkoutPlanIntroCard(
+                title: 'Home Workout Plan',
+                badge: 'Minimal Equipment',
+                meta: '20–35 mins • Bodyweight',
+                subtitle:
+                    'Follow our structured home workout programme to stay consistent anywhere.',
+                buttonLabel: 'View Home Plan',
+                icon: Icons.home_rounded,
+                imageUrl:
+                    'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80',
+                fallbackAsset: 'assets/images/img_progress.webp',
+                isDark: isDark,
+                onTap: () => Get.to(() => const BrowseWorkoutsScreen()),
+              ),
+            ],
           ),
-          SizedBox(height: 5.h),
-          Text(
-            'Choose a body part and train with purpose.',
-            style: TextStyle(
-              color: isDark ? const Color(0xFF9DA9BC) : const Color(0xFF727B8A),
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w500,
-            ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkoutPlanIntroCard extends StatelessWidget {
+  const _WorkoutPlanIntroCard({
+    required this.title,
+    required this.badge,
+    required this.meta,
+    required this.subtitle,
+    required this.buttonLabel,
+    required this.icon,
+    required this.imageUrl,
+    required this.fallbackAsset,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final String title;
+  final String badge;
+  final String meta;
+  final String subtitle;
+  final String buttonLabel;
+  final IconData icon;
+  final String imageUrl;
+  final String fallbackAsset;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final borderColor = isDark
+        ? const Color(0xFF23324B)
+        : const Color(0xFFDCE8F8);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor = isDark
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF536580);
+
+    return Material(
+      color: cardColor,
+      borderRadius: BorderRadius.circular(22.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22.r),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22.r),
+            border: Border.all(color: borderColor),
+            boxShadow: [
+              if (!isDark)
+                BoxShadow(
+                  color: const Color(0xFF1074DC).withValues(alpha: 0.09),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
+                ),
+            ],
           ),
-        ],
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 175.h,
+                    child: CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => AppShimmer(
+                        child: Container(
+                          color: isDark
+                              ? const Color(0xFF1E2D45)
+                              : const Color(0xFFE5EFFA),
+                        ),
+                      ),
+                      errorWidget: (_, _, _) => Image.asset(
+                        fallbackAsset,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+                          child: Icon(
+                            icon,
+                            size: 52.sp,
+                            color: const Color(0xFF1074DC),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0.0, 0.5, 1.0],
+                          colors: [
+                            Colors.black.withValues(alpha: 0.12),
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.65),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14.w,
+                    top: 12.h,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 11.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 13.sp,
+                            color: const Color(0xFF1074DC),
+                          ),
+                          SizedBox(width: 5.w),
+                          Text(
+                            badge,
+                            style: TextStyle(
+                              fontSize: 11.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0B2253),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14.w,
+                    right: 14.w,
+                    bottom: 12.h,
+                    child: Text(
+                      meta,
+                      style: TextStyle(
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.92),
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: EdgeInsets.all(16.r),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 46.w,
+                          height: 46.w,
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF1E2D45)
+                                : const Color(0xFFE8F2FD),
+                            borderRadius: BorderRadius.circular(14.r),
+                          ),
+                          child: Icon(
+                            icon,
+                            color: const Color(0xFF1074DC),
+                            size: 24.sp,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: TextStyle(
+                                  fontSize: 17.5.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: navyColor,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                subtitle,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: mutedColor,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 16.h),
+                    AppGradientButton(
+                      text: buttonLabel,
+                      trailingIcon: Icons.arrow_forward_rounded,
+                      height: 48.h,
+                      onTap: onTap,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -51,58 +373,53 @@ class BrowseWorkoutsFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final containerBg = isDark
+        ? const Color(0xFF131C2B)
+        : const Color(0xFFE4EFFB);
+    final inactiveText = isDark
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF0B2253);
 
-    return SizedBox(
-      height: 42.h,
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.all(4.r),
+      height: 46.h,
+      decoration: BoxDecoration(
+        color: containerBg,
+        borderRadius: BorderRadius.circular(30.r),
+      ),
       child: Obx(() {
-        // Read the observable in this builder scope. Reading it only from
-        // ListView's itemBuilder makes GetX report an improper Obx usage.
         final selectedIndex = controller.selectedFilterIndex.value;
 
         return ListView.separated(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
           scrollDirection: Axis.horizontal,
           itemCount: controller.filters.length,
-          separatorBuilder: (_, _) => SizedBox(width: 8.w),
+          separatorBuilder: (_, _) => SizedBox(width: 4.w),
           itemBuilder: (context, index) {
             final filter = controller.filters[index];
             final isSelected = selectedIndex == index;
 
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primaryColor
-                    : (isDark
-                          ? const Color(0xFF1A2230)
-                          : const Color(0xFFF4F5F7)),
-                borderRadius: BorderRadius.circular(22.r),
-                border: Border.all(
+            return GestureDetector(
+              onTap: () => controller.selectFilter(index),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primaryColor
-                      : (isDark
-                            ? const Color(0xFF2B384D)
-                            : const Color(0xFFE4E7EC)),
+                      ? const Color(0xFF1074DC)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(22.r),
-                onTap: () => controller.selectFilter(index),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 15.w),
-                  child: Center(
-                    child: Text(
-                      filter.label,
-                      style: TextStyle(
-                        color: isSelected
-                            ? const Color(0xFF062126)
-                            : (isDark ? Colors.white : const Color(0xFF5F6877)),
-                        fontSize: 12.5.sp,
-                        fontWeight: isSelected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                      ),
+                child: Center(
+                  child: Text(
+                    filter.label,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : inactiveText,
+                      fontSize: 13.5.sp,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                     ),
                   ),
                 ),
@@ -188,31 +505,34 @@ class BrowseWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF171D28) : Colors.white;
-    final titleColor = isDark ? Colors.white : const Color(0xFF17202A);
+    final cardColor = isDark
+        ? const Color(0xFF131C2B)
+        : const Color(0xFFEFF5FC);
+    final borderColor = isDark
+        ? const Color(0xFF23324B)
+        : const Color(0xFFDCE8F8);
+    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
     final secondaryColor = isDark
-        ? const Color(0xFF9DA9BC)
-        : const Color(0xFF778190);
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF475B7D);
 
     return Material(
       color: cardColor,
-      borderRadius: BorderRadius.circular(20.r),
+      borderRadius: BorderRadius.circular(18.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(18.r),
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: isDark ? const Color(0xFF29364A) : const Color(0xFFE8EBF0),
-            ),
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: borderColor),
             boxShadow: [
               if (!isDark)
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.045),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
                 ),
             ],
           ),
@@ -230,45 +550,55 @@ class BrowseWorkoutCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: titleColor,
-                        fontSize: 15.sp,
+                        fontSize: 15.5.sp,
                         fontWeight: FontWeight.w800,
                         height: 1.15,
                       ),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: 4.h),
                     Text(
-                      workout.metaDisplay,
-                      maxLines: 1,
+                      workout.targetMuscles.isNotEmpty
+                          ? workout.targetMuscles.take(2).join(', ')
+                          : workout.metaDisplay,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: secondaryColor,
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (workout.targetMuscles.isNotEmpty) ...[
-                      SizedBox(height: 7.h),
-                      Text(
-                        workout.targetMuscles.take(2).join(' • '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: 10.5.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
-              SizedBox(width: 6.w),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 15.sp,
-                color: isDark
-                    ? const Color(0xFF73819A)
-                    : const Color(0xFF9AA3AF),
+              SizedBox(width: 8.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1E2D45)
+                      : const Color(0xFFDCECFB),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'VIEW WORKOUT',
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF1074DC),
+                      ),
+                    ),
+                    SizedBox(width: 4.w),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 13.sp,
+                      color: const Color(0xFF1074DC),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

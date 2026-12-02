@@ -2,10 +2,11 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/common/widgets/app_gradient_button.dart';
 import 'package:hawiisaac/core/utils/constants/colors.dart';
-import 'package:hawiisaac/features/authentication/widgets/custom_primary_button.dart';
-import 'package:hawiisaac/features/authentication/widgets/custom_secondary_button.dart';
+import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/scan/controller/scan_equipment.dart';
+import 'package:hawiisaac/routes/app_routes.dart';
 
 class ScanEquipmentView extends StatefulWidget {
   const ScanEquipmentView({super.key});
@@ -43,74 +44,138 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
 
     return Scaffold(
-      backgroundColor: isDark ? null : AppColors.white,
-      appBar: _buildAppBar(context, isDark),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: 132.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(isDark),
+              SizedBox(height: 16.h),
+              _cameraCard(context),
+              SizedBox(height: 16.h),
+              _scanButton(),
+              SizedBox(height: 10.h),
+              Center(
+                child: Obx(
+                  () => Text(
+                    controller.isProcessingScan.value
+                        ? 'Analyzing equipment...'
+                        : 'Position the equipment inside the frame',
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: isDark
+                          ? const Color(0xFF9FB0CA)
+                          : const Color(0xFF0B2253),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 18.h),
+              _buildIdentifiedAndSuggestions(isDark),
+              SizedBox(height: 16.h),
+              _viewSuggestedWorkoutsButton(isDark),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(bool isDark) {
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor =
+        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+
+    return Column(
+      children: [
+        Row(
           children: [
-            SizedBox(height: 12.h),
-            _cameraCard(context),
-            SizedBox(height: 28.h),
-            _scanButton(),
-            SizedBox(height: 12.h),
-            _manualButton(),
-            SizedBox(height: 24.h),
+            IconButton(
+              onPressed: controller.onBackTapped,
+              icon: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 20.sp,
+                color: navyColor,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+            Expanded(
+              child: Text(
+                'Scan Equipment',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.w800,
+                  color: navyColor,
+                ),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                if (Get.isRegistered<BottomNavigationController>()) {
+                  Get.find<BottomNavigationController>().changeTab(4);
+                } else {
+                  Get.toNamed(AppRoute.getProfileScreen());
+                }
+              },
+              child: Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? const Color(0xFF1E2D45)
+                      : const Color(0xFFE0EEFC),
+                ),
+                child: Icon(
+                  Icons.person_rounded,
+                  color: const Color(0xFF1074DC),
+                  size: 22.sp,
+                ),
+              ),
+            ),
           ],
         ),
-      ),
+        SizedBox(height: 2.h),
+        Text(
+          'Get AI workout suggestions',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13.5.sp,
+            color: mutedColor,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
-
-  // ─── Fixed Header (Figma Topbar: Node 1:3156) ─────────────────────
-
-  PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark) {
-    final contentColor = isDark ? AppColors.white : AppColors.blackColor;
-    final bgColor = isDark ? null : AppColors.white;
-
-    return AppBar(
-      backgroundColor: bgColor,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: true,
-      leading: IconButton(
-        onPressed: controller.onBackTapped,
-        icon: Icon(
-          Icons.arrow_back_ios_new,
-          size: 20.sp,
-          color: contentColor,
-        ),
-      ),
-      title: Text(
-        'Scan equipment',
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.bold,
-          color: contentColor,
-        ),
-      ),
-    );
-  }
-
-  // ─── Camera Card (Figma Frame 61: Node 1:3162) ─────────────────────
 
   Widget _cameraCard(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
       width: double.infinity,
-      height: 380.h,
+      height: 250.h,
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0A0A),
-        borderRadius: BorderRadius.circular(8.r),
+        color: const Color(0xFF0E1522),
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1074DC).withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Camera Preview
           Obx(() {
             if (controller.isCameraInitialized.value &&
                 controller.cameraController != null) {
@@ -128,41 +193,10 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
               );
             }
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryColor),
+              child: CircularProgressIndicator(color: Color(0xFF1074DC)),
             );
           }),
-
-          // Figma Frame 60 (Node 1:3163): 258w x 264h Corner Brackets & Scan Line
-          Positioned(
-            top: 46.h,
-            left: 0,
-            right: 0,
-            child: Center(child: _scanFrame()),
-          ),
-
-          // Figma Text (Node 1:3172): "Hold steady - scanning"
-          Positioned(
-            bottom: 18.h,
-            left: 16.w,
-            right: 16.w,
-            child: Obx(
-              () => Center(
-                child: Text(
-                  controller.isProcessingScan.value
-                      ? 'Analyzing equipment...'
-                      : 'Hold steady - scanning',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Processing Overlay
+          Center(child: _scanFrame()),
           Obx(() {
             if (!controller.isProcessingScan.value) {
               return const SizedBox.shrink();
@@ -174,14 +208,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(
-                    color: AppColors.primaryColor,
-                  ),
-                  SizedBox(height: 16.h),
+                  const CircularProgressIndicator(color: Colors.white),
+                  SizedBox(height: 14.h),
                   Text(
                     'Scanning equipment...',
                     style: TextStyle(
-                      fontSize: 15.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -195,21 +227,18 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
     );
   }
 
-  // ─── Scan Frame (Figma Frame 60: Node 1:3163: 258w x 264h) ────────
-
   Widget _scanFrame() {
-    final frameWidth = 258.w;
-    final frameHeight = 264.h;
-    final bracketSize = 35.w;
-    final lineWidth = 200.5.w;
-    const strokeWidth = 3.0;
+    final frameWidth = 280.w;
+    final frameHeight = 200.h;
+    final bracketSize = 34.w;
+    final lineWidth = 220.w;
+    const strokeWidth = 3.5;
 
     return SizedBox(
       width: frameWidth,
       height: frameHeight,
       child: Stack(
         children: [
-          // Top-Left Bracket (Figma Vector 2)
           Positioned(
             top: 0,
             left: 0,
@@ -220,14 +249,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: true,
                   isLeft: true,
-                  color: AppColors.primaryColor,
+                  color: Colors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
             ),
           ),
-
-          // Top-Right Bracket (Figma Vector 3)
           Positioned(
             top: 0,
             right: 0,
@@ -238,14 +265,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: true,
                   isLeft: false,
-                  color: AppColors.primaryColor,
+                  color: Colors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
             ),
           ),
-
-          // Bottom-Left Bracket (Figma Vector 4)
           Positioned(
             bottom: 0,
             left: 0,
@@ -256,14 +281,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: false,
                   isLeft: true,
-                  color: AppColors.primaryColor,
+                  color: Colors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
             ),
           ),
-
-          // Bottom-Right Bracket (Figma Vector 5)
           Positioned(
             bottom: 0,
             right: 0,
@@ -274,21 +297,17 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: false,
                   isLeft: false,
-                  color: AppColors.primaryColor,
+                  color: Colors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
             ),
           ),
-
-          // Animated Scanning Line (Figma Vector 6: 200.5px centered)
           _scanLine(frameHeight, lineWidth, (frameWidth - lineWidth) / 2),
         ],
       ),
     );
   }
-
-  // ─── Animated Scan Line (Figma Vector 6) ───────────────────────────
 
   Widget _scanLine(double frameHeight, double lineWidth, double leftOffset) {
     return AnimatedBuilder(
@@ -309,48 +328,183 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 Colors.transparent,
               ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryColor.withValues(alpha: 0.7),
-                blurRadius: 6,
-                spreadRadius: 1,
-              ),
-            ],
           ),
         ),
       ),
     );
   }
 
-  // ─── Action Buttons ───────────────────────────────────────────────
-
   Widget _scanButton() {
     return Obx(
-      () => CustomPrimaryButton(
-        text: 'Scan',
-        onTap: controller.onScanNow,
-        isLoading: controller.isProcessingScan.value,
+      () => AppGradientButton(
+        text: 'SCAN EQUIPMENT',
+        leadingIcon: Icons.camera_alt_rounded,
+        iconSize: 22.sp,
+        fontSize: 15.sp,
+        letterSpacing: 0.4,
         height: 52.h,
-        borderRadius: 12,
-        margin: EdgeInsets.symmetric(horizontal: 16.w),
+        isLoading: controller.isProcessingScan.value,
+        onTap: controller.onScanNow,
       ),
     );
   }
 
-  Widget _manualButton() {
-    return Obx(
-      () => CustomSecondaryButton(
-        text: 'Choose equipment manually',
+  Widget _buildIdentifiedAndSuggestions(bool isDark) {
+    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor =
+        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF536580);
+
+    return Obx(() {
+      final hasIdentified = controller.identifiedEquipmentName.value.isNotEmpty;
+      final equipmentTitle = hasIdentified
+          ? controller.identifiedEquipmentName.value
+          : 'Ready to scan';
+      final suggestions = controller.suggestedExerciseNames;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(color: borderColor),
+              boxShadow: [
+                if (!isDark)
+                  BoxShadow(
+                    color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48.w,
+                  height: 48.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: hasIdentified
+                        ? (isDark
+                              ? const Color(0xFF10382B)
+                              : const Color(0xFFBDF0D8))
+                        : (isDark
+                              ? const Color(0xFF1E2D45)
+                              : const Color(0xFFE0EEFC)),
+                  ),
+                  child: Icon(
+                    hasIdentified
+                        ? Icons.check_rounded
+                        : Icons.center_focus_strong_rounded,
+                    color: hasIdentified
+                        ? (isDark
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFF0D6E48))
+                        : const Color(0xFF1074DC),
+                    size: 26.sp,
+                  ),
+                ),
+                SizedBox(width: 14.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hasIdentified
+                            ? 'Equipment identified'
+                            : 'AI Equipment Scanner',
+                        style: TextStyle(
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: mutedColor,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        equipmentTitle,
+                        style: TextStyle(
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w800,
+                          color: navyColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (suggestions.isNotEmpty) ...[
+            SizedBox(height: 18.h),
+            Text(
+              'Suggested exercises:',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w800,
+                color: navyColor,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            ...suggestions.map(
+              (exerciseName) => Padding(
+                padding: EdgeInsets.only(bottom: 7.h),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7.w,
+                      height: 7.w,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0xFF1074DC),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Text(
+                        exerciseName,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w500,
+                          color: navyColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+    });
+  }
+
+  Widget _viewSuggestedWorkoutsButton(bool isDark) {
+    return Obx(() {
+      final hasMatched = controller.lastMatchedArguments != null;
+      return AppGradientButton(
+        text: hasMatched
+            ? 'VIEW SUGGESTED WORKOUTS'
+            : 'CHOOSE EQUIPMENT MANUALLY',
+        trailingIcon: Icons.arrow_forward_rounded,
+        height: 52.h,
+        letterSpacing: 0.4,
+        backgroundColor: hasMatched
+            ? null
+            : (isDark ? const Color(0xFF1E2D45) : const Color(0xFFE4EFFB)),
+        textColor: hasMatched ? Colors.white : const Color(0xFF1074DC),
+        showShadow: hasMatched,
         onTap: controller.isProcessingScan.value
             ? null
-            : controller.onChooseManually,
-        height: 52.h,
-        borderRadius: 12,
-        backgroundColor: const Color(0xFF1A1A1A),
-        textColor: Colors.white,
-        margin: EdgeInsets.symmetric(horizontal: 16.w),
-      ),
-    );
+            : controller.openSuggestedWorkouts,
+      );
+    });
   }
 }
 

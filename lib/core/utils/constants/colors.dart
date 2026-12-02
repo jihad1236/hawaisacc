@@ -5,7 +5,7 @@ class AppColors {
   AppColors._();
 
   // Brand Colors
-  static const Color primaryColor = Color(0xff00E5FF);
+  static const Color primaryColor = const Color(0xFF1074DC);
 
   static Color get secondaryColor =>
       Get.isDarkMode ? const Color(0xffEAEAEA) : const Color(0xff1A1A1A);

@@ -89,9 +89,10 @@ class SubscriptionStatusResponse {
       subscription: subJson is Map<String, dynamic>
           ? UserSubscriptionDetails.fromJson(subJson)
           : (subJson is Map
-              ? UserSubscriptionDetails.fromJson(
-                  Map<String, dynamic>.from(subJson))
-              : null),
+                ? UserSubscriptionDetails.fromJson(
+                    Map<String, dynamic>.from(subJson),
+                  )
+                : null),
     );
   }
 }
@@ -258,9 +259,10 @@ class RestorePurchasesResponse {
       subscription: subJson is Map<String, dynamic>
           ? UserSubscriptionDetails.fromJson(subJson)
           : (subJson is Map
-              ? UserSubscriptionDetails.fromJson(
-                  Map<String, dynamic>.from(subJson))
-              : null),
+                ? UserSubscriptionDetails.fromJson(
+                    Map<String, dynamic>.from(subJson),
+                  )
+                : null),
     );
   }
 }

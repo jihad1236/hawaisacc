@@ -16,10 +16,6 @@ class LoginController extends GetxController {
   final GoogleAuthDebugService _googleAuthDebugService =
       GoogleAuthDebugService();
 
-  // Text Controllers
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-
   // Form Key
   final formKey = GlobalKey<FormState>();
 
@@ -28,13 +24,6 @@ class LoginController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isAppleLoading = false.obs;
   final RxBool isGoogleLoading = false.obs;
-
-  @override
-  void onClose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.onClose();
-  }
 
   void togglePasswordVisibility() =>
       isPasswordVisible.value = !isPasswordVisible.value;
@@ -56,7 +45,10 @@ class LoginController extends GetxController {
     return null;
   }
 
-  Future<void> onLogin() async {
+  Future<void> onLogin({
+    required String email,
+    required String password,
+  }) async {
     if (!formKey.currentState!.validate()) return;
 
     FocusManager.instance.primaryFocus?.unfocus();
@@ -66,8 +58,8 @@ class LoginController extends GetxController {
     try {
       final response = await _loginService.login(
         LoginRequest(
-          email: emailController.text.trim(),
-          password: passwordController.text,
+          email: email.trim(),
+          password: password,
         ),
       );
       final saved = await StorageService.saveAuthSession(response);
