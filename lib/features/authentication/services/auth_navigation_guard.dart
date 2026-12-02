@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/services/storage_service.dart';
+import 'package:hawiisaac/features/authentication/services/auth_exception.dart';
 import 'package:hawiisaac/features/authentication/services/workout_profile_service.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
@@ -12,7 +13,7 @@ class AuthNavigationGuard {
   /// Directs authenticated user based on their onboarding completion status
   static Future<void> handlePostAuthNavigation() async {
     if (!StorageService.hasAccessToken) {
-      Get.offAllNamed(AppRoute.getAuthOptionsScreen());
+      Get.offAllNamed(AppRoute.getLoginScreen());
       return;
     }
 
@@ -33,7 +34,18 @@ class AuthNavigationGuard {
         }
       }
     } catch (error) {
-      debugPrint('AuthNavigationGuard: check failed ($error), fallback to local state');
+      debugPrint('AuthNavigationGuard: check failed ($error)');
+      // If unauthorized (401) or session is cleared, direct navigate to login screen
+      if (!StorageService.hasAccessToken ||
+          (error is AuthException && error.statusCode == 401)) {
+        debugPrint(
+          'AuthNavigationGuard: unauthorized session, redirecting to login',
+        );
+        if (!Get.currentRoute.toLowerCase().contains('login')) {
+          Get.offAllNamed(AppRoute.getLoginScreen());
+        }
+        return;
+      }
       if (StorageService.hasSelectedUnits) {
         Get.offAllNamed(AppRoute.getBottomNavigationScreen());
       } else {
