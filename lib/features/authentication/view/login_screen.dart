@@ -5,13 +5,35 @@ import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/features/authentication/controller/login_controller.dart';
 import 'package:hawiisaac/features/authentication/widgets/custom_primary_button.dart';
 
-class LoginView extends StatelessWidget {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(LoginController());
+  State<LoginView> createState() => _LoginViewState();
+}
 
+class _LoginViewState extends State<LoginView> {
+  late final LoginController controller;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(LoginController());
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -87,7 +109,7 @@ class LoginView extends StatelessWidget {
         SizedBox(height: 10.h),
         _buildAppTextField(
           context: context,
-          controller: controller.emailController,
+          controller: _emailController,
           hintText: 'exampleemail@gmail.com',
           keyboardType: TextInputType.emailAddress,
           validator: controller.validateEmail,
@@ -105,7 +127,7 @@ class LoginView extends StatelessWidget {
         Obx(
           () => _buildAppTextField(
             context: context,
-            controller: controller.passwordController,
+            controller: _passwordController,
             hintText: '••••••••',
             obscureText: !controller.isPasswordVisible.value,
             validator: controller.validatePassword,
@@ -256,7 +278,10 @@ class LoginView extends StatelessWidget {
     return Obx(
       () => CustomPrimaryButton(
         text: 'Log in',
-        onTap: controller.onLogin,
+        onTap: () => controller.onLogin(
+          email: _emailController.text,
+          password: _passwordController.text,
+        ),
         isLoading: controller.isLoading.value,
         borderRadius: 16,
       ),

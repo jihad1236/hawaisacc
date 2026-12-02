@@ -40,6 +40,11 @@ class ScanEquipmentController extends GetxController {
   CameraController? cameraController;
   final RxBool isCameraInitialized = false.obs;
 
+  // ── Last Identified Equipment & Suggestions ────────────────────
+  final RxString identifiedEquipmentName = ''.obs;
+  final RxList<String> suggestedExerciseNames = <String>[].obs;
+  Map<String, dynamic>? lastMatchedArguments;
+
   @override
   void onInit() {
     super.onInit();
@@ -217,24 +222,49 @@ class ScanEquipmentController extends GetxController {
       return;
     }
 
+    identifiedEquipmentName.value = result.primaryEquipment.trim().isNotEmpty
+        ? result.primaryEquipment.trim()
+        : 'Equipment Detected';
+    suggestedExerciseNames.assignAll(
+      result.recommendedExercises
+          .map((e) => (e['name'] ?? e['title'] ?? '').toString().trim())
+          .where((name) => name.isNotEmpty)
+          .take(5)
+          .toList(),
+    );
+
+    final args = <String, dynamic>{
+      'showMismatchPrompt': true,
+      'equipmentId': result.primaryEquipmentId,
+      'equipmentName': result.primaryEquipment,
+      'equipment': result.equipment,
+      'equipmentImageUrl': result.equipmentImage,
+      'confidence': result.confidence,
+      'matchText': result.primaryEquipment.trim().isNotEmpty
+          ? 'Detected ${result.primaryEquipment}'
+          : 'Equipment detected successfully',
+      'recommendedWorkoutIds': result.recommendedWorkoutIds,
+      'recommendedExercises': result.recommendedExercises,
+      'detectedEquipment': result.equipmentDetected,
+      'scanImagePath': imagePath,
+    };
+    lastMatchedArguments = args;
+
     Get.toNamed(
       AppRoute.getMatchedEquipmentScreen(),
-      arguments: <String, dynamic>{
-        'showMismatchPrompt': true,
-        'equipmentId': result.primaryEquipmentId,
-        'equipmentName': result.primaryEquipment,
-        'equipment': result.equipment,
-        'equipmentImageUrl': result.equipmentImage,
-        'confidence': result.confidence,
-        'matchText': result.primaryEquipment.trim().isNotEmpty
-            ? 'Detected ${result.primaryEquipment}'
-            : 'Equipment detected successfully',
-        'recommendedWorkoutIds': result.recommendedWorkoutIds,
-        'recommendedExercises': result.recommendedExercises,
-        'detectedEquipment': result.equipmentDetected,
-        'scanImagePath': imagePath,
-      },
+      arguments: args,
     );
+  }
+
+  void openSuggestedWorkouts() {
+    if (lastMatchedArguments != null) {
+      Get.toNamed(
+        AppRoute.getMatchedEquipmentScreen(),
+        arguments: lastMatchedArguments,
+      );
+    } else {
+      onChooseManually();
+    }
   }
 
   void _handleVerificationResult(

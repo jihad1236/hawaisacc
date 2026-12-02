@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
 import 'package:hawiisaac/core/services/storage_service.dart';
@@ -15,24 +16,57 @@ import 'package:hawiisaac/routes/app_routes.dart';
 class AuthApiClient {
   const AuthApiClient();
 
-  static bool _isAuthEndpoint(String url) {
-    final lower = url.toLowerCase();
-    return lower.contains('/login') ||
-        lower.contains('/register') ||
-        lower.contains('/signup') ||
-        lower.contains('/token') ||
-        lower.contains('/forgot-password') ||
-        lower.contains('/verify');
+  static bool _isNavigatingToLogin = false;
+
+  static bool _isGuestAuthEndpoint(String url) {
+    final uri = Uri.tryParse(url);
+    final path = (uri?.path ?? url).toLowerCase();
+    return path.contains('/auth/login') ||
+        path.contains('/auth/google') ||
+        path.contains('/auth/signup') ||
+        path.contains('/auth/send_otp') ||
+        path.contains('/auth/verify_otp') ||
+        path.contains('/auth/verify-reset-otp') ||
+        path.contains('/auth/forgot-password') ||
+        path.contains('/auth/reset-password');
   }
 
   static void _navigateToLoginAndShowMessage({String? message}) {
     StorageService.clearAuthSession();
-    if (Get.currentRoute != AppRoute.getLoginScreen()) {
-      Get.offAllNamed(AppRoute.getLoginScreen());
-      AppLoadingService.showError(
-        'Session Expired',
-        message ?? 'Your session has expired. Please log in to continue.',
-      );
+
+    if (_isNavigatingToLogin) return;
+    _isNavigatingToLogin = true;
+
+    void performNavigation() {
+      try {
+        final currentRoute = Get.currentRoute.toLowerCase();
+        final isAlreadyOnAuthScreen =
+            currentRoute.contains('login') ||
+            currentRoute.contains('authoptions') ||
+            currentRoute.contains('signup') ||
+            currentRoute.contains('verification') ||
+            currentRoute.contains('forgotpassword');
+
+        if (!isAlreadyOnAuthScreen) {
+          Get.offAllNamed(AppRoute.getLoginScreen());
+          AppLoadingService.showError(
+            'Session Expired',
+            message ?? 'Your session has expired. Please log in to continue.',
+          );
+        }
+      } catch (e) {
+        debugPrint('[AuthApiClient] Navigation to login error: $e');
+      } finally {
+        Future.delayed(const Duration(milliseconds: 1500), () {
+          _isNavigatingToLogin = false;
+        });
+      }
+    }
+
+    if (WidgetsBinding.instance.lifecycleState == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => performNavigation());
+    } else {
+      performNavigation();
     }
   }
 
@@ -369,7 +403,7 @@ class AuthApiClient {
         return data;
       }
 
-      if (response.statusCode == 401 && !_isAuthEndpoint(url)) {
+      if (response.statusCode == 401 && !_isGuestAuthEndpoint(url)) {
         AppLoggerHelper.info(
           '$logLabel API unauthorized (401). Clearing session and redirecting to login.',
         );
@@ -512,7 +546,7 @@ class AuthApiClient {
         return data;
       }
 
-      if (response.statusCode == 401 && !_isAuthEndpoint(url)) {
+      if (response.statusCode == 401 && !_isGuestAuthEndpoint(url)) {
         AppLoggerHelper.info(
           '$logLabel API unauthorized (401). Clearing session and redirecting to login.',
         );
