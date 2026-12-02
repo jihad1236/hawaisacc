@@ -1,12 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
+import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/home/controller/home_controller.dart';
+import 'package:hawiisaac/routes/app_routes.dart';
 
-/// Top Bar matching home_screen.dart:L22-L30 (Figma Node 1:2261)
 class HomeTopBar extends StatelessWidget {
   const HomeTopBar({super.key, required this.controller, required this.isDark});
 
@@ -15,93 +15,89 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = isDark ? Colors.white : const Color(0xFF111111);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor = isDark
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF475B7D);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Obx(() {
-        if (controller.isLoading.value) {
-          return Row(
-            children: [
-              ShimmerBox(width: 53.w, height: 53.w, shape: BoxShape.circle),
-              SizedBox(width: 16.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ShimmerBox(width: 80.w, height: 12.h, radius: 4.r),
-                    SizedBox(height: 6.h),
-                    ShimmerBox(width: 120.w, height: 18.h, radius: 4.r),
-                  ],
-                ),
-              ),
-              ShimmerBox(width: 24.w, height: 24.w, radius: 4.r),
-              SizedBox(width: 16.w),
-              ShimmerBox(width: 24.w, height: 24.w, radius: 4.r),
-            ],
-          );
-        }
-
+    return Obx(() {
+      if (controller.isLoading.value) {
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildAvatar(controller, isDark),
-            SizedBox(width: 16.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    controller.greeting.value,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: isDark
-                          ? const Color(0xFFA0A0A0)
-                          : const Color(0xFF848484),
-                      fontWeight: FontWeight.w400,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    controller.userName.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : const Color(0xFF111111),
-                      height: 1.2,
-                    ),
-                  ),
+                  ShimmerBox(width: 130.w, height: 16.h, radius: 6.r),
+                  SizedBox(height: 8.h),
+                  ShimmerBox(width: 210.w, height: 28.h, radius: 8.r),
+                  SizedBox(height: 6.h),
+                  ShimmerBox(width: 240.w, height: 14.h, radius: 6.r),
                 ],
               ),
             ),
-            IconButton(
-              onPressed: controller.onBookmarkTap,
-              icon: SvgPicture.asset(
-                'assets/icons/bookmark-01.svg',
-                width: 24.w,
-                height: 24.w,
-                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            IconButton(
-              onPressed: controller.onNotificationTap,
-              icon: SvgPicture.asset(
-                'assets/icons/notification-01.svg',
-                width: 24.w,
-                height: 24.w,
-                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
+            ShimmerBox(width: 44.w, height: 44.w, shape: BoxShape.circle),
           ],
         );
-      }),
-    );
+      }
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${controller.greeting.value}! 👋',
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    color: navyColor,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  "Let's get moving!",
+                  style: TextStyle(
+                    fontSize: 28.sp,
+                    fontWeight: FontWeight.w800,
+                    color: navyColor,
+                    letterSpacing: -0.5,
+                    height: 1.15,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  'Every step takes you closer to your goals.',
+                  style: TextStyle(
+                    fontSize: 13.5.sp,
+                    color: mutedColor,
+                    fontWeight: FontWeight.w400,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 12.w),
+          GestureDetector(
+            onTap: _onProfileTap,
+            child: _buildAvatar(controller, isDark),
+          ),
+        ],
+      );
+    });
+  }
+
+  void _onProfileTap() {
+    if (Get.isRegistered<BottomNavigationController>()) {
+      Get.find<BottomNavigationController>().changeTab(4);
+    } else {
+      Get.toNamed(AppRoute.getProfileScreen());
+    }
   }
 
   Widget _buildAvatar(HomeController controller, bool isDark) {
@@ -109,40 +105,46 @@ class HomeTopBar extends StatelessWidget {
     final hasImage = profileImg != null && profileImg.trim().isNotEmpty;
 
     if (hasImage) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(26.5.r),
-        child: CachedNetworkImage(
-          imageUrl: _formatImageUrl(profileImg),
-          width: 48.w,
-          height: 48.w,
-          fit: BoxFit.cover,
-          placeholder: (context, url) =>
-              ShimmerBox(width: 53.w, height: 53.w, shape: BoxShape.circle),
-          errorWidget: (context, url, error) =>
-              _buildInitialsAvatar(controller.userInitials.value, isDark),
+      return Container(
+        width: 44.w,
+        height: 44.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: const Color(0xFF1074DC).withValues(alpha: 0.2),
+            width: 1.5,
+          ),
+        ),
+        child: ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: _formatImageUrl(profileImg),
+            width: 44.w,
+            height: 44.w,
+            fit: BoxFit.cover,
+            placeholder: (context, url) =>
+                ShimmerBox(width: 44.w, height: 44.w, shape: BoxShape.circle),
+            errorWidget: (context, url, error) => _buildInitialsAvatar(isDark),
+          ),
         ),
       );
     }
 
-    return _buildInitialsAvatar(controller.userInitials.value, isDark);
+    return _buildInitialsAvatar(isDark);
   }
 
-  Widget _buildInitialsAvatar(String initials, bool isDark) {
+  Widget _buildInitialsAvatar(bool isDark) {
     return Container(
-      width: 53.w,
-      height: 53.w,
+      width: 44.w,
+      height: 44.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isDark ? const Color(0xFF222222) : const Color(0xFFEAEAEA),
+        color: isDark ? const Color(0xFF1E2D45) : const Color(0xFFE0EEFC),
       ),
       alignment: Alignment.center,
-      child: Text(
-        initials,
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w500,
-          color: isDark ? Colors.white : Colors.black,
-        ),
+      child: Icon(
+        Icons.person_rounded,
+        color: const Color(0xFF1074DC),
+        size: 24.sp,
       ),
     );
   }

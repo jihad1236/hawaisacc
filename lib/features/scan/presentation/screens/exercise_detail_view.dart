@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/common/widgets/app_gradient_button.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
 import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/core/utils/logging/logger.dart';
+import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/scan/controller/exercise_detail_controller.dart';
+import 'package:hawiisaac/routes/app_routes.dart';
 import 'package:video_player/video_player.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -16,9 +19,11 @@ class ExerciseDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ExerciseDetailController());
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: bgColor,
       body: Obx(() {
         if (controller.isLoading.value) {
           return _buildDetailLoadingSkeleton(context);
@@ -31,31 +36,31 @@ class ExerciseDetailView extends StatelessWidget {
         return SafeArea(
           child: Column(
             children: [
+              _buildHeader(context, controller, isDark),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 20.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _heroMedia(controller),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18.r),
+                        child: ExerciseHeroMedia(
+                          imageUrl: controller.imageUrl,
+                          videoUrl: controller.videoUrl,
+                        ),
+                      ),
                       SizedBox(height: 16.h),
-                      _exerciseInfo(context, controller),
-                      if (controller.muscleTags.isNotEmpty) ...[
-                        SizedBox(height: 16.h),
-                        _muscleTags(context, controller),
-                      ],
+                      _descriptionAndTargetMuscles(context, controller, isDark),
                       if (controller.sets.isNotEmpty ||
                           controller.reps.isNotEmpty ||
                           controller.rest.isNotEmpty ||
                           controller.duration.isNotEmpty) ...[
-                        SizedBox(height: 16.h),
-                        _statCards(context, controller),
+                        SizedBox(height: 14.h),
+                        _recommendedBanner(controller, isDark),
                       ],
-                      if (controller.steps.isNotEmpty) ...[
-                        SizedBox(height: 24.h),
-                        _howToSection(context, controller),
-                      ],
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 12.h),
                     ],
                   ),
                 ),
@@ -65,6 +70,262 @@ class ExerciseDetailView extends StatelessWidget {
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    ExerciseDetailController controller,
+    bool isDark,
+  ) {
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Get.back(),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: navyColor,
+              size: 20.sp,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+          Expanded(
+            child: Text(
+              controller.exerciseName.isNotEmpty
+                  ? controller.exerciseName
+                  : 'Exercise Detail',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 21.sp,
+                fontWeight: FontWeight.w800,
+                color: navyColor,
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              if (Get.isRegistered<BottomNavigationController>()) {
+                Get.find<BottomNavigationController>().changeTab(4);
+                Get.back();
+              } else {
+                Get.toNamed(AppRoute.getProfileScreen());
+              }
+            },
+            child: Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark
+                    ? const Color(0xFF1E2D45)
+                    : const Color(0xFFE0EEFC),
+              ),
+              child: Icon(
+                Icons.person_rounded,
+                color: const Color(0xFF1074DC),
+                size: 20.sp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _descriptionAndTargetMuscles(
+    BuildContext context,
+    ExerciseDetailController controller,
+    bool isDark,
+  ) {
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor =
+        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final borderColor =
+        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+
+    final subtitleParts = <String>[
+      if (controller.category.isNotEmpty) controller.category,
+      if (controller.muscleGroup.isNotEmpty) controller.muscleGroup,
+    ];
+    final descriptionText = subtitleParts.isNotEmpty
+        ? 'Build strength with ${controller.exerciseName} (${subtitleParts.join(' • ')}).'
+        : 'Build strength and proper form with ${controller.exerciseName}.';
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Description',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w800,
+                  color: navyColor,
+                ),
+              ),
+              SizedBox(height: 6.h),
+              Text(
+                descriptionText,
+                style: TextStyle(
+                  fontSize: 12.5.sp,
+                  color: mutedColor,
+                  height: 1.4,
+                ),
+              ),
+              if (controller.steps.isNotEmpty) ...[
+                SizedBox(height: 14.h),
+                Text(
+                  'Instructions',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w800,
+                    color: navyColor,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                ...controller.steps.asMap().entries.map(
+                  (entry) => Padding(
+                    padding: EdgeInsets.only(bottom: 5.h),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${entry.key + 1}. ',
+                          style: TextStyle(
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: navyColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            entry.value,
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              color: mutedColor,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          flex: 2,
+          child: Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(color: borderColor),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Target Muscles',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w800,
+                    color: navyColor,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Container(
+                  width: 68.w,
+                  height: 82.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1074DC).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Icon(
+                    Icons.accessibility_new_rounded,
+                    size: 46.sp,
+                    color: const Color(0xFF1074DC),
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  controller.muscleTags.isNotEmpty
+                      ? controller.muscleTags.keys.join(', ')
+                      : (controller.muscleGroup.isNotEmpty
+                            ? controller.muscleGroup
+                            : 'Full Body'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: mutedColor,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _recommendedBanner(
+    ExerciseDetailController controller,
+    bool isDark,
+  ) {
+    final parts = <String>[
+      if (controller.sets.isNotEmpty) '${controller.sets} Sets',
+      if (controller.reps.isNotEmpty) '${controller.reps} Reps',
+      if (controller.rest.isNotEmpty) '${controller.rest}s Rest',
+      if (controller.sets.isEmpty &&
+          controller.reps.isEmpty &&
+          controller.duration.isNotEmpty)
+        controller.duration,
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB),
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.fitness_center_rounded,
+            color: const Color(0xFF1074DC),
+            size: 20.sp,
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(
+              'Recommended: ${parts.join('  •  ')}',
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : const Color(0xFF0B2253),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -562,46 +823,22 @@ class ExerciseDetailView extends StatelessWidget {
     );
   }
 
-  /// Pinned "Add to workout" CTA button (Figma: #1A1A1A, 52px height, 12px radius)
+  /// Pinned "Start Workout" CTA button
   Widget _addToWorkoutButton(
     BuildContext context,
     ExerciseDetailController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final btnBg = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final btnTextColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 16.h),
-      child: GestureDetector(
-        onTap: controller.addToWorkout,
-        child: Container(
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+      child: Obx(
+        () => AppGradientButton(
+          text: 'Start & Log Workout',
+          leadingIcon: Icons.check_rounded,
+          iconSize: 20.sp,
+          fontSize: 15.5.sp,
           height: 52.h,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: btnBg,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          alignment: Alignment.center,
-          child: Obx(
-            () => controller.isStartingWorkout.value
-                ? SizedBox(
-                    width: 22.r,
-                    height: 22.r,
-                    child: CircularProgressIndicator(
-                      color: btnTextColor,
-                      strokeWidth: 2.5,
-                    ),
-                  )
-                : Text(
-                    'Add to workout',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: btnTextColor,
-                    ),
-                  ),
-          ),
+          isLoading: controller.isStartingWorkout.value,
+          onTap: controller.addToWorkout,
         ),
       ),
     );
