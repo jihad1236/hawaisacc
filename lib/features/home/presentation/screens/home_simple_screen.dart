@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/features/home/controller/home_controller.dart';
 import 'package:hawiisaac/features/home/presentation/widgets/home_quick_actions.dart';
 import 'package:hawiisaac/features/home/presentation/widgets/home_today_progress.dart';
@@ -33,32 +32,26 @@ class _HomeSimpleScreenState extends State<HomeSimpleScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
-      appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        toolbarHeight: 70.h,
-        titleSpacing: 0,
-        title: HomeTopBar(controller: controller, isDark: isDark),
-      ),
+      backgroundColor: bgColor,
       body: SafeArea(
-        top: false,
         child: RefreshIndicator(
-          color: AppColors.primaryColor,
+          color: const Color(0xFF1074DC),
           onRefresh: controller.refreshHome,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(
               parent: BouncingScrollPhysics(),
             ),
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
+            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 120.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                HomeTopBar(controller: controller, isDark: isDark),
+                SizedBox(height: 18.h),
                 HomeTodayProgress(controller: controller),
+                SizedBox(height: 6.h),
                 const HomeQuickActions(),
               ],
             ),
