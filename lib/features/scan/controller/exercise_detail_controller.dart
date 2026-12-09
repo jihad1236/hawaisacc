@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
 import 'package:hawiisaac/features/authentication/services/auth_exception.dart';
+import 'package:hawiisaac/features/home/controller/home_controller.dart';
 import 'package:hawiisaac/features/loggin/services/loggin_api_service.dart';
+import 'package:hawiisaac/features/progress/controller/progress_controller.dart';
 import 'package:hawiisaac/features/scan/model/scan_exercise_detail.dart';
 import 'package:hawiisaac/features/scan/model/workout_item.dart';
 import 'package:hawiisaac/features/scan/services/equipment_api_service.dart';
@@ -12,6 +14,20 @@ import 'package:hawiisaac/features/loggin/controller/logging_controller.dart';
 import 'package:hawiisaac/features/loggin/model/workout_logging_preset.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
+class InlineWorkoutSetRow {
+  InlineWorkoutSetRow({
+    required this.setNumber,
+    this.reps = '10',
+    this.weightKg = '20',
+    this.isCompleted = false,
+  });
+
+  final int setNumber;
+  String reps;
+  String weightKg;
+  bool isCompleted;
+}
+
 class ExerciseDetailController extends GetxController {
   final SessionApiService _sessionApiService = SessionApiService();
   final EquipmentApiService _equipmentApiService = EquipmentApiService();
@@ -20,15 +36,26 @@ class ExerciseDetailController extends GetxController {
   final RxBool hasError = false.obs;
   final RxString errorMessage = ''.obs;
   final RxBool isStartingWorkout = false.obs;
+  final RxBool isSavingWorkout = false.obs;
+  final RxBool isFinishingWorkout = false.obs;
+
+  // ─── Access Control Metadata ─────────────────────────────────────
+  String? accessSource;
+  int? planId;
+  int? scanId;
 
   // ─── Exercise Info ───────────────────────────────────────────────
   String exerciseName = '';
+  String description = '';
   String category = '';
   String muscleGroup = '';
   String imageUrl = '';
   String videoUrl = '';
   int workoutId = 0;
   bool isCardioWorkout = false;
+
+  // ─── Inline Set Logging Rows ─────────────────────────────────────
+  final RxList<InlineWorkoutSetRow> loggedSets = <InlineWorkoutSetRow>[].obs;
 
   // ─── Stats ───────────────────────────────────────────────────────
   String sets = '';
@@ -56,7 +83,142 @@ class ExerciseDetailController extends GetxController {
       _applyWorkout(arguments);
     }
 
+    _initDefaultSets();
     _loadWorkoutDetail();
+  }
+
+  void _initDefaultSets() {
+    if (loggedSets.isNotEmpty) return;
+    final defaultReps = _extractFirstInt(reps, fallback: 10).toString();
+    final defaultWeight = kg.isNotEmpty ? kg : '20';
+    loggedSets.assignAll([
+      InlineWorkoutSetRow(setNumber: 1, reps: defaultReps, weightKg: defaultWeight),
+      InlineWorkoutSetRow(setNumber: 2, reps: defaultReps, weightKg: defaultWeight),
+      InlineWorkoutSetRow(setNumber: 3, reps: defaultReps, weightKg: defaultWeight),
+    ]);
+  }
+
+  int _extractFirstInt(String raw, {int fallback = 10}) {
+    final match = RegExp(r'\d+').firstMatch(raw);
+    if (match == null) return fallback;
+    return int.tryParse(match.group(0) ?? '') ?? fallback;
+  }
+
+  void addSetRow() {
+    final nextNum = loggedSets.length + 1;
+    final last = loggedSets.isNotEmpty ? loggedSets.last : null;
+    loggedSets.add(
+      InlineWorkoutSetRow(
+        setNumber: nextNum,
+        reps: last?.reps ?? '10',
+        weightKg: last?.weightKg ?? '20',
+      ),
+    );
+  }
+
+  void updateSetReps(int index, String value) {
+    if (index < 0 || index >= loggedSets.length) return;
+    loggedSets[index].reps = value;
+  }
+
+  void updateSetWeight(int index, String value) {
+    if (index < 0 || index >= loggedSets.length) return;
+    loggedSets[index].weightKg = value;
+  }
+
+  void toggleSetCompleted(int index) {
+    if (index < 0 || index >= loggedSets.length) return;
+    loggedSets[index].isCompleted = !loggedSets[index].isCompleted;
+    loggedSets.refresh();
+  }
+
+  Future<void> _syncLoggedSetsToSession() async {
+    await _logginApiService.addExerciseToSession(
+      exerciseId: workoutId,
+      targetTimeSeconds: 45,
+      accessSource: accessSource,
+      planId: planId,
+      scanId: scanId,
+    );
+
+    for (final row in loggedSets) {
+      final parsedReps = int.tryParse(row.reps.trim()) ?? 0;
+      final parsedWeight = double.tryParse(row.weightKg.trim()) ?? 0.0;
+      if (parsedReps > 0 || parsedWeight > 0 || row.isCompleted) {
+        await _logginApiService.logStrengthSet(
+          exerciseId: workoutId,
+          setNumber: row.setNumber,
+          weightKg: parsedWeight,
+          reps: parsedReps > 0 ? parsedReps : 10,
+          isCompleted: row.isCompleted,
+        );
+      }
+    }
+  }
+
+  Future<void> saveWorkout() async {
+    if (isSavingWorkout.value || isFinishingWorkout.value || workoutId <= 0) {
+      return;
+    }
+    isSavingWorkout.value = true;
+    try {
+      await _syncLoggedSetsToSession();
+      await _logginApiService.saveActiveSession();
+      AppLoadingService.showSuccess(
+        'Workout Saved',
+        'Your sets have been saved. You can resume anytime.',
+      );
+    } on AuthException catch (e) {
+      if (e.statusCode == 403) {
+        Get.toNamed(AppRoute.getPremiumScreen());
+      } else {
+        AppLoadingService.showError('Save Failed', e.message);
+      }
+    } catch (_) {
+      AppLoadingService.showError(
+        'Save Failed',
+        'Could not save workout right now. Please try again.',
+      );
+    } finally {
+      isSavingWorkout.value = false;
+    }
+  }
+
+  Future<void> finishWorkout() async {
+    if (isFinishingWorkout.value || isSavingWorkout.value || workoutId <= 0) {
+      return;
+    }
+    isFinishingWorkout.value = true;
+    try {
+      await _syncLoggedSetsToSession();
+      await _logginApiService.finishActiveSession();
+
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchTodayProgress();
+      }
+      if (Get.isRegistered<ProgressController>()) {
+        Get.find<ProgressController>().refreshProgress();
+      }
+
+      AppLoadingService.showSuccess(
+        'Workout Completed',
+        '$exerciseName logged to your Daily Activity & Progress!',
+      );
+      Get.back();
+    } on AuthException catch (e) {
+      if (e.statusCode == 403) {
+        Get.toNamed(AppRoute.getPremiumScreen());
+      } else {
+        AppLoadingService.showError('Finish Failed', e.message);
+      }
+    } catch (_) {
+      AppLoadingService.showError(
+        'Finish Failed',
+        'Could not finish workout right now. Please try again.',
+      );
+    } finally {
+      isFinishingWorkout.value = false;
+    }
   }
 
   void retry() {
@@ -71,8 +233,12 @@ class ExerciseDetailController extends GetxController {
 
   void _applyWorkout(Map<dynamic, dynamic> workout) {
     workoutId = int.tryParse(workout['id']?.toString() ?? '') ?? 0;
+    accessSource = workout['access_source']?.toString();
+    planId = int.tryParse(workout['plan_id']?.toString() ?? '');
+    scanId = int.tryParse(workout['scan_id']?.toString() ?? '');
     final title = workout['title']?.toString() ?? '';
-    final description = workout['description']?.toString() ?? '';
+    final descVal = workout['description']?.toString() ?? '';
+    if (descVal.isNotEmpty) description = descVal;
     final categoryValue = workout['category']?.toString() ?? '';
     final equipmentValue = workout['equipment']?.toString() ?? '';
     final imageValue = workout['imageUrl']?.toString() ?? '';
@@ -139,17 +305,36 @@ class ExerciseDetailController extends GetxController {
       try {
         final scanDetail = await _equipmentApiService.getScanExerciseById(
           workoutId,
+          accessSource: accessSource,
+          planId: planId,
+          scanId: scanId,
         );
         _applyScanExerciseDetail(scanDetail);
         isLoading.value = false;
         return;
+      } on AuthException catch (e) {
+        if (e.statusCode == 403) rethrow;
+        debugPrint('Scan exercise detail API error, trying workout detail: $e');
       } catch (e) {
         debugPrint('Scan exercise detail API error, trying workout detail: $e');
       }
 
-      final detail = await _equipmentApiService.getWorkoutById(workoutId);
+      final detail = await _equipmentApiService.getWorkoutById(
+        workoutId,
+        accessSource: accessSource,
+        planId: planId,
+        scanId: scanId,
+      );
       _applyWorkoutDetail(detail);
     } on AuthException catch (error) {
+      if (error.statusCode == 403) {
+        isLoading.value = false;
+        Get.offNamed(
+          AppRoute.getPremiumScreen(),
+          arguments: {'reason': error.message},
+        );
+        return;
+      }
       if (exerciseName.isEmpty) {
         hasError.value = true;
         errorMessage.value = error.message;
@@ -203,12 +388,18 @@ class ExerciseDetailController extends GetxController {
       muscleTags = {};
     }
 
+    if (detail.description.trim().isNotEmpty) {
+      description = detail.description.trim();
+    }
     steps = detail.displaySteps;
   }
 
   void _applyWorkoutDetail(WorkoutItem workout) {
     workoutId = workout.id;
     exerciseName = workout.name.isNotEmpty ? workout.name : exerciseName;
+    if (workout.description.trim().isNotEmpty) {
+      description = workout.description.trim();
+    }
     category = workout.category.name.isNotEmpty
         ? workout.category.name
         : category;

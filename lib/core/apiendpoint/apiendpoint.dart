@@ -82,10 +82,40 @@ class ApiEndpoint {
   static String equipmentCategories({int? offset, int? limit}) =>
       '$baseUrl/categories/';
 
-  static String workoutById(int id) => '$baseUrl/workouts/$id/';
+  static String workoutById(
+    int id, {
+    String? accessSource,
+    int? planId,
+    int? scanId,
+  }) {
+    final params = <String>[
+      if (accessSource != null && accessSource.isNotEmpty)
+        'access_source=${Uri.encodeQueryComponent(accessSource)}',
+      if (planId != null && planId > 0) 'plan_id=$planId',
+      if (scanId != null && scanId > 0) 'scan_id=$scanId',
+    ];
+    final query = params.isEmpty ? '' : '?${params.join('&')}';
+    return '$baseUrl/workouts/$id/$query';
+  }
   static String workoutStartLog(int id) => '$baseUrl/workouts/$id/start-log';
   static const String scanEquipment = '$baseUrl/scan/';
-  static String scanExerciseById(int id) => '$baseUrl/scan/$id/';
+  static const String scanQuota = '$baseUrl/scan/quota/';
+  static String scanExerciseById(
+    int id, {
+    String? accessSource,
+    int? planId,
+    int? scanId,
+  }) {
+    final params = <String>[
+      if (accessSource != null && accessSource.isNotEmpty)
+        'access_source=${Uri.encodeQueryComponent(accessSource)}',
+      if (planId != null && planId > 0) 'plan_id=$planId',
+      if (scanId != null && scanId > 0) 'scan_id=$scanId',
+    ];
+    final query = params.isEmpty ? '' : '?${params.join('&')}';
+    return '$baseUrl/scan/$id/$query';
+  }
+  static const String newToFitnessPlans = '$baseUrl/plans/new-to-fitness/';
   static const String aiScanEquipmentUpload = scanEquipment;
   static const String aiVerifyEquipment = '$baseUrl/ai/verify-equipment';
 
@@ -156,6 +186,8 @@ class ApiEndpoint {
       '$baseUrl/workout-sessions/active/notes/';
   static String completeActiveExercise(int exerciseId) =>
       '$baseUrl/workout-sessions/active/exercises/$exerciseId/complete/';
+  static const String saveActiveSession =
+      '$baseUrl/workout-sessions/active/save/';
   static const String finishActiveSession =
       '$baseUrl/workout-sessions/active/finish/';
   static const String recordWorkoutSession =

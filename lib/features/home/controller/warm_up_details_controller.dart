@@ -177,6 +177,7 @@ class WarmUpDetailsController extends GetxController {
       final sessionResponse = await _logginApiService.startWorkoutSession(
         planId: planId,
         resume: false,
+        accessSource: 'plan',
       );
 
       Get.toNamed(
@@ -238,6 +239,23 @@ class WarmUpDetailsController extends GetxController {
             'workout_type': 'strength',
           };
         }).toList(),
+      },
+    );
+  }
+
+  void openPlanExercise(PlanExerciseItem exercise) {
+    final wId = exercise.workoutId ?? exercise.id;
+    final pId = planDetail.value?.id ?? int.tryParse(workout.value?['id'] ?? '');
+    Get.toNamed(
+      AppRoute.exeesiceDetailScreen,
+      arguments: <String, dynamic>{
+        'id': wId,
+        'title': exercise.title,
+        'description': exercise.description,
+        'imageUrl': exercise.image,
+        'muscleGroups': exercise.targetMuscles,
+        'access_source': 'plan',
+        if (pId != null && pId > 0) 'plan_id': pId,
       },
     );
   }

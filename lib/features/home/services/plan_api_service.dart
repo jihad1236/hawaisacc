@@ -12,6 +12,34 @@ class PlanApiService {
 
   final AuthApiClient _apiClient;
 
+  /// Retrieve the two free "New to Fitness?" beginner programmes (gym & home)
+  Future<Map<String, PlanDetailResponse?>> getNewToFitnessPlans() async {
+    final url = ApiEndpoint.newToFitnessPlans;
+    debugPrint('[API HIT][GET] /plans/new-to-fitness/ -> $url');
+
+    final dynamic data = await _apiClient.get(
+      url: url,
+      logLabel: 'Get New to Fitness Plans',
+      headers: _authHeaders,
+      showDebugLog: true,
+    );
+
+    PlanDetailResponse? parsePlan(dynamic raw) {
+      if (raw is Map) {
+        return PlanDetailResponse.fromJson(Map<String, dynamic>.from(raw));
+      }
+      return null;
+    }
+
+    if (data is Map) {
+      return {
+        'gym': parsePlan(data['gym']),
+        'home': parsePlan(data['home']),
+      };
+    }
+    return const {'gym': null, 'home': null};
+  }
+
   /// List Workout Plans with optional filters (location: gym/home, goal, level)
   Future<List<PlanDetailResponse>> getPlans({
     String? location,

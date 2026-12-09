@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
 import 'package:hawiisaac/features/home/controller/home_controller.dart';
+import 'package:hawiisaac/features/home/presentation/screens/daily_activity_screen.dart';
 
 class HomeTodayProgress extends StatelessWidget {
   const HomeTodayProgress({super.key, required this.controller});
@@ -58,71 +59,90 @@ class _DailyActivityCard extends StatelessWidget {
     final labelColor =
         isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 18.h),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: EdgeInsets.only(bottom: 18.h),
+      child: Material(
         color: cardColor,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+        child: InkWell(
+          onTap: () => Get.to(() => const DailyActivityScreen()),
+          borderRadius: BorderRadius.circular(20.r),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(color: borderColor),
+              boxShadow: [
+                if (!isDark)
+                  BoxShadow(
+                    color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+              ],
             ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Your Daily Activity',
-            style: TextStyle(
-              color: titleColor,
-              fontSize: 16.5.sp,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
-          ),
-          SizedBox(height: 14.h),
-          IntrinsicHeight(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _DailyActivityMetric(
-                    icon: Icons.local_fire_department_rounded,
-                    value: calories,
-                    label: 'Calories',
-                    valueColor: titleColor,
-                    labelColor: labelColor,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      'Your Daily Activity',
+                      style: TextStyle(
+                        color: titleColor,
+                        fontSize: 16.5.sp,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: const Color(0xFF1074DC),
+                      size: 20.sp,
+                    ),
+                  ],
                 ),
-                VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
-                Expanded(
-                  child: _DailyActivityMetric(
-                    icon: Icons.access_time_rounded,
-                    value: activeMins,
-                    label: 'Active mins',
-                    valueColor: titleColor,
-                    labelColor: labelColor,
-                  ),
-                ),
-                VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
-                Expanded(
-                  child: _DailyActivityMetric(
-                    icon: Icons.fitness_center_rounded,
-                    value: workouts,
-                    label: 'Workouts',
-                    valueColor: titleColor,
-                    labelColor: labelColor,
+                SizedBox(height: 14.h),
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _DailyActivityMetric(
+                          icon: Icons.local_fire_department_rounded,
+                          value: calories,
+                          label: 'Calories',
+                          valueColor: titleColor,
+                          labelColor: labelColor,
+                        ),
+                      ),
+                      VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
+                      Expanded(
+                        child: _DailyActivityMetric(
+                          icon: Icons.access_time_rounded,
+                          value: activeMins,
+                          label: 'Active mins',
+                          valueColor: titleColor,
+                          labelColor: labelColor,
+                        ),
+                      ),
+                      VerticalDivider(color: dividerColor, thickness: 1, width: 16.w),
+                      Expanded(
+                        child: _DailyActivityMetric(
+                          icon: Icons.fitness_center_rounded,
+                          value: workouts,
+                          label: 'Workouts',
+                          valueColor: titleColor,
+                          labelColor: labelColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

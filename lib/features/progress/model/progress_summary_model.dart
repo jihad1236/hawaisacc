@@ -26,6 +26,7 @@ class ProgressMetricSummary {
   final String totalVolumeDisplay;
   final int totalSets;
   final int caloriesBurned;
+  final int trainingDays;
   final List<String> muscleGroupsTrained;
 
   const ProgressMetricSummary({
@@ -36,6 +37,7 @@ class ProgressMetricSummary {
     this.totalVolumeDisplay = '0 kg',
     this.totalSets = 0,
     this.caloriesBurned = 0,
+    this.trainingDays = 0,
     this.muscleGroupsTrained = const [],
   });
 
@@ -54,6 +56,8 @@ class ProgressMetricSummary {
       totalSets: int.tryParse(json['total_sets']?.toString() ?? '') ?? 0,
       caloriesBurned:
           int.tryParse(json['calories_burned']?.toString() ?? '') ?? 0,
+      trainingDays:
+          int.tryParse(json['training_days']?.toString() ?? '') ?? 0,
       muscleGroupsTrained: musclesJson is List
           ? musclesJson.map((e) => e.toString()).toList(growable: false)
           : const [],
@@ -146,6 +150,172 @@ class ProgressSessionItem {
   }
 }
 
+class DailyActivitySet {
+  final int setNumber;
+  final int reps;
+  final double weightKg;
+
+  const DailyActivitySet({
+    required this.setNumber,
+    this.reps = 0,
+    this.weightKg = 0.0,
+  });
+
+  factory DailyActivitySet.fromJson(Map<String, dynamic> json) {
+    return DailyActivitySet(
+      setNumber: int.tryParse(json['set_number']?.toString() ?? '') ?? 1,
+      reps: int.tryParse(json['reps']?.toString() ?? '') ?? 0,
+      weightKg: double.tryParse(json['weight_kg']?.toString() ?? '') ?? 0.0,
+    );
+  }
+}
+
+class DailyActivityExercise {
+  final int? workoutId;
+  final String title;
+  final String image;
+  final List<String> muscles;
+  final String completedAt;
+  final List<DailyActivitySet> sets;
+
+  const DailyActivityExercise({
+    this.workoutId,
+    required this.title,
+    this.image = '',
+    this.muscles = const [],
+    this.completedAt = '',
+    this.sets = const [],
+  });
+
+  factory DailyActivityExercise.fromJson(Map<String, dynamic> json) {
+    final musclesJson = json['muscles'];
+    final setsJson = json['sets'];
+    return DailyActivityExercise(
+      workoutId: int.tryParse(json['workout_id']?.toString() ?? ''),
+      title: json['title']?.toString() ?? 'Exercise',
+      image: json['image']?.toString() ?? '',
+      muscles: musclesJson is List
+          ? musclesJson.map((e) => e.toString()).toList(growable: false)
+          : const [],
+      completedAt: json['completed_at']?.toString() ?? '',
+      sets: setsJson is List
+          ? setsJson
+              .map((e) => DailyActivitySet.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList(growable: false)
+          : const [],
+    );
+  }
+}
+
+class DailyActivityItem {
+  final String type;
+  final int id;
+  final String title;
+  final String image;
+  final String bodyRegion;
+  final String completedAt;
+  final int durationMinutes;
+  final int caloriesBurned;
+  final int totalSets;
+  final int totalReps;
+  final double totalVolumeKg;
+  final String totalVolumeDisplay;
+  final List<String> muscleGroups;
+  final List<DailyActivityExercise> exercises;
+
+  const DailyActivityItem({
+    this.type = 'session',
+    required this.id,
+    required this.title,
+    this.image = '',
+    this.bodyRegion = '',
+    this.completedAt = '',
+    this.durationMinutes = 0,
+    this.caloriesBurned = 0,
+    this.totalSets = 0,
+    this.totalReps = 0,
+    this.totalVolumeKg = 0.0,
+    this.totalVolumeDisplay = '0 kg',
+    this.muscleGroups = const [],
+    this.exercises = const [],
+  });
+
+  factory DailyActivityItem.fromJson(Map<String, dynamic> json) {
+    final musclesJson = json['muscle_groups'];
+    final exJson = json['exercises'];
+    final vol = double.tryParse(json['total_volume_kg']?.toString() ?? '') ?? 0.0;
+    return DailyActivityItem(
+      type: json['type']?.toString() ?? 'session',
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      title: json['title']?.toString() ?? 'Workout',
+      image: json['image']?.toString() ?? '',
+      bodyRegion: json['body_region']?.toString() ?? '',
+      completedAt: json['completed_at']?.toString() ?? '',
+      durationMinutes: int.tryParse(json['duration_minutes']?.toString() ?? '') ?? 0,
+      caloriesBurned: int.tryParse(json['calories_burned']?.toString() ?? '') ?? 0,
+      totalSets: int.tryParse(json['total_sets']?.toString() ?? '') ?? 0,
+      totalReps: int.tryParse(json['total_reps']?.toString() ?? '') ?? 0,
+      totalVolumeKg: vol,
+      totalVolumeDisplay: json['total_volume_display']?.toString() ??
+          '${vol.toStringAsFixed(0)} kg',
+      muscleGroups: musclesJson is List
+          ? musclesJson.map((e) => e.toString()).toList(growable: false)
+          : const [],
+      exercises: exJson is List
+          ? exJson
+              .map((e) => DailyActivityExercise.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList(growable: false)
+          : const [],
+    );
+  }
+
+  String get bodyRegionLabel {
+    switch (bodyRegion.toLowerCase()) {
+      case 'upper_body':
+        return 'Upper Body';
+      case 'lower_body':
+        return 'Lower Body';
+      case 'core':
+        return 'Core';
+      default:
+        return muscleGroups.isNotEmpty ? muscleGroups.first : 'Strength';
+    }
+  }
+}
+
+class ProgressPersonalRecords {
+  final double maxWeightKg;
+  final String maxWeightExercise;
+  final int mostReps;
+  final String mostRepsExercise;
+
+  const ProgressPersonalRecords({
+    this.maxWeightKg = 0.0,
+    this.maxWeightExercise = 'No record yet',
+    this.mostReps = 0,
+    this.mostRepsExercise = 'No record yet',
+  });
+
+  factory ProgressPersonalRecords.fromJson(Map<String, dynamic> json) {
+    final mw = json['max_weight'];
+    final mr = json['most_reps'];
+    return ProgressPersonalRecords(
+      maxWeightKg: mw is Map
+          ? (double.tryParse(mw['weight_kg']?.toString() ?? '') ?? 0.0)
+          : 0.0,
+      maxWeightExercise: mw is Map
+          ? (mw['exercise_name']?.toString() ?? 'No record yet')
+          : 'No record yet',
+      mostReps: mr is Map
+          ? (int.tryParse(mr['reps']?.toString() ?? '') ?? 0)
+          : 0,
+      mostRepsExercise: mr is Map
+          ? (mr['exercise_name']?.toString() ?? 'No record yet')
+          : 'No record yet',
+    );
+  }
+}
+
 class ProgressSummaryResponse {
   final String period;
   final bool isSingleDay;
@@ -154,6 +324,8 @@ class ProgressSummaryResponse {
   final ProgressMetricSummary summary;
   final List<DailyBreakdownItem> dailyBreakdown;
   final List<ProgressSessionItem> sessions;
+  final List<DailyActivityItem> activities;
+  final ProgressPersonalRecords personalRecords;
   final int bestStreakDays;
 
   const ProgressSummaryResponse({
@@ -164,6 +336,8 @@ class ProgressSummaryResponse {
     this.summary = const ProgressMetricSummary(),
     this.dailyBreakdown = const [],
     this.sessions = const [],
+    this.activities = const [],
+    this.personalRecords = const ProgressPersonalRecords(),
     this.bestStreakDays = 0,
   });
 
@@ -172,6 +346,8 @@ class ProgressSummaryResponse {
     final sumJson = json['summary'];
     final dailyJson = json['daily_breakdown'];
     final sessionsJson = json['sessions'];
+    final activitiesJson = json['activities'];
+    final prJson = json['personal_records'];
 
     return ProgressSummaryResponse(
       period: json['period']?.toString() ?? '1w',
@@ -199,6 +375,15 @@ class ProgressSummaryResponse {
                   ProgressSessionItem.fromJson(Map<String, dynamic>.from(e as Map)))
               .toList(growable: false)
           : const [],
+      activities: activitiesJson is List
+          ? activitiesJson
+              .map((e) =>
+                  DailyActivityItem.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList(growable: false)
+          : const [],
+      personalRecords: prJson is Map
+          ? ProgressPersonalRecords.fromJson(Map<String, dynamic>.from(prJson))
+          : const ProgressPersonalRecords(),
       bestStreakDays:
           int.tryParse(json['best_streak_days']?.toString() ?? '') ?? 0,
     );

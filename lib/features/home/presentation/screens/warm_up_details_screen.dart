@@ -15,16 +15,16 @@ class WarmUpDetailsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE),
         leading: IconButton(
           onPressed: () => Get.back(),
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 20.sp,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? Colors.white : const Color(0xFF0B2253),
           ),
         ),
         centerTitle: true,
@@ -33,8 +33,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
             controller.appBarTitle,
             style: TextStyle(
               fontSize: 20.sp,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : const Color(0xFF0B2253),
               height: 1.2,
             ),
           ),
@@ -42,7 +42,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1.0),
           child: Container(
-            color: isDark ? const Color(0xFF262626) : const Color(0xFFEAEAEA),
+            color: isDark ? const Color(0xFF1E2D45) : const Color(0xFFDCE8F8),
             height: 1.0,
           ),
         ),

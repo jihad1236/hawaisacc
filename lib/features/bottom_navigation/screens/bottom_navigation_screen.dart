@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
+import 'package:hawiisaac/features/home/presentation/screens/browse_workouts_screen.dart';
 import 'package:hawiisaac/features/home/presentation/screens/home_simple_screen.dart';
-import 'package:hawiisaac/features/loggin/presentation/screens/loggin_screen.dart';
 import 'package:hawiisaac/features/profile/screens/profile_view.dart';
 import 'package:hawiisaac/features/progress/presentation/screens/progress_screen.dart';
 import 'package:hawiisaac/features/scan/presentation/screens/scan_equipment_view.dart';
@@ -38,9 +38,9 @@ class BottomNavigationScreen extends StatelessWidget {
       case 0:
         return const HomeSimpleScreen();
       case 1:
-        return const ScanEquipmentView();
+        return const BrowseWorkoutsScreen();
       case 2:
-        return const LoggingView();
+        return const ScanEquipmentView();
       case 3:
         return const ProgressView();
       case 4:

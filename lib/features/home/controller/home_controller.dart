@@ -106,21 +106,15 @@ class HomeController extends GetxController {
     todayProgress.value = null;
 
     try {
-      final response = await _progressApiService.getProgress(period: 'today');
+      final summary = await _progressApiService.getProgressSummary(period: 'today');
       if (requestId != _todayProgressRequestId) return;
 
-      debugPrint(
-        '[HomeController] Today progress response period=${response.period}, '
-        'workouts=${response.metrics.workouts.value}, '
-        'sets=${response.metrics.totalSets.value}, '
-        'duration=${response.metrics.avgDuration.value}',
-      );
-
+      caloriesBurnedDisplay.value = summary.summary.caloriesBurned.toString();
       todayProgress.value = ProgressSummary(
-        totalWorkouts: response.metrics.workouts.value,
-        totalSets: response.metrics.totalSets.value,
-        totalVolume: response.totalVolumeLifted,
-        avgDuration: response.metrics.avgDuration.value,
+        totalWorkouts: summary.summary.workoutsCount,
+        totalSets: summary.summary.totalSets,
+        totalVolume: summary.summary.totalVolumeKg,
+        avgDuration: summary.summary.totalDurationMinutes,
       );
     } catch (error) {
       if (requestId != _todayProgressRequestId) return;

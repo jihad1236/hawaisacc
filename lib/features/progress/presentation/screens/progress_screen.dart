@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -43,7 +44,7 @@ class ProgressView extends StatelessWidget {
                         SizedBox(height: 14.h),
                         _weeklyActivityChartCard(controller, isDark),
                         SizedBox(height: 18.h),
-                        _workoutHistorySection(controller, isDark),
+                        _workoutHistorySection(context, controller, isDark),
                         SizedBox(height: 18.h),
                         _personalRecordsSection(controller, isDark),
                       ],
@@ -478,7 +479,11 @@ class ProgressView extends StatelessWidget {
     });
   }
 
-  Widget _workoutHistorySection(ProgressController controller, bool isDark) {
+  Widget _workoutHistorySection(
+    BuildContext context,
+    ProgressController controller,
+    bool isDark,
+  ) {
     final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
     final borderColor =
         isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
@@ -487,7 +492,10 @@ class ProgressView extends StatelessWidget {
         isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
 
     return Obx(() {
+      final summary = controller.progressSummary.value;
+      final activities = summary?.activities ?? const <DailyActivityItem>[];
       final sessions = controller.summarySessions;
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -502,18 +510,25 @@ class ProgressView extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                'View All →',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1074DC),
+              GestureDetector(
+                onTap: () => _showAllHistorySheet(
+                  context,
+                  activities,
+                  isDark,
+                ),
+                child: Text(
+                  'View All →',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1074DC),
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 10.h),
-          if (sessions.isEmpty)
+          if (activities.isEmpty && sessions.isEmpty)
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: 22.h, horizontal: 16.w),
@@ -527,6 +542,10 @@ class ProgressView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.sp, color: mutedColor),
               ),
+            )
+          else if (activities.isNotEmpty)
+            ...activities.take(5).map(
+              (a) => _buildActivityHistoryTile(a, cardColor, borderColor, navyColor, mutedColor, isDark),
             )
           else
             ...sessions.take(5).map((s) {
@@ -643,6 +662,240 @@ class ProgressView extends StatelessWidget {
         ],
       );
     });
+  }
+
+  Widget _buildActivityHistoryTile(
+    DailyActivityItem a,
+    Color cardColor,
+    Color borderColor,
+    Color navyColor,
+    Color mutedColor,
+    bool isDark,
+  ) {
+    final volumeText = a.totalVolumeDisplay.isNotEmpty
+        ? a.totalVolumeDisplay
+        : '${a.totalVolumeKg.toStringAsFixed(0)} kg';
+    final dateStr = _formatActivityDate(a.completedAt);
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: SizedBox(
+              width: 72.w,
+              height: 58.h,
+              child: a.image.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: a.image,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => Container(
+                        color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+                      ),
+                      errorWidget: (_, _, _) => Container(
+                        color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+                        child: Icon(
+                          Icons.fitness_center_rounded,
+                          color: const Color(0xFF1074DC),
+                          size: 26.sp,
+                        ),
+                      ),
+                    )
+                  : Container(
+                      color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+                      child: Icon(
+                        Icons.fitness_center_rounded,
+                        color: const Color(0xFF1074DC),
+                        size: 26.sp,
+                      ),
+                    ),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  a.title.isNotEmpty ? a.title : 'Workout Session',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w700,
+                    color: navyColor,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  '${a.bodyRegionLabel} • ${a.totalSets} Sets • ${a.totalReps} Reps',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: mutedColor,
+                  ),
+                ),
+                SizedBox(height: 5.h),
+                Row(
+                  children: [
+                    if (dateStr.isNotEmpty) ...[
+                      Icon(
+                        Icons.calendar_today_rounded,
+                        size: 12.sp,
+                        color: const Color(0xFF1074DC),
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        dateStr,
+                        style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                      ),
+                      SizedBox(width: 10.w),
+                    ],
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 12.5.sp,
+                      color: const Color(0xFF1074DC),
+                    ),
+                    SizedBox(width: 3.w),
+                    Text(
+                      '${a.durationMinutes} mins',
+                      style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                    ),
+                    SizedBox(width: 10.w),
+                    Icon(
+                      Icons.monitor_weight_outlined,
+                      size: 12.5.sp,
+                      color: const Color(0xFF1074DC),
+                    ),
+                    SizedBox(width: 3.w),
+                    Flexible(
+                      child: Text(
+                        volumeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Container(
+            width: 32.w,
+            height: 32.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isDark
+                  ? const Color(0xFF1E2D45)
+                  : const Color(0xFFE0EEFC),
+            ),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              color: const Color(0xFF1074DC),
+              size: 18.sp,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAllHistorySheet(
+    BuildContext context,
+    List<DailyActivityItem> activities,
+    bool isDark,
+  ) {
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final borderColor =
+        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final mutedColor =
+        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: bgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        maxChildSize: 0.92,
+        builder: (_, scrollController) => Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: mutedColor.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                'All Workout History',
+                style: TextStyle(
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.w800,
+                  color: navyColor,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Expanded(
+                child: activities.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No workout sessions logged yet.',
+                          style: TextStyle(color: mutedColor, fontSize: 13.sp),
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: scrollController,
+                        itemCount: activities.length,
+                        itemBuilder: (_, idx) => _buildActivityHistoryTile(
+                          activities[idx],
+                          cardColor,
+                          borderColor,
+                          navyColor,
+                          mutedColor,
+                          isDark,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatActivityDate(String iso) {
+    if (iso.isEmpty) return '';
+    final dt = DateTime.tryParse(iso)?.toLocal();
+    if (dt == null) return '';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
 
   Widget _personalRecordsSection(ProgressController controller, bool isDark) {

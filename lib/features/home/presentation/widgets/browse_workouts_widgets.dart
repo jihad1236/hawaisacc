@@ -8,11 +8,63 @@ import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/home/controller/browse_workouts_controller.dart';
 import 'package:hawiisaac/features/home/model/browse_workout_item.dart';
-import 'package:hawiisaac/features/home/presentation/screens/browse_workouts_screen.dart';
+import 'package:hawiisaac/features/home/model/plan_detail_model.dart';
+import 'package:hawiisaac/features/home/services/plan_api_service.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
-class BrowseWorkoutsIntro extends StatelessWidget {
+class BrowseWorkoutsIntro extends StatefulWidget {
   const BrowseWorkoutsIntro({super.key});
+
+  @override
+  State<BrowseWorkoutsIntro> createState() => _BrowseWorkoutsIntroState();
+}
+
+class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
+  final PlanApiService _planApiService = PlanApiService();
+  PlanDetailResponse? _gymPlan;
+  PlanDetailResponse? _homePlan;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFreeBeginnerPlans();
+  }
+
+  Future<void> _loadFreeBeginnerPlans() async {
+    try {
+      final result = await _planApiService.getNewToFitnessPlans();
+      if (!mounted) return;
+      setState(() {
+        _gymPlan = result['gym'];
+        _homePlan = result['home'];
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _openPlan(PlanDetailResponse? plan, String fallbackTitle, String location) {
+    if (plan != null && plan.id > 0) {
+      Get.toNamed(
+        AppRoute.getWarmUpDetailsScreen(),
+        arguments: <String, String>{
+          'id': plan.id.toString(),
+          'title': plan.title,
+          'tags': location == 'home' ? 'Home Plan' : 'Gym Plan',
+          'access_source': 'plan',
+        },
+      );
+      return;
+    }
+    Get.snackbar(
+      fallbackTitle,
+      'Loading beginner programme... Please pull to refresh and try again.',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +74,17 @@ class BrowseWorkoutsIntro extends StatelessWidget {
     final mutedColor = isDark
         ? const Color(0xFF9FB0CA)
         : const Color(0xFF536580);
+
+    final gymImageUrl = (_gymPlan?.image != null && _gymPlan!.image!.isNotEmpty)
+        ? (_gymPlan!.image!.startsWith('http://')
+            ? _gymPlan!.image!.replaceFirst('http://', 'https://')
+            : _gymPlan!.image!)
+        : 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80';
+    final homeImageUrl = (_homePlan?.image != null && _homePlan!.image!.isNotEmpty)
+        ? (_homePlan!.image!.startsWith('http://')
+            ? _homePlan!.image!.replaceFirst('http://', 'https://')
+            : _homePlan!.image!)
+        : 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80';
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -106,32 +169,36 @@ class BrowseWorkoutsIntro extends StatelessWidget {
               SizedBox(height: 20.h),
               _WorkoutPlanIntroCard(
                 title: 'Gym Workout Plan',
-                badge: 'Equipment & Weights',
-                meta: '4-Day Split • Guided Sets',
-                subtitle:
-                    'Follow our structured gym workout programme designed for steady strength gains.',
-                buttonLabel: 'View Gym Plan',
+                badge: 'Free Programme',
+                meta: _gymPlan != null && _gymPlan!.totalDays > 0
+                    ? '${_gymPlan!.totalDays}-Day Split • Guided Sets'
+                    : '4-Day Split • Guided Sets',
+                subtitle: _gymPlan?.description.trim().isNotEmpty == true
+                    ? _gymPlan!.description.trim()
+                    : 'Follow our structured gym workout programme designed for steady strength gains.',
+                buttonLabel: _isLoading ? 'Loading Plan...' : 'View Gym Plan',
                 icon: Icons.fitness_center_rounded,
-                imageUrl:
-                    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80',
+                imageUrl: gymImageUrl,
                 fallbackAsset: 'assets/images/img_workout.webp',
                 isDark: isDark,
-                onTap: () => Get.to(() => const BrowseWorkoutsScreen()),
+                onTap: () => _openPlan(_gymPlan, 'Gym Workout Plan', 'gym'),
               ),
               SizedBox(height: 18.h),
               _WorkoutPlanIntroCard(
                 title: 'Home Workout Plan',
-                badge: 'Minimal Equipment',
-                meta: '20–35 mins • Bodyweight',
-                subtitle:
-                    'Follow our structured home workout programme to stay consistent anywhere.',
-                buttonLabel: 'View Home Plan',
+                badge: 'Free Programme',
+                meta: _homePlan != null && _homePlan!.totalDays > 0
+                    ? '${_homePlan!.totalDays}-Day Split • Minimal Equipment'
+                    : '20–35 mins • Bodyweight',
+                subtitle: _homePlan?.description.trim().isNotEmpty == true
+                    ? _homePlan!.description.trim()
+                    : 'Follow our structured home workout programme to stay consistent anywhere.',
+                buttonLabel: _isLoading ? 'Loading Plan...' : 'View Home Plan',
                 icon: Icons.home_rounded,
-                imageUrl:
-                    'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80',
+                imageUrl: homeImageUrl,
                 fallbackAsset: 'assets/images/img_progress.webp',
                 isDark: isDark,
-                onTap: () => Get.to(() => const BrowseWorkoutsScreen()),
+                onTap: () => _openPlan(_homePlan, 'Home Workout Plan', 'home'),
               ),
             ],
           ),
@@ -391,41 +458,41 @@ class BrowseWorkoutsFilterBar extends StatelessWidget {
       child: Obx(() {
         final selectedIndex = controller.selectedFilterIndex.value;
 
-        return ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: controller.filters.length,
-          separatorBuilder: (_, _) => SizedBox(width: 4.w),
-          itemBuilder: (context, index) {
+        return Row(
+          children: List.generate(controller.filters.length, (index) {
             final filter = controller.filters[index];
             final isSelected = selectedIndex == index;
 
-            return GestureDetector(
-              onTap: () => controller.selectFilter(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFF1074DC)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-                child: Center(
-                  child: Text(
-                    filter.label,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : inactiveText,
-                      fontSize: 13.5.sp,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w600,
+            return Expanded(
+              child: GestureDetector(
+                onTap: () => controller.selectFilter(index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? const Color(0xFF1074DC)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                  child: Center(
+                    child: Text(
+                      filter.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : inactiveText,
+                        fontSize: 13.5.sp,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
               ),
             );
-          },
+          }),
         );
       }),
     );
@@ -557,9 +624,11 @@ class BrowseWorkoutCard extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      workout.targetMuscles.isNotEmpty
-                          ? workout.targetMuscles.take(2).join(', ')
-                          : workout.metaDisplay,
+                      workout.description.trim().isNotEmpty
+                          ? workout.description.trim()
+                          : (workout.targetMuscles.isNotEmpty
+                                ? workout.targetMuscles.take(2).join(', ')
+                                : workout.metaDisplay),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

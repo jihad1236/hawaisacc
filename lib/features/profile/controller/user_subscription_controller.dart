@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:hawiisaac/core/services/storage_service.dart';
 import 'package:hawiisaac/features/profile/model/subscription_model.dart';
 import 'package:hawiisaac/features/profile/services/subscription_api_service.dart';
+import 'package:hawiisaac/routes/app_routes.dart';
 
 class UserSubscriptionController extends GetxController {
   UserSubscriptionController({SubscriptionApiService? apiService})
@@ -60,6 +61,17 @@ class UserSubscriptionController extends GetxController {
       if (entitlements.isEmpty) return true; // Default full access when premium
       return entitlements.contains(entitlement);
     }
+    return false;
+  }
+
+  /// Opens the HYKX Pro paywall if the user is not subscribed.
+  /// Returns true if the user already has HYKX Pro access.
+  bool ensureProAccess({String? message}) {
+    if (isPremium.value) return true;
+    Get.toNamed(
+      AppRoute.getPremiumScreen(),
+      arguments: message != null ? {'reason': message} : null,
+    );
     return false;
   }
 }

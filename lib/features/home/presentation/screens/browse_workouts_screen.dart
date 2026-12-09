@@ -5,6 +5,7 @@ import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigati
 import 'package:hawiisaac/features/home/controller/browse_workouts_controller.dart';
 import 'package:hawiisaac/features/home/model/browse_workout_item.dart';
 import 'package:hawiisaac/features/home/presentation/widgets/browse_workouts_widgets.dart';
+import 'package:hawiisaac/features/profile/controller/user_subscription_controller.dart';
 import 'package:hawiisaac/features/scan/presentation/screens/exercise_detail_view.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
@@ -115,9 +116,22 @@ class BrowseWorkoutsScreen extends StatelessWidget {
   }
 
   void _openWorkout(BrowseWorkoutItem workout) {
+    final subController = Get.isRegistered<UserSubscriptionController>()
+        ? Get.find<UserSubscriptionController>()
+        : Get.put(UserSubscriptionController());
+
+    if (!subController.ensureProAccess(
+      message: 'Subscribe to HYKX Pro to open workouts and log your sets.',
+    )) {
+      return;
+    }
+
     Get.to(
       () => const ExerciseDetailView(),
-      arguments: workout.detailArguments,
+      arguments: <String, dynamic>{
+        ...workout.detailArguments,
+        'access_source': 'browse',
+      },
     );
   }
 }

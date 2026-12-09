@@ -14,7 +14,6 @@ class BrowseWorkoutsController extends GetxController {
   final BrowseWorkoutsApiService _apiService = BrowseWorkoutsApiService();
 
   final filters = const [
-    BrowseWorkoutFilter(label: 'All', value: 'all'),
     BrowseWorkoutFilter(label: 'Upper Body', value: 'upper_body'),
     BrowseWorkoutFilter(label: 'Lower Body', value: 'lower_body'),
     BrowseWorkoutFilter(label: 'Core', value: 'core'),

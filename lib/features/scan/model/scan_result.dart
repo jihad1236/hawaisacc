@@ -12,6 +12,8 @@ class EquipmentScanResult {
     required this.primaryEquipmentId,
     required this.recommendedWorkoutIds,
     required this.errorMessage,
+    this.aiWorkoutPlan,
+    this.scanQuota,
   });
 
   final bool success;
@@ -26,6 +28,8 @@ class EquipmentScanResult {
   final int? primaryEquipmentId;
   final List<int> recommendedWorkoutIds;
   final String errorMessage;
+  final Map<String, dynamic>? aiWorkoutPlan;
+  final Map<String, dynamic>? scanQuota;
 
   bool get hasMatch =>
       success &&
@@ -96,6 +100,12 @@ class EquipmentScanResult {
       errorMessage: json['error_message']?.toString().trim().isNotEmpty == true
           ? json['error_message'].toString().trim()
           : json['message']?.toString().trim() ?? '',
+      aiWorkoutPlan: json['ai_workout_plan'] is Map
+          ? Map<String, dynamic>.from(json['ai_workout_plan'] as Map)
+          : null,
+      scanQuota: json['scan_quota'] is Map
+          ? Map<String, dynamic>.from(json['scan_quota'] as Map)
+          : null,
     );
   }
 }
