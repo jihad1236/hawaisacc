@@ -230,7 +230,9 @@ class HomeView extends StatelessWidget {
   // ─── Tabs (Figma Node 1:2192) ─────────────────────────────────────
 
   Widget _workoutTabs(HomeController controller, bool isDark) {
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.paleBlueBorder;
+    final borderColor = isDark
+        ? AppColors.darkBorder
+        : AppColors.paleBlueBorder;
     final activeColor = AppColors.cyanBlue;
     final inactiveColor = isDark ? AppColors.darkMuted : AppColors.mutedNavy;
 
@@ -590,7 +592,6 @@ class HomeView extends StatelessWidget {
     );
   }
 
-
   Widget _expertTipFigmaCard(
     BuildContext context, {
     required DashboardExpertTip tip,
@@ -816,15 +817,13 @@ class HomeView extends StatelessWidget {
                 color: isDark ? AppColors.darkCard : AppColors.paleBlueCard,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.paleBlueBorder,
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : AppColors.paleBlueBorder,
                   width: 1.0,
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 30.sp,
-                color: AppColors.cyanBlue,
-              ),
+              child: Icon(icon, size: 30.sp, color: AppColors.cyanBlue),
             ),
             SizedBox(height: 16.h),
             Text(
