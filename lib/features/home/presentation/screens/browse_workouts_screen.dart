@@ -18,8 +18,9 @@ class BrowseWorkoutsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
     final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final mutedColor = isDark
+        ? const Color(0xFF9FB0CA)
+        : const Color(0xFF475B7D);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -45,7 +46,8 @@ class BrowseWorkoutsScreen extends StatelessWidget {
                           if (Get.key.currentState?.canPop() ?? false) {
                             Get.back();
                           } else if (Get.isRegistered<
-                              BottomNavigationController>()) {
+                            BottomNavigationController
+                          >()) {
                             Get.find<BottomNavigationController>().changeTab(0);
                           }
                         },
