@@ -1,8 +1,6 @@
 class ApiEndpoint {
   ApiEndpoint._();
-
   static const String baseUrl = 'https://api.hykxapp.com/api';
-
   static const String login = '$baseUrl/auth/login/';
   static const String googleAuth = '$baseUrl/auth/google/';
   static const String logout = '$baseUrl/auth/logout/';
@@ -23,19 +21,19 @@ class ApiEndpoint {
   static const String currentUser = '$baseUrl/user/users/me';
   static String userById(String id) => '$baseUrl/user/users/$id';
   static const String dashboard = '$baseUrl/dashboard/';
-
   // ── Workout Plans & 4-Day Schedules (developer-guide-bespoke-workouts-and-updates.md) ──
-  static String plans({
-    String? location,
-    String? goal,
-    String? level,
-  }) {
+  static String plans({String? location, String? goal, String? level}) {
     final queryParams = <String>[
-      if (location != null && location.isNotEmpty) 'location=${Uri.encodeQueryComponent(location)}',
-      if (goal != null && goal.isNotEmpty) 'goal=${Uri.encodeQueryComponent(goal)}',
-      if (level != null && level.isNotEmpty) 'level=${Uri.encodeQueryComponent(level)}',
+      if (location != null && location.isNotEmpty)
+        'location=${Uri.encodeQueryComponent(location)}',
+      if (goal != null && goal.isNotEmpty)
+        'goal=${Uri.encodeQueryComponent(goal)}',
+      if (level != null && level.isNotEmpty)
+        'level=${Uri.encodeQueryComponent(level)}',
     ];
-    return queryParams.isEmpty ? '$baseUrl/plans/' : '$baseUrl/plans/?${queryParams.join('&')}';
+    return queryParams.isEmpty
+        ? '$baseUrl/plans/'
+        : '$baseUrl/plans/?${queryParams.join('&')}';
   }
 
   static String planById(int id, {dynamic day}) {
@@ -48,14 +46,12 @@ class ApiEndpoint {
   static String planSchedule(int id) => '$baseUrl/plans/$id/schedule/';
   static String planDay(int id, dynamic day) =>
       '$baseUrl/plans/$id/days/${Uri.encodeQueryComponent(day.toString())}/';
-
   static String workouts({int? equipmentId, int offset = 0, int limit = 20}) {
     final queryParams = <String>[
       if (equipmentId != null && equipmentId > 0) 'equipment_id=$equipmentId',
       'offset=$offset',
       'limit=$limit',
     ];
-
     return '$baseUrl/workouts/?${queryParams.join('&')}';
   }
 
@@ -70,8 +66,7 @@ class ApiEndpoint {
       'page=$page',
       'page_size=$pageSize',
     ];
-
-    return '$baseUrl/workouts/?${queryParams.join('&')}';
+    return '$baseUrl/v1/workouts/?${queryParams.join('&')}';
   }
 
   static String equipments({int? offset, int? limit}) => '$baseUrl/equipment/';
@@ -97,6 +92,7 @@ class ApiEndpoint {
     final query = params.isEmpty ? '' : '?${params.join('&')}';
     return '$baseUrl/workouts/$id/$query';
   }
+
   static String workoutStartLog(int id) => '$baseUrl/workouts/$id/start-log';
   static const String scanEquipment = '$baseUrl/scan/';
   static const String scanQuota = '$baseUrl/scan/quota/';
@@ -115,6 +111,7 @@ class ApiEndpoint {
     final query = params.isEmpty ? '' : '?${params.join('&')}';
     return '$baseUrl/scan/$id/$query';
   }
+
   static const String newToFitnessPlans = '$baseUrl/plans/new-to-fitness/';
   static const String aiScanEquipmentUpload = scanEquipment;
   static const String aiVerifyEquipment = '$baseUrl/ai/verify-equipment';
@@ -144,7 +141,6 @@ class ApiEndpoint {
 
   static String contentBookmarkCount(int id) =>
       '$baseUrl/content/contents/$id/bookmarks/count';
-
   static String expertTips({int? offset, int? limit}) {
     final queryParams = <String>[
       if (offset != null) 'offset=$offset',
@@ -210,10 +206,14 @@ class ApiEndpoint {
     String? endDate,
   }) {
     final params = <String>[
-      if (date != null && date.isNotEmpty) 'date=${Uri.encodeQueryComponent(date)}',
-      if (period != null && period.isNotEmpty) 'period=${Uri.encodeQueryComponent(period)}',
-      if (startDate != null && startDate.isNotEmpty) 'start_date=${Uri.encodeQueryComponent(startDate)}',
-      if (endDate != null && endDate.isNotEmpty) 'end_date=${Uri.encodeQueryComponent(endDate)}',
+      if (date != null && date.isNotEmpty)
+        'date=${Uri.encodeQueryComponent(date)}',
+      if (period != null && period.isNotEmpty)
+        'period=${Uri.encodeQueryComponent(period)}',
+      if (startDate != null && startDate.isNotEmpty)
+        'start_date=${Uri.encodeQueryComponent(startDate)}',
+      if (endDate != null && endDate.isNotEmpty)
+        'end_date=${Uri.encodeQueryComponent(endDate)}',
     ];
     final query = params.isEmpty ? '' : '?${params.join('&')}';
     return '$baseUrl/progress/summary/$query';
@@ -282,8 +282,7 @@ class ApiEndpoint {
   static const String subscriptionMySubscription =
       '$baseUrl/subscriptions/my-subscription/';
   static const String subscriptionPlans = '$baseUrl/subscriptions/plans/';
-  static const String subscriptionRestore =
-      '$baseUrl/subscriptions/restore/';
+  static const String subscriptionRestore = '$baseUrl/subscriptions/restore/';
   static const String googlePlayVerify =
       '$baseUrl/subscriptions/google-play/verify/';
   static const String appleVerify = '$baseUrl/subscriptions/apple/verify/';

@@ -21,11 +21,43 @@ class BrowseWorkoutsController extends GetxController {
 
   final RxList<BrowseWorkoutItem> workouts = <BrowseWorkoutItem>[].obs;
   final RxInt selectedFilterIndex = 0.obs;
+  final RxString selectedCategory = 'All'.obs;
   final RxBool isLoading = true.obs;
   final RxString errorMessage = ''.obs;
   int _requestId = 0;
 
   BrowseWorkoutFilter get selectedFilter => filters[selectedFilterIndex.value];
+
+  List<BrowseWorkoutItem> get regionWorkouts {
+    final targetRegion = selectedFilter.value.toLowerCase();
+    return workouts
+        .where((w) {
+          final region = w.bodyRegion.trim().toLowerCase();
+          return region.isEmpty || region == targetRegion;
+        })
+        .toList(growable: false);
+  }
+
+  List<String> get availableCategories {
+    final seen = <String>{};
+    final categories = <String>['All'];
+    for (final w in regionWorkouts) {
+      final part = w.bodyPart.trim();
+      if (part.isNotEmpty && seen.add(part)) {
+        categories.add(part);
+      }
+    }
+    return categories;
+  }
+
+  List<BrowseWorkoutItem> get filteredWorkouts {
+    final base = regionWorkouts;
+    final cat = selectedCategory.value;
+    if (cat == 'All') return base;
+    return base
+        .where((w) => w.bodyPart.trim().toLowerCase() == cat.toLowerCase())
+        .toList(growable: false);
+  }
 
   @override
   void onInit() {
@@ -36,7 +68,12 @@ class BrowseWorkoutsController extends GetxController {
   Future<void> selectFilter(int index) async {
     if (index == selectedFilterIndex.value) return;
     selectedFilterIndex.value = index;
+    selectedCategory.value = 'All';
     await fetchWorkouts();
+  }
+
+  void selectCategory(String category) {
+    selectedCategory.value = category;
   }
 
   Future<void> refreshWorkouts() => fetchWorkouts();

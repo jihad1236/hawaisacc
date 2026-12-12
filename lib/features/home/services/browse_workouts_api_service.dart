@@ -15,41 +15,53 @@ class BrowseWorkoutsApiService {
   Future<List<BrowseWorkoutItem>> getWorkouts({
     String region = 'all',
     int page = 1,
-    int pageSize = 50,
+    int pageSize = 100,
+    bool fetchAllPages = true,
   }) async {
     final normalizedRegion = region == 'all' ? null : region;
-    final url = ApiEndpoint.browseWorkouts(
-      bodyRegion: normalizedRegion,
-      page: page,
-      pageSize: pageSize,
-    );
-    debugPrint('[API HIT][GET] /workouts/ browse region=$region -> $url');
+    final items = <BrowseWorkoutItem>[];
+    var currentPage = page;
 
-    final dynamic data = await _apiClient.requestJson(
-      method: 'GET',
-      url: url,
-      headers: _authHeaders,
-      logLabel: 'Get Browse Workouts',
-      showDebugLog: true,
-    );
+    while (true) {
+      final url = ApiEndpoint.browseWorkouts(
+        bodyRegion: normalizedRegion,
+        page: currentPage,
+        pageSize: pageSize,
+      );
+      debugPrint(
+        '[API HIT][GET] /workouts/ browse region=$region page=$currentPage -> $url',
+      );
 
-    // The documented API returns {results: [...]}, while the currently
-    // deployed endpoint returns a plain list. Support both contracts.
-    final rawItems = data is List
-        ? data
-        : (data is Map ? data['results'] : const <dynamic>[]);
-    if (rawItems is! List) {
-      return const <BrowseWorkoutItem>[];
+      final dynamic data = await _apiClient.requestJson(
+        method: 'GET',
+        url: url,
+        headers: _authHeaders,
+        logLabel: 'Get Browse Workouts (p$currentPage)',
+        showDebugLog: true,
+      );
+
+      final rawItems = data is List
+          ? data
+          : (data is Map ? data['results'] : const <dynamic>[]);
+      if (rawItems is List) {
+        items.addAll(
+          rawItems.whereType<Map>().map(
+            (item) =>
+                BrowseWorkoutItem.fromJson(Map<String, dynamic>.from(item)),
+          ),
+        );
+      }
+
+      if (!fetchAllPages || data is! Map) break;
+      final totalPages =
+          int.tryParse(data['total_pages']?.toString() ?? '') ?? 1;
+      final hasNext = data['next'] != null && currentPage < totalPages;
+      if (!hasNext) break;
+      currentPage++;
     }
 
-    final items = rawItems
-        .whereType<Map>()
-        .map(
-          (item) => BrowseWorkoutItem.fromJson(Map<String, dynamic>.from(item)),
-        )
-        .toList(growable: false);
-    debugPrint('Get Browse Workouts parsed count=${items.length}');
-    return items;
+    debugPrint('Get Browse Workouts parsed total count=${items.length}');
+    return List<BrowseWorkoutItem>.unmodifiable(items);
   }
 
   Map<String, String> get _authHeaders {

@@ -33,6 +33,7 @@ class HomeController extends GetxController {
   final RxString thisWeekDisplay = '0/5'.obs;
   final RxString caloriesBurned = '0'.obs;
   final RxString caloriesBurnedDisplay = '0'.obs;
+  final RxString todayCaloriesDisplay = '0'.obs;
   final RxInt weeklyCompleted = 0.obs;
   final RxInt weeklyGoal = 5.obs;
 
@@ -109,7 +110,7 @@ class HomeController extends GetxController {
       final summary = await _progressApiService.getProgressSummary(period: 'today');
       if (requestId != _todayProgressRequestId) return;
 
-      caloriesBurnedDisplay.value = summary.summary.caloriesBurned.toString();
+      todayCaloriesDisplay.value = summary.summary.caloriesBurned.toString();
       todayProgress.value = ProgressSummary(
         totalWorkouts: summary.summary.workoutsCount,
         totalSets: summary.summary.totalSets,
@@ -179,6 +180,16 @@ class HomeController extends GetxController {
           ? dashboard.caloriesBurnedDisplay
           : _formatNumber(dashboard.caloriesBurned);
       caloriesBurnedDisplay.value = dashboard.caloriesBurnedDisplay;
+      if (dashboard.dailyActivity != null) {
+        final daily = dashboard.dailyActivity!;
+        todayCaloriesDisplay.value = daily.calories.toString();
+        todayProgress.value ??= ProgressSummary(
+          totalWorkouts: daily.workouts,
+          totalSets: 0,
+          totalVolume: 0,
+          avgDuration: daily.activeMinutes,
+        );
+      }
 
       // Update Tabs
       if (dashboard.tabs.isNotEmpty) {

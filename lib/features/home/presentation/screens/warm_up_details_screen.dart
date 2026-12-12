@@ -143,7 +143,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 28.sp,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? Colors.white : AppColors.navy,
             height: 1.2,
           ),
         ),
@@ -153,7 +153,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w400,
-            color: isDark ? const Color(0xFFA0A0A0) : const Color(0xFF848484),
+            color: isDark ? AppColors.darkMuted : AppColors.mutedNavy,
             height: 1.4,
           ),
         ),
@@ -201,10 +201,10 @@ class WarmUpDetailsScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161616) : const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(8.r),
+        color: isDark ? AppColors.darkCard : AppColors.paleBlueCard,
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: isDark ? const Color(0xFF262626) : const Color(0xFFEAEAEA),
+          color: isDark ? AppColors.darkBorder : AppColors.paleBlueBorder,
           width: 1.0,
         ),
       ),
@@ -216,7 +216,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? Colors.white : AppColors.navy,
               height: 1.3,
             ),
           ),
@@ -226,7 +226,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.w500,
-              color: isDark ? const Color(0xFFA0A0A0) : const Color(0xFF848484),
+              color: isDark ? AppColors.darkMuted : AppColors.mutedNavy,
               height: 1.3,
               letterSpacing: 0.2,
             ),
@@ -252,7 +252,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? Colors.white : AppColors.navy,
           ),
         ),
         SizedBox(height: 10.h),
@@ -426,7 +426,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : const Color(0xFF111111),
+                      color: isDark ? Colors.white : AppColors.navy,
                     ),
                   ),
                   SizedBox(height: 2.h),
@@ -529,7 +529,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? Colors.white : AppColors.navy,
             height: 1.2,
           ),
         ),
@@ -628,7 +628,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : const Color(0xFF111111),
+                    color: isDark ? Colors.white : AppColors.navy,
                     height: 1.3,
                   ),
                 ),
@@ -742,7 +742,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isRest
                           ? (isDark ? const Color(0xFF90E0EF) : const Color(0xFF0077B6))
-                          : const Color(0xFF0A0A0A),
+                          : Colors.white,
                     ),
                   ),
           ),
@@ -812,7 +812,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? Colors.white : AppColors.navy,
               ),
             ),
             SizedBox(height: 8.h),
@@ -821,7 +821,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: isDark ? const Color(0xFFA0A0A0) : Colors.grey.shade600,
+                color: isDark ? AppColors.darkMuted : AppColors.mutedNavy,
               ),
             ),
             SizedBox(height: 24.h),
@@ -834,7 +834,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryColor,
-                foregroundColor: const Color(0xFF0A0A0A),
+                foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 12.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24.r),

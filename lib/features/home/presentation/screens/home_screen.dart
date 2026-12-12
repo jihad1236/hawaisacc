@@ -18,9 +18,9 @@ class HomeView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.paleBlueBg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
+        backgroundColor: isDark ? AppColors.darkBg : AppColors.paleBlueBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
@@ -80,7 +80,7 @@ class HomeView extends StatelessWidget {
   // ─── Top Bar (Figma Node 1:2261) ──────────────────────────────────
 
   Widget _topBar(BuildContext context, HomeController controller, bool isDark) {
-    final iconColor = isDark ? Colors.white : const Color(0xFF111111);
+    final iconColor = isDark ? Colors.white : AppColors.navy;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -119,9 +119,7 @@ class HomeView extends StatelessWidget {
                     controller.greeting.value,
                     style: TextStyle(
                       fontSize: 14.sp,
-                      color: isDark
-                          ? const Color(0xFFA0A0A0)
-                          : const Color(0xFF848484),
+                      color: isDark ? AppColors.darkMuted : AppColors.mutedNavy,
                       fontWeight: FontWeight.w400,
                       height: 1.4,
                     ),
@@ -134,7 +132,7 @@ class HomeView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : const Color(0xFF111111),
+                      color: isDark ? Colors.white : AppColors.navy,
                       height: 1.2,
                     ),
                   ),
@@ -198,15 +196,15 @@ class HomeView extends StatelessWidget {
       height: 53.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isDark ? const Color(0xFF222222) : const Color(0xFFEAEAEA),
+        color: isDark ? AppColors.darkCard : AppColors.cyanLight,
       ),
       alignment: Alignment.center,
       child: Text(
         initials,
         style: TextStyle(
           fontSize: 18.sp,
-          fontWeight: FontWeight.w500,
-          color: isDark ? Colors.white : Colors.black,
+          fontWeight: FontWeight.w600,
+          color: isDark ? Colors.white : AppColors.cyanBlue,
         ),
       ),
     );
@@ -222,7 +220,7 @@ class HomeView extends StatelessWidget {
         style: TextStyle(
           fontSize: 28.sp,
           fontWeight: FontWeight.w600,
-          color: isDark ? Colors.white : const Color(0xFF111111),
+          color: isDark ? Colors.white : AppColors.navy,
           height: 1.2,
         ),
       ),
@@ -232,13 +230,9 @@ class HomeView extends StatelessWidget {
   // ─── Tabs (Figma Node 1:2192) ─────────────────────────────────────
 
   Widget _workoutTabs(HomeController controller, bool isDark) {
-    final borderColor = isDark
-        ? const Color(0xFF262626)
-        : const Color(0xFFEAEAEA);
-    final activeColor = isDark ? Colors.white : const Color(0xFF111111);
-    final inactiveColor = isDark
-        ? const Color(0xFFA0A0A0)
-        : const Color(0xFF848484);
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.paleBlueBorder;
+    final activeColor = AppColors.cyanBlue;
+    final inactiveColor = isDark ? AppColors.darkMuted : AppColors.mutedNavy;
 
     return Container(
       decoration: BoxDecoration(
@@ -454,7 +448,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? Colors.white : AppColors.navy,
               height: 1.2,
             ),
           ),
@@ -520,7 +514,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? Colors.white : AppColors.navy,
               height: 1.2,
             ),
           ),
@@ -571,7 +565,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? Colors.white : AppColors.navy,
               height: 1.2,
             ),
           ),
@@ -741,7 +735,7 @@ class HomeView extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E2638), Color(0xFF10141E)],
+          colors: [AppColors.navy, AppColors.cyanBlue],
         ),
       ),
       child: Center(
@@ -819,23 +813,17 @@ class HomeView extends StatelessWidget {
               width: 64.w,
               height: 64.w,
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1A1A1A)
-                    : const Color(0xFFF2F4F7),
+                color: isDark ? AppColors.darkCard : AppColors.paleBlueCard,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF2E2E2E)
-                      : const Color(0xFFE4E7EC),
+                  color: isDark ? AppColors.darkBorder : AppColors.paleBlueBorder,
                   width: 1.0,
                 ),
               ),
               child: Icon(
                 icon,
                 size: 30.sp,
-                color: isDark
-                    ? const Color(0xFF777777)
-                    : const Color(0xFF98A2B3),
+                color: AppColors.cyanBlue,
               ),
             ),
             SizedBox(height: 16.h),
@@ -845,7 +833,7 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? Colors.white : AppColors.navy,
               ),
             ),
             SizedBox(height: 6.h),
@@ -939,7 +927,7 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? Colors.white : AppColors.navy,
               ),
             ),
             SizedBox(height: 8.h),

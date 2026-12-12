@@ -19,8 +19,8 @@ class HomeTodayProgress extends StatelessWidget {
 
       final progress = controller.todayProgress.value;
       final isDark = Theme.of(context).brightness == Brightness.dark;
-      final calories = controller.caloriesBurnedDisplay.value.isNotEmpty
-          ? controller.caloriesBurnedDisplay.value
+      final calories = controller.todayCaloriesDisplay.value.isNotEmpty
+          ? controller.todayCaloriesDisplay.value
           : '0';
       final mins = progress?.avgDuration ?? 0;
       final workouts = progress?.totalWorkouts ?? 0;

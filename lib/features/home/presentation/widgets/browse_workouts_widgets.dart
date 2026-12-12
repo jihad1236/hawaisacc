@@ -24,6 +24,7 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
   PlanDetailResponse? _gymPlan;
   PlanDetailResponse? _homePlan;
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -32,6 +33,10 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
   }
 
   Future<void> _loadFreeBeginnerPlans() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final result = await _planApiService.getNewToFitnessPlans();
       if (!mounted) return;
@@ -42,29 +47,28 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        _errorMessage =
+            'Unable to load beginner plans. Please check your connection and try again.';
+      });
     }
   }
 
-  void _openPlan(PlanDetailResponse? plan, String fallbackTitle, String location) {
-    if (plan != null && plan.id > 0) {
-      Get.toNamed(
-        AppRoute.getWarmUpDetailsScreen(),
-        arguments: <String, String>{
-          'id': plan.id.toString(),
-          'title': plan.title,
-          'tags': location == 'home' ? 'Home Plan' : 'Gym Plan',
-          'access_source': 'plan',
-        },
-      );
-      return;
-    }
-    Get.snackbar(
-      fallbackTitle,
-      'Loading beginner programme... Please pull to refresh and try again.',
-      snackPosition: SnackPosition.BOTTOM,
+  void _openPlan(PlanDetailResponse plan, String location) {
+    Get.toNamed(
+      AppRoute.getWarmUpDetailsScreen(),
+      arguments: <String, String>{
+        'id': plan.id.toString(),
+        'title': plan.title,
+        'tags': location == 'home' ? 'Home Plan' : 'Gym Plan',
+        'access_source': 'plan',
+      },
     );
   }
+
+  String _httpsUrl(String url) =>
+      url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
 
   @override
   Widget build(BuildContext context) {
@@ -75,132 +79,167 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
         ? const Color(0xFF9FB0CA)
         : const Color(0xFF536580);
 
-    final gymImageUrl = (_gymPlan?.image != null && _gymPlan!.image!.isNotEmpty)
-        ? (_gymPlan!.image!.startsWith('http://')
-            ? _gymPlan!.image!.replaceFirst('http://', 'https://')
-            : _gymPlan!.image!)
-        : 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80';
-    final homeImageUrl = (_homePlan?.image != null && _homePlan!.image!.isNotEmpty)
-        ? (_homePlan!.image!.startsWith('http://')
-            ? _homePlan!.image!.replaceFirst('http://', 'https://')
-            : _homePlan!.image!)
-        : 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80';
+    final gymPlan = _gymPlan;
+    final homePlan = _homePlan;
 
     return Scaffold(
       backgroundColor: bgColor,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 32.h),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: navyColor,
-                      size: 20.sp,
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () {
-                      if (Get.key.currentState?.canPop() ?? false) {
-                        Get.back();
-                      } else if (Get.isRegistered<
-                        BottomNavigationController
-                      >()) {
-                        Get.find<BottomNavigationController>().changeTab(0);
-                      }
-                    },
-                  ),
-                  Expanded(
-                    child: Text(
-                      'New to Fitness?',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
+        child: RefreshIndicator(
+          color: AppColors.primaryColor,
+          onRefresh: _loadFreeBeginnerPlans,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 32.h),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
                         color: navyColor,
-                        fontSize: 21.sp,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
+                        size: 20.sp,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        if (Get.key.currentState?.canPop() ?? false) {
+                          Get.back();
+                        } else if (Get.isRegistered<
+                          BottomNavigationController
+                        >()) {
+                          Get.find<BottomNavigationController>().changeTab(0);
+                        }
+                      },
+                    ),
+                    Expanded(
+                      child: Text(
+                        'New to Fitness?',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: navyColor,
+                          fontSize: 21.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                       ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      if (Get.isRegistered<BottomNavigationController>()) {
-                        Get.find<BottomNavigationController>().changeTab(4);
-                      } else {
-                        Get.toNamed(AppRoute.getProfileScreen());
-                      }
-                    },
-                    child: Container(
-                      width: 40.w,
-                      height: 40.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isDark
-                            ? const Color(0xFF1E2D45)
-                            : const Color(0xFFE2EEFC),
-                      ),
-                      child: Icon(
-                        Icons.person_rounded,
-                        color: const Color(0xFF1074DC),
-                        size: 21.sp,
+                    GestureDetector(
+                      onTap: () {
+                        if (Get.isRegistered<BottomNavigationController>()) {
+                          Get.find<BottomNavigationController>().changeTab(4);
+                        } else {
+                          Get.toNamed(AppRoute.getProfileScreen());
+                        }
+                      },
+                      child: Container(
+                        width: 40.w,
+                        height: 40.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isDark
+                              ? const Color(0xFF1E2D45)
+                              : const Color(0xFFE2EEFC),
+                        ),
+                        child: Icon(
+                          Icons.person_rounded,
+                          color: const Color(0xFF1074DC),
+                          size: 21.sp,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 12.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Text(
-                  "Whether you're starting out at the gym or prefer exercising from home, we have a workout programme to help you get started, build confidence, and reach your fitness goals.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: mutedColor,
-                    fontSize: 13.5.sp,
-                    height: 1.5,
-                    fontWeight: FontWeight.w400,
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                  child: Text(
+                    "Whether you're starting out at the gym or prefer exercising from home, we have a workout programme to help you get started, build confidence, and reach your fitness goals.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: mutedColor,
+                      fontSize: 13.5.sp,
+                      height: 1.5,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: 20.h),
-              _WorkoutPlanIntroCard(
-                title: 'Gym Workout Plan',
-                badge: 'Free Programme',
-                meta: _gymPlan != null && _gymPlan!.totalDays > 0
-                    ? '${_gymPlan!.totalDays}-Day Split • Guided Sets'
-                    : '4-Day Split • Guided Sets',
-                subtitle: _gymPlan?.description.trim().isNotEmpty == true
-                    ? _gymPlan!.description.trim()
-                    : 'Follow our structured gym workout programme designed for steady strength gains.',
-                buttonLabel: _isLoading ? 'Loading Plan...' : 'View Gym Plan',
-                icon: Icons.fitness_center_rounded,
-                imageUrl: gymImageUrl,
-                fallbackAsset: 'assets/images/img_workout.webp',
-                isDark: isDark,
-                onTap: () => _openPlan(_gymPlan, 'Gym Workout Plan', 'gym'),
-              ),
-              SizedBox(height: 18.h),
-              _WorkoutPlanIntroCard(
-                title: 'Home Workout Plan',
-                badge: 'Free Programme',
-                meta: _homePlan != null && _homePlan!.totalDays > 0
-                    ? '${_homePlan!.totalDays}-Day Split • Minimal Equipment'
-                    : '20–35 mins • Bodyweight',
-                subtitle: _homePlan?.description.trim().isNotEmpty == true
-                    ? _homePlan!.description.trim()
-                    : 'Follow our structured home workout programme to stay consistent anywhere.',
-                buttonLabel: _isLoading ? 'Loading Plan...' : 'View Home Plan',
-                icon: Icons.home_rounded,
-                imageUrl: homeImageUrl,
-                fallbackAsset: 'assets/images/img_progress.webp',
-                isDark: isDark,
-                onTap: () => _openPlan(_homePlan, 'Home Workout Plan', 'home'),
-              ),
-            ],
+                SizedBox(height: 20.h),
+                if (_isLoading) ...[
+                  for (var i = 0; i < 2; i++) ...[
+                    AppShimmer(
+                      child: Container(
+                        height: 280.h,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF202938)
+                              : const Color(0xFFE7EBF0),
+                          borderRadius: BorderRadius.circular(22.r),
+                        ),
+                      ),
+                    ),
+                    if (i == 0) SizedBox(height: 18.h),
+                  ],
+                ] else if (_errorMessage != null) ...[
+                  _BrowseWorkoutsMessage(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Unable to load plans',
+                    message: _errorMessage!,
+                    actionLabel: 'Try again',
+                    onAction: _loadFreeBeginnerPlans,
+                  ),
+                ] else if (gymPlan == null && homePlan == null) ...[
+                  _BrowseWorkoutsMessage(
+                    icon: Icons.fitness_center_rounded,
+                    title: 'No plans available',
+                    message: 'No beginner workout plans were returned by the server.',
+                    actionLabel: 'Refresh',
+                    onAction: _loadFreeBeginnerPlans,
+                  ),
+                ] else ...[
+                  if (gymPlan != null && gymPlan.id > 0) ...[
+                    _WorkoutPlanIntroCard(
+                      title: gymPlan.title,
+                      badge: 'Free Programme',
+                      meta: gymPlan.totalDays > 0
+                          ? '${gymPlan.totalDays}-Day Split • Guided Sets'
+                          : gymPlan.level,
+                      subtitle: gymPlan.description.trim(),
+                      buttonLabel: 'View Gym Plan',
+                      icon: Icons.fitness_center_rounded,
+                      imageUrl: gymPlan.image != null && gymPlan.image!.isNotEmpty
+                          ? _httpsUrl(gymPlan.image!)
+                          : '',
+                      isDark: isDark,
+                      onTap: () => _openPlan(gymPlan, 'gym'),
+                    ),
+                    if (homePlan != null && homePlan.id > 0)
+                      SizedBox(height: 18.h),
+                  ],
+                  if (homePlan != null && homePlan.id > 0)
+                    _WorkoutPlanIntroCard(
+                      title: homePlan.title,
+                      badge: 'Free Programme',
+                      meta: homePlan.totalDays > 0
+                          ? '${homePlan.totalDays}-Day Split • Minimal Equipment'
+                          : homePlan.level,
+                      subtitle: homePlan.description.trim(),
+                      buttonLabel: 'View Home Plan',
+                      icon: Icons.home_rounded,
+                      imageUrl:
+                          homePlan.image != null && homePlan.image!.isNotEmpty
+                          ? _httpsUrl(homePlan.image!)
+                          : '',
+                      isDark: isDark,
+                      onTap: () => _openPlan(homePlan, 'home'),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -217,7 +256,6 @@ class _WorkoutPlanIntroCard extends StatelessWidget {
     required this.buttonLabel,
     required this.icon,
     required this.imageUrl,
-    required this.fallbackAsset,
     required this.isDark,
     required this.onTap,
   });
@@ -229,7 +267,6 @@ class _WorkoutPlanIntroCard extends StatelessWidget {
   final String buttonLabel;
   final IconData icon;
   final String imageUrl;
-  final String fallbackAsset;
   final bool isDark;
   final VoidCallback onTap;
 
@@ -273,29 +310,38 @@ class _WorkoutPlanIntroCard extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     height: 175.h,
-                    child: CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => AppShimmer(
-                        child: Container(
-                          color: isDark
-                              ? const Color(0xFF1E2D45)
-                              : const Color(0xFFE5EFFA),
-                        ),
-                      ),
-                      errorWidget: (_, _, _) => Image.asset(
-                        fallbackAsset,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          color: const Color(0xFF1074DC).withValues(alpha: 0.14),
-                          child: Icon(
-                            icon,
-                            size: 52.sp,
-                            color: const Color(0xFF1074DC),
+                    child: imageUrl.isEmpty
+                        ? Container(
+                            color: const Color(
+                              0xFF1074DC,
+                            ).withValues(alpha: 0.14),
+                            child: Icon(
+                              icon,
+                              size: 52.sp,
+                              color: const Color(0xFF1074DC),
+                            ),
+                          )
+                        : CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, _) => AppShimmer(
+                              child: Container(
+                                color: isDark
+                                    ? const Color(0xFF1E2D45)
+                                    : const Color(0xFFE5EFFA),
+                              ),
+                            ),
+                            errorWidget: (_, _, _) => Container(
+                              color: const Color(
+                                0xFF1074DC,
+                              ).withValues(alpha: 0.14),
+                              child: Icon(
+                                icon,
+                                size: 52.sp,
+                                color: const Color(0xFF1074DC),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                   Positioned.fill(
                     child: DecoratedBox(
@@ -527,7 +573,10 @@ class BrowseWorkoutsList extends StatelessWidget {
         );
       }
 
-      if (controller.workouts.isEmpty) {
+      final categories = controller.availableCategories;
+      final visibleWorkouts = controller.filteredWorkouts;
+
+      if (visibleWorkouts.isEmpty) {
         return const _BrowseWorkoutsMessage(
           icon: Icons.fitness_center_rounded,
           title: 'No workouts found',
@@ -535,25 +584,68 @@ class BrowseWorkoutsList extends StatelessWidget {
         );
       }
 
-      return RefreshIndicator(
-        color: AppColors.primaryColor,
-        backgroundColor: Theme.of(context).cardColor,
-        onRefresh: controller.refreshWorkouts,
-        child: ListView.separated(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
+      return Column(
+        children: [
+          if (categories.length > 2)
+            SizedBox(
+              height: 36.h,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                itemCount: categories.length,
+                separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                itemBuilder: (context, index) {
+                  final cat = categories[index];
+                  final isSelected = controller.selectedCategory.value == cat;
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  return ChoiceChip(
+                    label: Text(
+                      cat,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : (isDark
+                                  ? const Color(0xFF9FB0CA)
+                                  : const Color(0xFF0B2253)),
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: const Color(0xFF1074DC),
+                    backgroundColor: isDark
+                        ? const Color(0xFF131C2B)
+                        : const Color(0xFFE4EFFB),
+                    side: BorderSide.none,
+                    showCheckmark: false,
+                    onSelected: (_) => controller.selectCategory(cat),
+                  );
+                },
+              ),
+            ),
+          Expanded(
+            child: RefreshIndicator(
+              color: AppColors.primaryColor,
+              backgroundColor: Theme.of(context).cardColor,
+              onRefresh: controller.refreshWorkouts,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 120.h),
+                itemCount: visibleWorkouts.length,
+                separatorBuilder: (_, _) => SizedBox(height: 11.h),
+                itemBuilder: (context, index) {
+                  final workout = visibleWorkouts[index];
+                  return BrowseWorkoutCard(
+                    workout: workout,
+                    onTap: () => onWorkoutTap(workout),
+                  );
+                },
+              ),
+            ),
           ),
-          padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 120.h),
-          itemCount: controller.workouts.length,
-          separatorBuilder: (_, _) => SizedBox(height: 11.h),
-          itemBuilder: (context, index) {
-            final workout = controller.workouts[index];
-            return BrowseWorkoutCard(
-              workout: workout,
-              onTap: () => onWorkoutTap(workout),
-            );
-          },
-        ),
+        ],
       );
     });
   }
@@ -624,19 +716,31 @@ class BrowseWorkoutCard extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      workout.description.trim().isNotEmpty
-                          ? workout.description.trim()
-                          : (workout.targetMuscles.isNotEmpty
-                                ? workout.targetMuscles.take(2).join(', ')
-                                : workout.metaDisplay),
-                      maxLines: 2,
+                      workout.metaDisplay,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: secondaryColor,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1074DC),
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (workout.description.trim().isNotEmpty ||
+                        workout.targetMuscles.isNotEmpty) ...[
+                      SizedBox(height: 3.h),
+                      Text(
+                        workout.description.trim().isNotEmpty
+                            ? workout.description.trim()
+                            : workout.targetMuscles.take(2).join(', '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: secondaryColor,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
