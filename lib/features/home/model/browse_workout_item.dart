@@ -4,6 +4,7 @@ class BrowseWorkoutItem {
     required this.title,
     this.description = '',
     this.image,
+    this.video,
     this.bodyPart = '',
     this.bodyRegion = '',
     this.durationMinutes = 0,
@@ -21,6 +22,7 @@ class BrowseWorkoutItem {
   final String title;
   final String description;
   final String? image;
+  final String? video;
   final String bodyPart;
   final String bodyRegion;
   final int durationMinutes;
@@ -49,6 +51,7 @@ class BrowseWorkoutItem {
         json['thumbnail_url'],
         json['image_url'],
       ]),
+      video: _firstString([json['video'], json['video_url']]),
       bodyPart:
           (json['body_part'] ?? json['category_name'] ?? categoryMap['name'])
               ?.toString() ??
@@ -91,6 +94,7 @@ class BrowseWorkoutItem {
     'title': title,
     'description': description,
     'imageUrl': image ?? '',
+    'video': video ?? '',
     'workoutType': 'strength',
     'sets': sets,
     'reps': reps,
