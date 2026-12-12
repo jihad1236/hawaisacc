@@ -250,7 +250,7 @@ class ExerciseDetailController extends GetxController {
     if (categoryValue.isNotEmpty) category = categoryValue;
     if (equipmentValue.isNotEmpty) muscleGroup = equipmentValue;
     if (imageValue.isNotEmpty) imageUrl = imageValue;
-    if (videoValue.isNotEmpty) videoUrl = videoValue;
+    if (videoValue.isNotEmpty && videoValue != 'null') videoUrl = videoValue;
     isCardioWorkout =
         workoutTypeValue.toLowerCase() == 'cardio' ||
         time.isNotEmpty ||
@@ -310,6 +310,9 @@ class ExerciseDetailController extends GetxController {
           scanId: scanId,
         );
         _applyScanExerciseDetail(scanDetail);
+        if (videoUrl.trim().isEmpty) {
+          await _fillMissingVideoFromWorkout();
+        }
         isLoading.value = false;
         return;
       } on AuthException catch (e) {
@@ -354,6 +357,23 @@ class ExerciseDetailController extends GetxController {
       }
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// The scan-exercise endpoint may omit the video; the workout endpoint
+  /// often has it. Best-effort: failures are ignored.
+  Future<void> _fillMissingVideoFromWorkout() async {
+    try {
+      final workout = await _equipmentApiService.getWorkoutById(
+        workoutId,
+        accessSource: accessSource,
+        planId: planId,
+        scanId: scanId,
+      );
+      final v = workout.video.trim();
+      if (v.isNotEmpty && v != 'null') videoUrl = v;
+    } catch (e) {
+      debugPrint('Workout video fallback failed: $e');
     }
   }
 
