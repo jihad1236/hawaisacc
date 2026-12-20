@@ -64,14 +64,18 @@ class HomeQuickActions extends StatelessWidget {
 
   void _navigateToScanner() {
     if (Get.isRegistered<BottomNavigationController>()) {
-      Get.find<BottomNavigationController>().changeTab(1);
+      Get.find<BottomNavigationController>().changeTab(2);
     } else {
       Get.to(() => const ScanEquipmentView());
     }
   }
 
   void _navigateToWorkouts() {
-    Get.to(() => const BrowseWorkoutsScreen());
+    if (Get.isRegistered<BottomNavigationController>()) {
+      Get.find<BottomNavigationController>().changeTab(1);
+    } else {
+      Get.to(() => const BrowseWorkoutsScreen());
+    }
   }
 
   void _navigateToProgress() {

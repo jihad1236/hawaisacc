@@ -103,9 +103,29 @@ class EquipmentApiService {
     return workouts;
   }
 
-  Future<WorkoutItem> getWorkoutById(int id) async {
+  Future<Map<String, dynamic>> getScanQuota() async {
     final data = await _apiClient.get(
-      url: ApiEndpoint.workoutById(id),
+      url: ApiEndpoint.scanQuota,
+      headers: _authHeaders(),
+      logLabel: 'Get Scan Quota',
+      showDebugLog: true,
+    );
+    return data;
+  }
+
+  Future<WorkoutItem> getWorkoutById(
+    int id, {
+    String? accessSource,
+    int? planId,
+    int? scanId,
+  }) async {
+    final data = await _apiClient.get(
+      url: ApiEndpoint.workoutById(
+        id,
+        accessSource: accessSource,
+        planId: planId,
+        scanId: scanId,
+      ),
       headers: _authHeaders(),
       logLabel: 'Get Workout Detail',
       showDebugLog: true,
@@ -146,9 +166,19 @@ class EquipmentApiService {
     return equipment;
   }
 
-  Future<ScanExerciseDetail> getScanExerciseById(int id) async {
+  Future<ScanExerciseDetail> getScanExerciseById(
+    int id, {
+    String? accessSource,
+    int? planId,
+    int? scanId,
+  }) async {
     final data = await _apiClient.get(
-      url: ApiEndpoint.scanExerciseById(id),
+      url: ApiEndpoint.scanExerciseById(
+        id,
+        accessSource: accessSource,
+        planId: planId,
+        scanId: scanId,
+      ),
       headers: _authHeaders(),
       logLabel: 'Get Scan Exercise Detail',
       showDebugLog: true,

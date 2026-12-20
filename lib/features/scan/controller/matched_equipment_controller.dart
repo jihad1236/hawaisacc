@@ -25,6 +25,8 @@ class MatchedEquipmentController extends GetxController {
   final RxString equipmentCategory = ''.obs;
   final RxDouble confidence = 0.0.obs;
   final RxInt selectedEquipmentId = 0.obs;
+  final RxnInt scanId = RxnInt();
+  final Rxn<Map<String, dynamic>> aiWorkoutPlan = Rxn<Map<String, dynamic>>();
 
   final RxList<Map<String, dynamic>> exercises = <Map<String, dynamic>>[].obs;
 
@@ -119,7 +121,11 @@ class MatchedEquipmentController extends GetxController {
 
     Get.toNamed(
       AppRoute.exeesiceDetailScreen,
-      arguments: exercises[selectedIndex.value],
+      arguments: <String, dynamic>{
+        ...exercises[selectedIndex.value],
+        'access_source': 'scan',
+        if (scanId.value != null && scanId.value! > 0) 'scan_id': scanId.value,
+      },
     );
   }
 

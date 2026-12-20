@@ -43,12 +43,42 @@ class ScanEquipmentController extends GetxController {
   // ── Last Identified Equipment & Suggestions ────────────────────
   final RxString identifiedEquipmentName = ''.obs;
   final RxList<String> suggestedExerciseNames = <String>[].obs;
+  final Rxn<Map<String, dynamic>> aiWorkoutPlan = Rxn<Map<String, dynamic>>();
   Map<String, dynamic>? lastMatchedArguments;
+
+  // ── 2 Free Scans Quota State ───────────────────────────────────
+  final RxBool isProUser = false.obs;
+  final RxInt freeScanLimit = 2.obs;
+  final RxInt freeScansUsed = 0.obs;
+  final RxnInt freeScansRemaining = RxnInt(2);
+  final RxBool canScan = true.obs;
 
   @override
   void onInit() {
     super.onInit();
     _initializeCamera();
+    loadScanQuota();
+  }
+
+  Future<void> loadScanQuota() async {
+    try {
+      final quota = await _equipmentApiService.getScanQuota();
+      _applyScanQuota(quota);
+    } catch (_) {
+      // Fail open to let backend enforce quota on POST /api/scan/
+    }
+  }
+
+  void _applyScanQuota(Map<String, dynamic>? quota) {
+    if (quota == null) return;
+    isProUser.value = quota['is_pro'] == true;
+    freeScanLimit.value =
+        int.tryParse(quota['free_limit']?.toString() ?? '') ?? 2;
+    freeScansUsed.value = int.tryParse(quota['used']?.toString() ?? '') ?? 0;
+    final rem = quota['remaining'];
+    freeScansRemaining.value =
+        rem == null ? null : int.tryParse(rem.toString());
+    canScan.value = quota['can_scan'] != false;
   }
 
   Future<void> _initializeCamera() async {
@@ -116,6 +146,18 @@ class ScanEquipmentController extends GetxController {
 
   Future<void> onScanNow() async {
     if (isProcessingScan.value) return;
+
+    if (!isProUser.value && !canScan.value) {
+      Get.toNamed(
+        AppRoute.getPremiumScreen(),
+        arguments: {
+          'reason':
+              'You have used your 2 free equipment scans. Subscribe to HYKX Pro for unlimited scans and AI workout plans.',
+        },
+      );
+      return;
+    }
+
     if (!isCameraInitialized.value || cameraController == null) {
       AppLoadingService.showError(
         'Camera Not Ready',
@@ -132,6 +174,7 @@ class ScanEquipmentController extends GetxController {
         final result = await _equipmentApiService.scanEquipmentUpload(
           image.path,
         );
+        _applyScanQuota(result.scanQuota);
         _handleAutoDetectResult(result, image.path);
       } else {
         final equipmentName = detectionModes[selectedModeIndex.value];
@@ -142,6 +185,19 @@ class ScanEquipmentController extends GetxController {
         _handleVerificationResult(result, image.path, equipmentName);
       }
     } on AuthException catch (error) {
+      if (error.statusCode == 403) {
+        canScan.value = false;
+        freeScansRemaining.value = 0;
+        Get.toNamed(
+          AppRoute.getPremiumScreen(),
+          arguments: {
+            'reason': error.message.isNotEmpty
+                ? error.message
+                : 'Subscribe to HYKX Pro for unlimited equipment scans and AI workout plans.',
+          },
+        );
+        return;
+      }
       final message = _scanFailureMessage(error);
       _showScanFeedback(title: 'Scan failed', message: message, isError: true);
       AppLoadingService.showError('Scan Failed', message);
@@ -233,8 +289,12 @@ class ScanEquipmentController extends GetxController {
           .toList(),
     );
 
+    aiWorkoutPlan.value = result.aiWorkoutPlan;
+
     final args = <String, dynamic>{
       'showMismatchPrompt': true,
+      'scanId': result.scanId,
+      'accessSource': 'scan',
       'equipmentId': result.primaryEquipmentId,
       'equipmentName': result.primaryEquipment,
       'equipment': result.equipment,
@@ -245,6 +305,7 @@ class ScanEquipmentController extends GetxController {
           : 'Equipment detected successfully',
       'recommendedWorkoutIds': result.recommendedWorkoutIds,
       'recommendedExercises': result.recommendedExercises,
+      'aiWorkoutPlan': result.aiWorkoutPlan,
       'detectedEquipment': result.equipmentDetected,
       'scanImagePath': imagePath,
     };

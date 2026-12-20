@@ -55,7 +55,9 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(isDark),
-              SizedBox(height: 16.h),
+              SizedBox(height: 10.h),
+              _buildQuotaBanner(isDark),
+              SizedBox(height: 12.h),
               _cameraCard(context),
               SizedBox(height: 16.h),
               _scanButton(),
@@ -85,6 +87,61 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
         ),
       ),
     );
+  }
+
+  Widget _buildQuotaBanner(bool isDark) {
+    return Obx(() {
+      if (controller.isProUser.value) {
+        return const SizedBox.shrink();
+      }
+      final remaining = controller.freeScansRemaining.value ?? 0;
+      final limit = controller.freeScanLimit.value;
+      final isLimitReached = remaining <= 0 || !controller.canScan.value;
+
+      return GestureDetector(
+        onTap: isLimitReached
+            ? () => Get.toNamed(AppRoute.getPremiumScreen())
+            : null,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+          decoration: BoxDecoration(
+            color: isLimitReached
+                ? const Color(0xFF1074DC).withValues(alpha: 0.14)
+                : (isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB)),
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(
+              color: isDark ? const Color(0xFF23324B) : const Color(0xFFD0E2F8),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isLimitReached
+                    ? Icons.workspace_premium_rounded
+                    : Icons.auto_awesome_rounded,
+                size: 16.sp,
+                color: const Color(0xFF1074DC),
+              ),
+              SizedBox(width: 6.w),
+              Flexible(
+                child: Text(
+                  isLimitReached
+                      ? '2 free scans used • Upgrade to HYKX Pro'
+                      : '$remaining of $limit free AI scans remaining',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : const Color(0xFF0B2253),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildHeader(bool isDark) {

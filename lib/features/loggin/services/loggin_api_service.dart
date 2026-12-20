@@ -54,11 +54,18 @@ class LogginApiService {
   Future<ActiveWorkoutSessionResponse> addExerciseToSession({
     required int exerciseId,
     int targetTimeSeconds = 45,
+    String? accessSource,
+    int? planId,
+    int? scanId,
   }) async {
     final url = ApiEndpoint.addExerciseToActiveSession;
     final body = <String, dynamic>{
       'exercise_id': exerciseId,
       'target_time_seconds': targetTimeSeconds,
+      if (accessSource != null && accessSource.isNotEmpty)
+        'access_source': accessSource,
+      if (planId != null && planId > 0) 'plan_id': planId,
+      if (scanId != null && scanId > 0) 'scan_id': scanId,
     };
 
     debugPrint('[API HIT][POST] /workout-sessions/active/add-exercise/ -> $url');
@@ -79,7 +86,12 @@ class LogginApiService {
       // If no active session exists, start a new one automatically
       if (e.statusCode == 400 || e.statusCode == 404) {
         debugPrint('[LogginApiService] Attempting to start workout session via /start/');
-        return await startWorkoutSession(workoutId: exerciseId);
+        return await startWorkoutSession(
+          workoutId: exerciseId,
+          planId: planId,
+          accessSource: accessSource,
+          scanId: scanId,
+        );
       }
       rethrow;
     }
@@ -90,6 +102,8 @@ class LogginApiService {
     int? planId,
     int? workoutId,
     bool resume = false,
+    String? accessSource,
+    int? scanId,
   }) async {
     final url = ApiEndpoint.startWorkoutSession;
     final body = <String, dynamic>{
@@ -99,6 +113,9 @@ class LogginApiService {
         'exercise_id': workoutId,
       },
       'resume': resume,
+      if (accessSource != null && accessSource.isNotEmpty)
+        'access_source': accessSource,
+      if (scanId != null && scanId > 0) 'scan_id': scanId,
     };
 
     debugPrint('[API HIT][POST] /workout-sessions/start/ -> $url');
@@ -109,6 +126,22 @@ class LogginApiService {
       body: body,
       headers: _authHeaders,
       logLabel: 'POST /workout-sessions/start/',
+      showDebugLog: true,
+    );
+
+    return ActiveWorkoutSessionResponse.fromJson(data);
+  }
+
+  // ── 2c. Save Active Workout Session (Pause & Resume Later) ────────
+  Future<ActiveWorkoutSessionResponse> saveActiveSession() async {
+    final url = ApiEndpoint.saveActiveSession;
+    debugPrint('[API HIT][POST] /workout-sessions/active/save/ -> $url');
+
+    final data = await _apiClient.postJson(
+      url: url,
+      body: const <String, dynamic>{},
+      headers: _authHeaders,
+      logLabel: 'POST /workout-sessions/active/save/',
       showDebugLog: true,
     );
 

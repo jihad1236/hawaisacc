@@ -29,11 +29,11 @@ class ProgressController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
-  // ── Time Filter Tabs (Section 4.1 Specification) ───────────────
-  // Maps to API periods: 'today', '1w', '1m', '3m'
-  final List<String> filterTabs = ['Today', '1W', '1M', '3M'];
-  static const List<String> apiPeriods = ['today', '1w', '1m', '3m'];
-  final RxInt selectedFilterIndex = 1.obs; // Default to '1W' (7 days)
+  // ── Time Filter Tabs (Daily, Weekly, Monthly) ───────────────────
+  // Maps to API periods: 'today', '1w', '1m'
+  final List<String> filterTabs = ['Daily', 'Weekly', 'Monthly'];
+  static const List<String> apiPeriods = ['today', '1w', '1m'];
+  final RxInt selectedFilterIndex = 1.obs; // Default to 'Weekly' (7 days)
 
   void onFilterSelected(int index) {
     if (selectedFilterIndex.value == index) return;
@@ -51,6 +51,9 @@ class ProgressController extends GetxController {
   final RxList<DailyBreakdownItem> dailyBreakdown = <DailyBreakdownItem>[].obs;
   final RxList<ProgressSessionItem> summarySessions =
       <ProgressSessionItem>[].obs;
+  final RxList<DailyActivityItem> activities = <DailyActivityItem>[].obs;
+  final Rxn<ProgressPersonalRecords> summaryPersonalRecords =
+      Rxn<ProgressPersonalRecords>();
 
   // ── Volume Card ────────────────────────────────────────────────
   final RxString totalVolume = '0'.obs;

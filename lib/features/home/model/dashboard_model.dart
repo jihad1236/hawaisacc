@@ -285,6 +285,30 @@ class DashboardRecentActivity {
   }
 }
 
+class DashboardDailyActivity {
+  final String date;
+  final int calories;
+  final int activeMinutes;
+  final int workouts;
+
+  const DashboardDailyActivity({
+    this.date = '',
+    this.calories = 0,
+    this.activeMinutes = 0,
+    this.workouts = 0,
+  });
+
+  factory DashboardDailyActivity.fromJson(Map<String, dynamic> json) {
+    return DashboardDailyActivity(
+      date: json['date']?.toString() ?? '',
+      calories: int.tryParse(json['calories']?.toString() ?? '') ?? 0,
+      activeMinutes:
+          int.tryParse(json['active_minutes']?.toString() ?? '') ?? 0,
+      workouts: int.tryParse(json['workouts']?.toString() ?? '') ?? 0,
+    );
+  }
+}
+
 class DashboardResponse {
   final String username;
   final String name;
@@ -298,6 +322,7 @@ class DashboardResponse {
   final String thisWeekDisplay;
   final double caloriesBurned;
   final String caloriesBurnedDisplay;
+  final DashboardDailyActivity? dailyActivity;
   final List<String> tabs;
   final List<DashboardWorkoutItem> forYouPlans;
   final List<DashboardWorkoutItem> browsePlans;
@@ -325,6 +350,7 @@ class DashboardResponse {
     this.thisWeekDisplay = '',
     required this.caloriesBurned,
     this.caloriesBurnedDisplay = '',
+    this.dailyActivity,
     required this.tabs,
     required this.forYouPlans,
     required this.browsePlans,
@@ -364,6 +390,15 @@ class DashboardResponse {
       caloriesBurned:
           double.tryParse(json['calories_burned']?.toString() ?? '') ?? 0.0,
       caloriesBurnedDisplay: json['calories_burned_display']?.toString() ?? '',
+      dailyActivity: json['daily_activity'] is Map<String, dynamic>
+          ? DashboardDailyActivity.fromJson(
+              json['daily_activity'] as Map<String, dynamic>,
+            )
+          : (json['daily_activity'] is Map
+                ? DashboardDailyActivity.fromJson(
+                    Map<String, dynamic>.from(json['daily_activity'] as Map),
+                  )
+                : null),
       tabs: tabsJson is List
           ? tabsJson.map((e) => e.toString()).toList(growable: false)
           : const ['For You', 'Browse', 'Expert Tips', 'Trending'],

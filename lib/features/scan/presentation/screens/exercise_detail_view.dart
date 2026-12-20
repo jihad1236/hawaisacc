@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -60,12 +61,14 @@ class ExerciseDetailView extends StatelessWidget {
                         SizedBox(height: 14.h),
                         _recommendedBanner(controller, isDark),
                       ],
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 16.h),
+                      _logYourSetsCard(controller, isDark),
+                      SizedBox(height: 16.h),
                     ],
                   ),
                 ),
               ),
-              _addToWorkoutButton(context, controller),
+              _saveAndFinishButtons(context, controller, isDark),
             ],
           ),
         );
@@ -155,9 +158,11 @@ class ExerciseDetailView extends StatelessWidget {
       if (controller.category.isNotEmpty) controller.category,
       if (controller.muscleGroup.isNotEmpty) controller.muscleGroup,
     ];
-    final descriptionText = subtitleParts.isNotEmpty
-        ? 'Build strength with ${controller.exerciseName} (${subtitleParts.join(' • ')}).'
-        : 'Build strength and proper form with ${controller.exerciseName}.';
+    final descriptionText = controller.description.trim().isNotEmpty
+        ? controller.description.trim()
+        : (subtitleParts.isNotEmpty
+            ? 'Build strength with ${controller.exerciseName} (${subtitleParts.join(' • ')}).'
+            : 'Build strength and proper form with ${controller.exerciseName}.');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,6 +330,357 @@ class ExerciseDetailView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _logYourSetsCard(
+    ExerciseDetailController controller,
+    bool isDark,
+  ) {
+    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final headerBg = isDark ? const Color(0xFF1A273D) : const Color(0xFFE1EEFC);
+    final borderColor =
+        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final inputBg = isDark ? const Color(0xFF0E1624) : Colors.white;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Log Your Sets',
+            style: TextStyle(
+              fontSize: 17.sp,
+              fontWeight: FontWeight.w800,
+              color: navyColor,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+            decoration: BoxDecoration(
+              color: headerBg,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'SET',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w800,
+                      color: navyColor,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'REPS',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w800,
+                      color: navyColor,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'WEIGHT (KG)',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w800,
+                      color: navyColor,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'DONE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w800,
+                      color: navyColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Obx(
+            () => Column(
+              children: List.generate(controller.loggedSets.length, (index) {
+                final row = controller.loggedSets[index];
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 5.h),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          'Set ${row.setNumber}',
+                          style: TextStyle(
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: navyColor,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 3,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6.w),
+                          child: SizedBox(
+                            height: 36.h,
+                            child: TextFormField(
+                              key: ValueKey('reps_${row.setNumber}'),
+                              initialValue: row.reps,
+                              keyboardType: TextInputType.number,
+                              textAlign: TextAlign.center,
+                              onChanged: (v) =>
+                                  controller.updateSetReps(index, v),
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                                color: navyColor,
+                              ),
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: inputBg,
+                                contentPadding: EdgeInsets.zero,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 3,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6.w),
+                          child: SizedBox(
+                            height: 36.h,
+                            child: TextFormField(
+                              key: ValueKey('weight_${row.setNumber}'),
+                              initialValue: row.weightKg,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textAlign: TextAlign.center,
+                              onChanged: (v) =>
+                                  controller.updateSetWeight(index, v),
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                                color: navyColor,
+                              ),
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: inputBg,
+                                contentPadding: EdgeInsets.zero,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  borderSide: BorderSide(color: borderColor),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: Center(
+                          child: GestureDetector(
+                            onTap: () => controller.toggleSetCompleted(index),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 26.w,
+                              height: 26.w,
+                              decoration: BoxDecoration(
+                                color: row.isCompleted
+                                    ? const Color(0xFF1074DC)
+                                    : inputBg,
+                                borderRadius: BorderRadius.circular(7.r),
+                                border: Border.all(
+                                  color: row.isCompleted
+                                      ? const Color(0xFF1074DC)
+                                      : const Color(0xFF9FB7D9),
+                                  width: 1.6,
+                                ),
+                              ),
+                              child: row.isCompleted
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      size: 17.sp,
+                                      color: Colors.white,
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ),
+          SizedBox(height: 10.h),
+          SizedBox(
+            width: double.infinity,
+            height: 42.h,
+            child: OutlinedButton.icon(
+              onPressed: controller.addSetRow,
+              icon: Icon(
+                Icons.add_rounded,
+                color: const Color(0xFF1074DC),
+                size: 20.sp,
+              ),
+              label: Text(
+                'Add Set',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF1074DC),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: inputBg,
+                side: BorderSide(color: borderColor),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22.r),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _saveAndFinishButtons(
+    BuildContext context,
+    ExerciseDetailController controller,
+    bool isDark,
+  ) {
+    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 16.h),
+      color: bgColor,
+      child: Obx(
+        () => Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 48.h,
+                child: OutlinedButton.icon(
+                  onPressed: controller.isSavingWorkout.value
+                      ? null
+                      : controller.saveWorkout,
+                  icon: controller.isSavingWorkout.value
+                      ? SizedBox(
+                          width: 16.w,
+                          height: 16.w,
+                          child: const CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          Icons.save_outlined,
+                          size: 18.sp,
+                          color: const Color(0xFF1074DC),
+                        ),
+                  label: Text(
+                    'Save Workout',
+                    style: TextStyle(
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1074DC),
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor:
+                        isDark ? const Color(0xFF131C2B) : Colors.white,
+                    side: const BorderSide(
+                      color: Color(0xFF1074DC),
+                      width: 1.4,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26.r),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: SizedBox(
+                height: 48.h,
+                child: ElevatedButton.icon(
+                  onPressed: controller.isFinishingWorkout.value
+                      ? null
+                      : controller.finishWorkout,
+                  icon: controller.isFinishingWorkout.value
+                      ? SizedBox(
+                          width: 16.w,
+                          height: 16.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Icon(
+                          Icons.check_rounded,
+                          size: 18.sp,
+                          color: Colors.white,
+                        ),
+                  label: Text(
+                    'Finish Workout',
+                    style: TextStyle(
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1074DC),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26.r),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -974,10 +1330,10 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
         fit: StackFit.expand,
         children: [
           if (imageUrl.startsWith('http'))
-            Image.network(
-              imageUrl,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const ShimmerBox(
+            CachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              errorWidget: (_, _, _) => const ShimmerBox(
                 width: double.infinity,
                 height: double.infinity,
                 radius: 0,
@@ -1048,20 +1404,16 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
           width: double.infinity,
           color: fallbackBg,
           child: imageUrl.startsWith('http')
-              ? Image.network(
-                  imageUrl,
+              ? CachedNetworkImage(
+                  imageUrl: imageUrl,
                   width: double.infinity,
-                  fit: BoxFit.contain,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return const ShimmerBox(
-                      width: double.infinity,
-                      height: double.infinity,
-                      radius: 0,
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) =>
-                      _buildNoImagePlaceholder(),
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => const ShimmerBox(
+                    width: double.infinity,
+                    height: double.infinity,
+                    radius: 0,
+                  ),
+                  errorWidget: (_, _, _) => _buildNoImagePlaceholder(),
                 )
               : (imageUrl.isNotEmpty
                     ? Image.asset(
