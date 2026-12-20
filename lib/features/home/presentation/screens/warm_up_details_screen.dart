@@ -15,10 +15,14 @@ class WarmUpDetailsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE),
+      backgroundColor: isDark
+          ? const Color(0xFF0A0F1A)
+          : const Color(0xFFF6F9FE),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE),
+        backgroundColor: isDark
+            ? const Color(0xFF0A0F1A)
+            : const Color(0xFFF6F9FE),
         leading: IconButton(
           onPressed: () => Get.back(),
           icon: Icon(
@@ -63,7 +67,10 @@ class WarmUpDetailsScreen extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 16.h,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -83,7 +90,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
 
                       // Focus / Split Target Banner
                       if (controller.hasSchedule &&
-                          controller.currentScheduleDay?.focus.isNotEmpty == true)
+                          controller.currentScheduleDay?.focus.isNotEmpty ==
+                              true)
                         _dayFocusBanner(controller, isDark),
 
                       // Exercises list OR Rest Day View
@@ -238,10 +246,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
 
   // ─── 4-Day Cycle Selector ─────────────────────────────────────────
 
-  Widget _scheduleDaySelector(
-    WarmUpDetailsController controller,
-    bool isDark,
-  ) {
+  Widget _scheduleDaySelector(WarmUpDetailsController controller, bool isDark) {
     final days = controller.scheduleDays;
 
     return Column(
@@ -283,15 +288,15 @@ class WarmUpDetailsScreen extends StatelessWidget {
                       color: isSelected
                           ? AppColors.primaryColor
                           : (isDark
-                              ? const Color(0xFF1A1A1E)
-                              : const Color(0xFFF0F0F3)),
+                                ? const Color(0xFF1A1A1E)
+                                : const Color(0xFFF0F0F3)),
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: isSelected
                             ? AppColors.primaryColor
                             : (isDark
-                                ? const Color(0xFF2E2E36)
-                                : const Color(0xFFDDDDDF)),
+                                  ? const Color(0xFF2E2E36)
+                                  : const Color(0xFFDDDDDF)),
                         width: 1.2,
                       ),
                     ),
@@ -307,8 +312,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
                               color: isSelected
                                   ? Colors.black
                                   : (isDark
-                                      ? const Color(0xFF90E0EF)
-                                      : const Color(0xFF0077B6)),
+                                        ? const Color(0xFF90E0EF)
+                                        : const Color(0xFF0077B6)),
                             ),
                           ),
                         Text(
@@ -321,8 +326,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
                             color: isSelected
                                 ? Colors.black
                                 : (isDark
-                                    ? Colors.white
-                                    : const Color(0xFF222222)),
+                                      ? Colors.white
+                                      : const Color(0xFF222222)),
                           ),
                         ),
                       ],
@@ -339,10 +344,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
 
   // ─── Focus / Split Target Banner ──────────────────────────────────
 
-  Widget _dayFocusBanner(
-    WarmUpDetailsController controller,
-    bool isDark,
-  ) {
+  Widget _dayFocusBanner(WarmUpDetailsController controller, bool isDark) {
     final focus = controller.currentScheduleDay?.focus ?? '';
 
     return Container(
@@ -370,7 +372,9 @@ class WarmUpDetailsScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w500,
-                color: isDark ? const Color(0xFFD0D0D5) : const Color(0xFF333333),
+                color: isDark
+                    ? const Color(0xFFD0D0D5)
+                    : const Color(0xFF333333),
               ),
             ),
           ),
@@ -381,10 +385,7 @@ class WarmUpDetailsScreen extends StatelessWidget {
 
   // ─── Rest Day View ────────────────────────────────────────────────
 
-  Widget _restDayView(
-    WarmUpDetailsController controller,
-    bool isDark,
-  ) {
+  Widget _restDayView(WarmUpDetailsController controller, bool isDark) {
     final restNote = controller.currentScheduleDay?.restNote.isNotEmpty == true
         ? controller.currentScheduleDay!.restNote
         : 'Recovery is essential for muscle hypertrophy and strength adaptation. Rest, stretch, hydrate, and prepare for the next training cycle.';
@@ -492,7 +493,9 @@ class WarmUpDetailsScreen extends StatelessWidget {
             text: TextSpan(
               style: TextStyle(
                 fontSize: 12.5.sp,
-                color: isDark ? const Color(0xFFAAAAAA) : const Color(0xFF555555),
+                color: isDark
+                    ? const Color(0xFFAAAAAA)
+                    : const Color(0xFF555555),
                 height: 1.3,
               ),
               children: [
@@ -582,8 +585,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
     final subtitleText = exercise.subtitle.isNotEmpty
         ? exercise.subtitle.replaceAll('•', '.')
         : (exercise.targetMuscles.isNotEmpty
-            ? exercise.targetMuscles.join(' . ')
-            : (exercise.muscleGroup ?? 'Upper Body'));
+              ? exercise.targetMuscles.join(' . ')
+              : (exercise.muscleGroup ?? 'Upper Body'));
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -707,8 +710,8 @@ class WarmUpDetailsScreen extends StatelessWidget {
         final buttonLabel = isRest
             ? 'Rest Day (Recovery Mode)'
             : (activeDay != null
-                ? 'Start ${activeDay.title}'
-                : 'Start Exercise');
+                  ? 'Start ${activeDay.title}'
+                  : 'Start Exercise');
 
         return SizedBox(
           width: double.infinity,
@@ -741,7 +744,9 @@ class WarmUpDetailsScreen extends StatelessWidget {
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
                       color: isRest
-                          ? (isDark ? const Color(0xFF90E0EF) : const Color(0xFF0077B6))
+                          ? (isDark
+                                ? const Color(0xFF90E0EF)
+                                : const Color(0xFF0077B6))
                           : Colors.white,
                     ),
                   ),
@@ -766,11 +771,17 @@ class WarmUpDetailsScreen extends StatelessWidget {
           SizedBox(height: 16.h),
           Row(
             children: [
-              Expanded(child: ShimmerBox(height: 64.h, radius: 8.r)),
+              Expanded(
+                child: ShimmerBox(height: 64.h, radius: 8.r),
+              ),
               SizedBox(width: 8.w),
-              Expanded(child: ShimmerBox(height: 64.h, radius: 8.r)),
+              Expanded(
+                child: ShimmerBox(height: 64.h, radius: 8.r),
+              ),
               SizedBox(width: 8.w),
-              Expanded(child: ShimmerBox(height: 64.h, radius: 8.r)),
+              Expanded(
+                child: ShimmerBox(height: 64.h, radius: 8.r),
+              ),
             ],
           ),
           SizedBox(height: 20.h),

@@ -628,20 +628,41 @@ class BrowseWorkoutsList extends StatelessWidget {
               color: AppColors.primaryColor,
               backgroundColor: Theme.of(context).cardColor,
               onRefresh: controller.refreshWorkouts,
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 120.h),
-                itemCount: visibleWorkouts.length,
-                separatorBuilder: (_, _) => SizedBox(height: 11.h),
-                itemBuilder: (context, index) {
-                  final workout = visibleWorkouts[index];
-                  return BrowseWorkoutCard(
-                    workout: workout,
-                    onTap: () => onWorkoutTap(workout),
-                  );
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent - 250) {
+                    controller.loadMoreWorkouts();
+                  }
+                  return false;
                 },
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 120.h),
+                  itemCount:
+                      visibleWorkouts.length +
+                      (controller.isLoadingMore.value ? 1 : 0),
+                  separatorBuilder: (_, _) => SizedBox(height: 11.h),
+                  itemBuilder: (context, index) {
+                    if (index >= visibleWorkouts.length) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primaryColor,
+                          ),
+                        ),
+                      );
+                    }
+                    final workout = visibleWorkouts[index];
+                    return BrowseWorkoutCard(
+                      workout: workout,
+                      onTap: () => onWorkoutTap(workout),
+                    );
+                  },
+                ),
               ),
             ),
           ),

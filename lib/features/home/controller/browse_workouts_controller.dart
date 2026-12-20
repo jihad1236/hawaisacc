@@ -23,8 +23,14 @@ class BrowseWorkoutsController extends GetxController {
   final RxInt selectedFilterIndex = 0.obs;
   final RxString selectedCategory = 'All'.obs;
   final RxBool isLoading = true.obs;
+  final RxBool isLoadingMore = false.obs;
+  final RxBool hasMore = false.obs;
+  final RxInt currentPage = 1.obs;
+  final RxInt totalPages = 1.obs;
+  final RxInt totalCount = 0.obs;
   final RxString errorMessage = ''.obs;
   int _requestId = 0;
+  static const int _pageSize = 20;
 
   BrowseWorkoutFilter get selectedFilter => filters[selectedFilterIndex.value];
 
@@ -81,15 +87,26 @@ class BrowseWorkoutsController extends GetxController {
   Future<void> fetchWorkouts() async {
     final requestId = ++_requestId;
     isLoading.value = true;
+    isLoadingMore.value = false;
+    hasMore.value = false;
+    currentPage.value = 1;
+    totalPages.value = 1;
+    totalCount.value = 0;
     errorMessage.value = '';
     workouts.clear();
 
     try {
-      final result = await _apiService.getWorkouts(
+      final result = await _apiService.getWorkoutsPage(
         region: selectedFilter.value,
+        page: 1,
+        pageSize: _pageSize,
       );
       if (requestId != _requestId) return;
-      workouts.assignAll(result);
+      workouts.assignAll(result.items);
+      currentPage.value = result.page;
+      totalPages.value = result.totalPages;
+      totalCount.value = result.totalCount;
+      hasMore.value = result.hasMore;
     } catch (error) {
       if (requestId != _requestId) return;
       debugPrint('[BrowseWorkoutsController] Error: $error');
@@ -98,6 +115,36 @@ class BrowseWorkoutsController extends GetxController {
     } finally {
       if (requestId == _requestId) {
         isLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> loadMoreWorkouts() async {
+    if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+
+    final requestId = _requestId;
+    final nextPage = currentPage.value + 1;
+    isLoadingMore.value = true;
+
+    try {
+      final result = await _apiService.getWorkoutsPage(
+        region: selectedFilter.value,
+        page: nextPage,
+        pageSize: _pageSize,
+      );
+      if (requestId != _requestId) return;
+      final existingIds = workouts.map((w) => w.id).toSet();
+      final newItems = result.items.where((w) => !existingIds.contains(w.id));
+      workouts.addAll(newItems);
+      currentPage.value = result.page;
+      totalPages.value = result.totalPages;
+      totalCount.value = result.totalCount;
+      hasMore.value = result.hasMore;
+    } catch (error) {
+      debugPrint('[BrowseWorkoutsController] LoadMore error: $error');
+    } finally {
+      if (requestId == _requestId) {
+        isLoadingMore.value = false;
       }
     }
   }
