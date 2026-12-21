@@ -6,6 +6,7 @@ import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
 import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/progress/controller/progress_controller.dart';
 import 'package:hawiisaac/features/progress/model/progress_summary_model.dart';
+import 'package:hawiisaac/features/progress/presentation/screens/workout_summary_screen.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
 class ProgressView extends StatelessWidget {
@@ -677,7 +678,10 @@ class ProgressView extends StatelessWidget {
         : '${a.totalVolumeKg.toStringAsFixed(0)} kg';
     final dateStr = _formatActivityDate(a.completedAt);
 
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _openWorkoutSummary(a),
+      child: Container(
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
@@ -807,7 +811,21 @@ class ProgressView extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
+  }
+
+  void _openWorkoutSummary(DailyActivityItem a) {
+    var seconds = 0;
+    if (Get.isRegistered<ProgressController>()) {
+      for (final s in Get.find<ProgressController>().summarySessions) {
+        if (s.sessionId == a.id) {
+          seconds = s.durationSeconds;
+          break;
+        }
+      }
+    }
+    Get.to(() => WorkoutSummaryScreen(activity: a, durationSeconds: seconds));
   }
 
   void _showAllHistorySheet(
