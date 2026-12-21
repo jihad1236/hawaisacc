@@ -12,6 +12,7 @@ import 'package:hawiisaac/features/sessions/services/session_api_service.dart';
 import 'package:hawiisaac/features/bottom_navigation/controllers/bottom_navigation_controller.dart';
 import 'package:hawiisaac/features/loggin/controller/logging_controller.dart';
 import 'package:hawiisaac/features/loggin/model/workout_logging_preset.dart';
+import 'package:hawiisaac/features/profile/controller/user_subscription_controller.dart';
 import 'package:hawiisaac/routes/app_routes.dart';
 
 class InlineWorkoutSetRow {
@@ -228,6 +229,13 @@ class ExerciseDetailController extends GetxController {
   // ─── Actions ─────────────────────────────────────────────────────
   Future<void> addToWorkout() async {
     if (isStartingWorkout.value) return;
+    // Viewing details is free; starting a workout requires HYKX Pro.
+    if (Get.isRegistered<UserSubscriptionController>() &&
+        !Get.find<UserSubscriptionController>().ensureProAccess(
+          message: 'Upgrade to HYKX Pro to start and log workouts.',
+        )) {
+      return;
+    }
     await _startWorkoutLog();
   }
 
@@ -294,6 +302,15 @@ class ExerciseDetailController extends GetxController {
         hasError.value = true;
         errorMessage.value = 'Exercise information is missing.';
       }
+      return;
+    }
+
+    // Browse workouts already carry everything needed to render the details
+    // screen, so show them immediately without any API call.
+    if (accessSource == 'browse' && exerciseName.isNotEmpty) {
+      isLoading.value = false;
+      hasError.value = false;
+      errorMessage.value = '';
       return;
     }
 

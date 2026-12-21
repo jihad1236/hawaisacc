@@ -67,7 +67,7 @@ class UserSubscriptionController extends GetxController {
   /// Opens the HYKX Pro paywall if the user is not subscribed.
   /// Returns true if the user already has HYKX Pro access.
   bool ensureProAccess({String? message}) {
-    if (isPremium.value == false) return true;
+    if (isPremium.value) return true;
     Get.toNamed(
       AppRoute.getPremiumScreen(),
       arguments: message != null ? {'reason': message} : null,
