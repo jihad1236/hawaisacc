@@ -196,7 +196,8 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
                   _BrowseWorkoutsMessage(
                     icon: Icons.fitness_center_rounded,
                     title: 'No plans available',
-                    message: 'No beginner workout plans were returned by the server.',
+                    message:
+                        'No beginner workout plans were returned by the server.',
                     actionLabel: 'Refresh',
                     onAction: _loadFreeBeginnerPlans,
                   ),
@@ -211,7 +212,8 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
                       subtitle: gymPlan.description.trim(),
                       buttonLabel: 'View Gym Plan',
                       icon: Icons.fitness_center_rounded,
-                      imageUrl: gymPlan.image != null && gymPlan.image!.isNotEmpty
+                      imageUrl:
+                          gymPlan.image != null && gymPlan.image!.isNotEmpty
                           ? _httpsUrl(gymPlan.image!)
                           : '',
                       isDark: isDark,
@@ -597,13 +599,16 @@ class BrowseWorkoutsList extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final cat = categories[index];
                   final isSelected = controller.selectedCategory.value == cat;
-                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
                   return ChoiceChip(
                     label: Text(
                       cat,
                       style: TextStyle(
                         fontSize: 12.sp,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: isSelected
                             ? Colors.white
                             : (isDark
