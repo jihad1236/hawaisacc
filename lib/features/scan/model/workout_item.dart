@@ -1,4 +1,5 @@
 import 'package:hawiisaac/features/scan/model/equipment_reference.dart';
+import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
 import 'package:hawiisaac/features/scan/model/muscle_group.dart';
 
 class WorkoutItem {
@@ -99,7 +100,7 @@ class WorkoutItem {
           ? usesJson.map((use) => use.toString()).toList()
           : const [],
       banner: json['banner']?.toString() ?? '',
-      video: json['video']?.toString() ?? '',
+      video: VideoUrlHelper.from1080(json),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );
   }

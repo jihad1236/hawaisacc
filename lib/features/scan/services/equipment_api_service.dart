@@ -137,6 +137,28 @@ class EquipmentApiService {
     return workout;
   }
 
+  /// GET /api/workouts/{id}/ - full exercise detail (steps, muscles,
+  /// equipment, recommendation, videos). Used for every workout tap.
+  Future<ScanExerciseDetail> getWorkoutExerciseDetail(
+    int id, {
+    String? accessSource,
+    int? planId,
+    int? scanId,
+  }) async {
+    final data = await _apiClient.get(
+      url: ApiEndpoint.workoutById(
+        id,
+        accessSource: accessSource,
+        planId: planId,
+        scanId: scanId,
+      ),
+      headers: _authHeaders(),
+      logLabel: 'Get Workout Exercise Detail',
+      showDebugLog: true,
+    );
+    return ScanExerciseDetail.fromJson(data);
+  }
+
   Future<List<EquipmentItem>> getEquipments({
     int offset = 0,
     int limit = 100,

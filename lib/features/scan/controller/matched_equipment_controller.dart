@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
 import 'package:hawiisaac/features/authentication/services/auth_exception.dart';
 import 'package:hawiisaac/features/scan/model/equipment_item.dart';
@@ -383,7 +384,7 @@ class MatchedEquipmentController extends GetxController {
       'speed': 0.0,
       'incline': 0.0,
       'uses': const <String>[],
-      'video': _normalizeUrl(exercise['video']?.toString().trim() ?? ''),
+      'video': _normalizeUrl(VideoUrlHelper.from1080(exercise)),
     };
   }
 
