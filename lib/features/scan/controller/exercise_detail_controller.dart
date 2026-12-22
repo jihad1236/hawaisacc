@@ -52,6 +52,10 @@ class ExerciseDetailController extends GetxController {
   String muscleGroup = '';
   String imageUrl = '';
   String videoUrl = '';
+  String attribution = '';
+  String difficulty = '';
+  String equipmentName = '';
+  String primaryMuscle = '';
   int workoutId = 0;
   bool isCardioWorkout = false;
 
@@ -305,22 +309,14 @@ class ExerciseDetailController extends GetxController {
       return;
     }
 
-    // Browse workouts already carry everything needed to render the details
-    // screen, so show them immediately without any API call.
-    if (accessSource == 'browse' && exerciseName.isNotEmpty) {
-      isLoading.value = false;
-      hasError.value = false;
-      errorMessage.value = '';
-      return;
-    }
-
     isLoading.value = true;
     hasError.value = false;
     errorMessage.value = '';
 
     try {
       try {
-        final scanDetail = await _equipmentApiService.getScanExerciseById(
+        // GET /api/workouts/{id}/ is the source of truth for every workout.
+        final scanDetail = await _equipmentApiService.getWorkoutExerciseDetail(
           workoutId,
           accessSource: accessSource,
           planId: planId,
@@ -410,6 +406,10 @@ class ExerciseDetailController extends GetxController {
     if (detail.video != null && detail.video!.isNotEmpty) {
       videoUrl = detail.video!;
     }
+    attribution = detail.attribution;
+    difficulty = detail.difficulty.isNotEmpty ? detail.difficulty : detail.level;
+    equipmentName = detail.equipmentTitle;
+    primaryMuscle = detail.primaryMuscle;
 
     sets = detail.sets;
     reps = detail.reps;

@@ -1,3 +1,5 @@
+import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
+
 class BrowseWorkoutItem {
   const BrowseWorkoutItem({
     required this.id,
@@ -51,7 +53,7 @@ class BrowseWorkoutItem {
         json['thumbnail_url'],
         json['image_url'],
       ]),
-      video: _firstString([json['video'], json['video_url']]),
+      video: _nonEmpty(VideoUrlHelper.from1080(json)),
       bodyPart:
           (json['body_part'] ?? json['category_name'] ?? categoryMap['name'])
               ?.toString() ??
@@ -95,6 +97,8 @@ class BrowseWorkoutItem {
     'description': description,
     'imageUrl': image ?? '',
     'video': video ?? '',
+    'category': bodyPart,
+    'equipment': equipmentNames.join(', '),
     'workoutType': 'strength',
     'sets': sets,
     'reps': reps,
@@ -102,6 +106,8 @@ class BrowseWorkoutItem {
     'duration': durationMinutes > 0 ? '$durationMinutes min' : '',
     'muscleGroups': targetMuscles,
   };
+
+  static String? _nonEmpty(String v) => v.isEmpty ? null : v;
 
   static String? _firstString(List<dynamic> values) {
     for (final value in values) {

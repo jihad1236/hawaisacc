@@ -66,7 +66,7 @@ class ApiEndpoint {
       'page=$page',
       'page_size=$pageSize',
     ];
-    return '$baseUrl/fittrack/workouts/?${queryParams.join('&')}';
+    return '$baseUrl/workouts/?${queryParams.join('&')}';
   }
 
   static String equipments({int? offset, int? limit}) => '$baseUrl/equipment/';

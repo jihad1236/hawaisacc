@@ -1,4 +1,5 @@
 import 'package:hawiisaac/features/home/model/dashboard_model.dart';
+import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
 
 class BookmarkedWorkoutItem {
   final int id;
@@ -73,7 +74,7 @@ class BookmarkedWorkoutItem {
           : (int.tryParse(json['id']?.toString() ?? '') ?? 0),
       title: title,
       image: json['image']?.toString(),
-      video: json['video']?.toString(),
+      video: VideoUrlHelper.from1080(json),
       description: json['description']?.toString() ?? '',
       durationMinutes: duration,
       durationDisplay: json['duration_display']?.toString() ??
