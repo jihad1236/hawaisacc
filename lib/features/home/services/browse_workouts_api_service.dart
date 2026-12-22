@@ -40,14 +40,14 @@ class BrowseWorkoutsApiService {
       pageSize: pageSize,
     );
     debugPrint(
-      '[API HIT][GET] /fittrack/workouts/ browse region=$region page=$page pageSize=$pageSize -> $url',
+      '[API HIT][GET] /workouts/ browse region=$region page=$page pageSize=$pageSize -> $url',
     );
 
     final dynamic data = await _apiClient.requestJson(
       method: 'GET',
       url: url,
       headers: _authHeaders,
-      logLabel: 'Get Browse Workouts (p$page)',
+      logLabel: 'Get Workouts (p$page)',
       showDebugLog: true,
     );
 

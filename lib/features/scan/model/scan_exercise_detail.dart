@@ -1,3 +1,5 @@
+import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
+
 class ScanExerciseStep {
   const ScanExerciseStep({
     required this.id,
@@ -31,6 +33,7 @@ class ScanExerciseDetail {
     required this.name,
     this.image,
     this.video,
+    this.attribution = '',
     required this.description,
     this.tags = const <String>[],
     this.primaryMuscle = '',
@@ -55,6 +58,7 @@ class ScanExerciseDetail {
   final String name;
   final String? image;
   final String? video;
+  final String attribution;
   final String description;
   final List<String> tags;
   final String primaryMuscle;
@@ -98,10 +102,7 @@ class ScanExerciseDetail {
       rawImage = rawImage.replaceFirst('http://', 'https://');
     }
 
-    String? rawVideo = json['video']?.toString().trim();
-    if (rawVideo != null && rawVideo.startsWith('http://')) {
-      rawVideo = rawVideo.replaceFirst('http://', 'https://');
-    }
+    final rawVideo = VideoUrlHelper.from1080(json);
 
     final rawTags = json['tags'];
     final tagsList = rawTags is List
@@ -173,6 +174,7 @@ class ScanExerciseDetail {
       name: json['name']?.toString().trim() ?? json['title']?.toString().trim() ?? '',
       image: rawImage,
       video: rawVideo,
+      attribution: json['attribution']?.toString().trim() ?? '',
       description: json['description']?.toString().trim() ?? '',
       tags: tagsList,
       primaryMuscle: primary,
