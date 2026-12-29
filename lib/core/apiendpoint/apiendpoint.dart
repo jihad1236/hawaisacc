@@ -1,6 +1,11 @@
 class ApiEndpoint {
   ApiEndpoint._();
-  static const String baseUrl = 'https://api.hykxapp.com/api';
+  /// Override for local testing:
+  /// `flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api`
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api.hykxapp.com/api',
+  );
   static const String login = '$baseUrl/auth/login/';
   static const String googleAuth = '$baseUrl/auth/google/';
   static const String logout = '$baseUrl/auth/logout/';
@@ -48,7 +53,7 @@ class ApiEndpoint {
       '$baseUrl/plans/$id/days/${Uri.encodeQueryComponent(day.toString())}/';
   static String workouts({int? equipmentId, int offset = 0, int limit = 20}) {
     final queryParams = <String>[
-      if (equipmentId != null && equipmentId > 0) 'equipment_id=$equipmentId',
+      if (equipmentId != null && equipmentId > 0) 'equipment=$equipmentId',
       'offset=$offset',
       'limit=$limit',
     ];

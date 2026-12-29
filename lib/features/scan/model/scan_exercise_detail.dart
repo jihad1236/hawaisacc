@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
 
 class ScanExerciseStep {
@@ -99,7 +100,7 @@ class ScanExerciseDetail {
   factory ScanExerciseDetail.fromJson(Map<String, dynamic> json) {
     String? rawImage = json['image']?.toString().trim();
     if (rawImage != null && rawImage.startsWith('http://')) {
-      rawImage = rawImage.replaceFirst('http://', 'https://');
+      rawImage = rawImage.toSecureUrl();
     }
 
     final rawVideo = VideoUrlHelper.from1080(json);
@@ -147,7 +148,7 @@ class ScanExerciseDetail {
       eqTitle = firstEq['title']?.toString() ?? firstEq['name']?.toString() ?? '';
       eqImage = firstEq['image']?.toString() ?? '';
       if (eqImage.startsWith('http://')) {
-        eqImage = eqImage.replaceFirst('http://', 'https://');
+        eqImage = eqImage.toSecureUrl();
       }
     }
 

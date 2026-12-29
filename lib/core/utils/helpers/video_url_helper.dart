@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 /// Picks the exercise video the app should play.
 ///
 /// The API returns `video` (480p when available, otherwise 1080p) plus a
@@ -40,5 +41,5 @@ class VideoUrlHelper {
   }
 
   static String _https(String url) =>
-      url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
+      url.startsWith('http://') ? url.toSecureUrl() : url;
 }

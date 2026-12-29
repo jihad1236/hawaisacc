@@ -88,7 +88,8 @@ class EquipmentApiService {
     int offset = 0,
     int limit = 20,
   }) async {
-    final data = await _apiClient.getList(
+    final dynamic response = await _apiClient.requestJson(
+      method: 'GET',
       url: ApiEndpoint.workouts(
         equipmentId: equipmentId,
         offset: offset,
@@ -98,7 +99,12 @@ class EquipmentApiService {
       logLabel: 'Get Workouts',
       showDebugLog: true,
     );
-    final workouts = _parseList(data, WorkoutItem.fromJson);
+    // `offset`/`limit` make the API paginate: {count, ..., results: [...]}.
+    final dynamic data = response is Map ? response['results'] : response;
+    final workouts = _parseList(
+      data is List ? data : const <dynamic>[],
+      WorkoutItem.fromJson,
+    );
     debugPrint('Get Workouts parsed count: ${workouts.length}');
     return workouts;
   }

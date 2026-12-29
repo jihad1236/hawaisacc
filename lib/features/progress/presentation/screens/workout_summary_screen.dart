@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -81,7 +82,7 @@ class _P {
 /// Cloudinary links come back as http://; force https so they load on
 /// devices that block cleartext traffic.
 String _secureUrl(String url) =>
-    url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
+    url.startsWith('http://') ? url.toSecureUrl() : url;
 
 String _formatDuration(int seconds, int minutes) {
   final total = seconds > 0 ? seconds : minutes * 60;

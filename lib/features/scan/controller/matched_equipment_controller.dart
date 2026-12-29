@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:get/get.dart';
 import 'package:hawiisaac/core/utils/helpers/video_url_helper.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
@@ -409,7 +410,7 @@ class MatchedEquipmentController extends GetxController {
   String _normalizeUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.startsWith('http://')) {
-      return trimmed.replaceFirst('http://', 'https://');
+      return trimmed.toSecureUrl();
     }
 
     return trimmed;
