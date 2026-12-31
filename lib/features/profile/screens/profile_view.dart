@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -64,7 +65,7 @@ class ProfileView extends StatelessWidget {
                       () => Switch(
                         value: controller.isDarkMode.value,
                         onChanged: controller.toggleTheme,
-                        activeThumbColor: const Color(0xff00E5FF),
+                        activeThumbColor: AppColors.primaryColor,
                       ),
                     ),
                   ),
@@ -81,7 +82,7 @@ class ProfileView extends StatelessWidget {
                   _buildDangerMenuItem(
                     icon: Icons.logout_rounded,
                     svgIcon: 'assets/icons/logout.svg',
-                    color: const Color(0xFF00464F),
+                    color: AppColors.lightPanel,
                     label: 'Log out',
                     onTap: controller.onLogout,
                   ),
@@ -99,7 +100,7 @@ class ProfileView extends StatelessWidget {
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFFD32F2F),
+                                  AppColors.red,
                                 ),
                               ),
                             )
@@ -158,7 +159,7 @@ class ProfileView extends StatelessWidget {
                       controller.email.value,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF777777),
+                        color: AppColors.lightTextSubtle,
                       ),
                     ),
                   ],
@@ -189,7 +190,7 @@ class ProfileView extends StatelessWidget {
         title,
         style: const TextStyle(
           fontSize: 13,
-          color: Color(0xFF9E9E9E),
+          color: AppColors.grey,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -259,14 +260,14 @@ class ProfileView extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: Theme.of(context).brightness == Brightness.dark
-          ? Colors.red.withValues(alpha: 0.2)
-          : const Color(0xFFFFC5B2),
+          ? AppColors.red.withValues(alpha: 0.2)
+          : AppColors.peach,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       child: Text(
         title,
         style: const TextStyle(
           fontSize: 13,
-          color: Color(0xFFD32F2F),
+          color: AppColors.red,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -279,7 +280,7 @@ class ProfileView extends StatelessWidget {
     required IconData icon,
     String? svgIcon,
     String? assetIcon,
-    Color color = const Color(0xFFD32F2F),
+    Color color = AppColors.red,
     required String label,
     required VoidCallback onTap,
     Widget? suffix,

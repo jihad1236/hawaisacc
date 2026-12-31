@@ -29,7 +29,7 @@ class _LoggingViewState extends State<LoggingView> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -45,8 +45,8 @@ class _LoggingViewState extends State<LoggingView> {
         }
 
         return RefreshIndicator(
-          color: const Color(0xFF1074DC),
-          backgroundColor: isDark ? const Color(0xFF131C2B) : Colors.white,
+          color: AppColors.accent,
+          backgroundColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
           onRefresh: () => controller.loadActiveSession(showLoading: false),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -108,10 +108,10 @@ class _LoggingViewState extends State<LoggingView> {
   }
 
   Widget _loggingSkeletonCard(bool isDark, {bool showDuration = false}) {
-    final cardColor = isDark ? const Color(0xFF141414) : Colors.white;
+    final cardColor = isDark ? AppColors.darkSurface : AppColors.lightBackground;
     final borderColor = isDark
-        ? const Color(0xFF242424)
-        : const Color(0xFFEAEAEA);
+        ? AppColors.darkSurfaceAlt
+        : AppColors.lightBorder;
 
     return Container(
       width: double.infinity,
@@ -193,11 +193,11 @@ class _LoggingViewState extends State<LoggingView> {
     LoggingController controller,
     bool isDark,
   ) {
-    final textColor = isDark ? Colors.white : const Color(0xFF111111);
+    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return RefreshIndicator(
-      color: AppColors.primaryColor,
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      color: AppColors.accent,
+      backgroundColor: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
       onRefresh: () => controller.loadActiveSession(showLoading: false),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -215,7 +215,7 @@ class _LoggingViewState extends State<LoggingView> {
               child: Icon(
                 Icons.fitness_center_rounded,
                 size: 44.sp,
-                color: AppColors.primaryColor,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -249,9 +249,9 @@ class _LoggingViewState extends State<LoggingView> {
             leadingIcon: Icons.refresh_rounded,
             height: 50.h,
             backgroundColor: isDark
-                ? const Color(0xFF1E2D45)
-                : const Color(0xFFE2EEFC),
-            textColor: const Color(0xFF1074DC),
+                ? AppColors.darkBorder
+                : AppColors.primarySoft,
+            textColor: AppColors.accent,
             showShadow: false,
             onTap: () => controller.loadActiveSession(),
           ),
@@ -268,8 +268,8 @@ class _LoggingViewState extends State<LoggingView> {
     bool isDark,
   ) {
     final canPop = Navigator.canPop(context);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
 
     return AppBar(
       backgroundColor: bgColor,
@@ -313,7 +313,7 @@ class _LoggingViewState extends State<LoggingView> {
       () => Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E2D45) : const Color(0xFFE0EEFC),
+          color: isDark ? AppColors.darkBorder : AppColors.primarySoft,
           borderRadius: BorderRadius.circular(80.r),
         ),
         child: Row(
@@ -322,7 +322,7 @@ class _LoggingViewState extends State<LoggingView> {
             Icon(
               Icons.access_time_rounded,
               size: 14.sp,
-              color: const Color(0xFF1074DC),
+              color: AppColors.accent,
             ),
             SizedBox(width: 6.w),
             Text(
@@ -330,7 +330,7 @@ class _LoggingViewState extends State<LoggingView> {
               style: TextStyle(
                 fontSize: 13.5.sp,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1074DC),
+                color: AppColors.accent,
               ),
             ),
           ],
@@ -370,12 +370,12 @@ class _LoggingViewState extends State<LoggingView> {
     ActiveExerciseState exercise,
     bool isDark,
   ) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
     final subtextColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF536580);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -386,7 +386,7 @@ class _LoggingViewState extends State<LoggingView> {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+              color: AppColors.primaryColor.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -425,9 +425,9 @@ class _LoggingViewState extends State<LoggingView> {
             iconSize: 20.sp,
             height: 46.h,
             backgroundColor: isDark
-                ? const Color(0xFF1E2D45)
-                : const Color(0xFFE4EFFB),
-            textColor: const Color(0xFF1074DC),
+                ? AppColors.darkBorder
+                : AppColors.primarySoft,
+            textColor: AppColors.accent,
             showShadow: false,
             onTap: () => controller.addSet(exercise),
           ),
@@ -446,12 +446,12 @@ class _LoggingViewState extends State<LoggingView> {
     ActiveExerciseState exercise,
     bool isDark,
   ) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
     final subtextColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF536580);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -462,7 +462,7 @@ class _LoggingViewState extends State<LoggingView> {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+              color: AppColors.primaryColor.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -497,9 +497,9 @@ class _LoggingViewState extends State<LoggingView> {
             iconSize: 20.sp,
             height: 46.h,
             backgroundColor: isDark
-                ? const Color(0xFF1E2D45)
-                : const Color(0xFFE4EFFB),
-            textColor: const Color(0xFF1074DC),
+                ? AppColors.darkBorder
+                : AppColors.primarySoft,
+            textColor: AppColors.accent,
             showShadow: false,
             onTap: () => controller.addSet(exercise),
           ),
@@ -518,12 +518,12 @@ class _LoggingViewState extends State<LoggingView> {
     ActiveExerciseState exercise,
     bool isDark,
   ) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
     final subtextColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF536580);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -534,7 +534,7 @@ class _LoggingViewState extends State<LoggingView> {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+              color: AppColors.primaryColor.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -610,9 +610,9 @@ class _LoggingViewState extends State<LoggingView> {
               height: 46.h,
               isLoading: exercise.isCardioSaving.value,
               backgroundColor: isDark
-                  ? const Color(0xFF1E2D45)
-                  : const Color(0xFFE4EFFB),
-              textColor: const Color(0xFF1074DC),
+                  ? AppColors.darkBorder
+                  : AppColors.primarySoft,
+              textColor: AppColors.accent,
               showShadow: false,
               onTap: () => controller.saveCardioMetrics(exercise),
             ),
@@ -632,11 +632,11 @@ class _LoggingViewState extends State<LoggingView> {
     ActiveExerciseState exercise,
     bool isDark,
   ) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
-    final innerBg = isDark ? const Color(0xFF1A273C) : const Color(0xFFF4F8FE);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
+    final innerBg = isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -647,7 +647,7 @@ class _LoggingViewState extends State<LoggingView> {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+              color: AppColors.primaryColor.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -682,8 +682,8 @@ class _LoggingViewState extends State<LoggingView> {
                         : Icons.hourglass_bottom_rounded,
                     size: 36.sp,
                     color: exercise.isDone.value
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF1074DC),
+                        ? AppColors.success
+                        : AppColors.accent,
                   ),
                 ),
                 SizedBox(height: 10.h),
@@ -708,8 +708,8 @@ class _LoggingViewState extends State<LoggingView> {
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: isDark
-                          ? const Color(0xFF9FB0CA)
-                          : const Color(0xFF536580),
+                          ? AppColors.darkTextMuted
+                          : AppColors.lightTextMuted,
                     ),
                   ),
                 ),
@@ -745,9 +745,9 @@ class _LoggingViewState extends State<LoggingView> {
                     leadingIcon: Icons.restart_alt_rounded,
                     height: 46.h,
                     backgroundColor: isDark
-                        ? const Color(0xFF1E2D45)
-                        : const Color(0xFFE4EFFB),
-                    textColor: const Color(0xFF1074DC),
+                        ? AppColors.darkBorder
+                        : AppColors.primarySoft,
+                    textColor: AppColors.accent,
                     showShadow: false,
                     onTap: exercise.isDone.value
                         ? null
@@ -773,8 +773,8 @@ class _LoggingViewState extends State<LoggingView> {
   // ─── Set Table Header ──────────────────────────────────────────────
 
   Widget _setTableHeader({required bool showKg, required bool isDark}) {
-    final headerBg = isDark ? const Color(0xFF1A273C) : const Color(0xFFE4EFFB);
-    final headerColor = isDark ? const Color(0xFF9FB0CA) : const Color(0xFF0B2253);
+    final headerBg = isDark ? AppColors.darkSurfaceAlt : AppColors.primarySoft;
+    final headerColor = isDark ? AppColors.darkTextMuted : AppColors.lightText;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
@@ -928,8 +928,8 @@ class _LoggingViewState extends State<LoggingView> {
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w700,
                 color: isEnabled
-                    ? (isDark ? Colors.white : AppColors.blackColor)
-                    : (isDark ? Colors.white38 : Colors.grey.shade400),
+                    ? (isDark ? AppColors.darkText : AppColors.blackColor)
+                    : (isDark ? AppColors.white38 : AppColors.lightDisabled),
               ),
             ),
           ),
@@ -953,14 +953,14 @@ class _LoggingViewState extends State<LoggingView> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = isEnabled
-        ? (isDark ? const Color(0xFF1A273C) : const Color(0xFFF4F8FE))
-        : (isDark ? const Color(0xFF111927) : Colors.grey.shade100);
+        ? (isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface)
+        : (isDark ? AppColors.darkSurface : AppColors.lightSurface);
     final borderColor = isEnabled
-        ? (isDark ? const Color(0xFF2C3E5B) : const Color(0xFFD0E1F5))
-        : (isDark ? const Color(0xFF1E2B40) : Colors.grey.shade200);
+        ? (isDark ? AppColors.darkBorderStrong : AppColors.lightBorder)
+        : (isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder);
     final iconColor = isEnabled
-        ? (isDark ? Colors.white : const Color(0xFF0B2253))
-        : (isDark ? Colors.white30 : Colors.grey.shade400);
+        ? (isDark ? AppColors.darkText : AppColors.lightText)
+        : (isDark ? AppColors.white30 : AppColors.lightDisabled);
 
     return GestureDetector(
       onTap: onTap,
@@ -993,8 +993,8 @@ class _LoggingViewState extends State<LoggingView> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isCompleted
-            ? const Color(0xFF1074DC)
-            : (isDark ? const Color(0xFF1E2D45) : const Color(0xFFDCECFB)),
+            ? AppColors.primaryColor
+            : (isDark ? AppColors.darkBorder : AppColors.primarySoft),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -1003,8 +1003,8 @@ class _LoggingViewState extends State<LoggingView> {
           fontSize: 13.sp,
           fontWeight: FontWeight.w700,
           color: isCompleted
-              ? Colors.white
-              : (isDark ? Colors.white : const Color(0xFF0B2253)),
+              ? AppColors.onPrimary
+              : (isDark ? AppColors.darkText : AppColors.lightText),
         ),
       ),
     );
@@ -1033,14 +1033,14 @@ class _LoggingViewState extends State<LoggingView> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7.r),
             color: isCompleted
-                ? const Color(0xFF1074DC)
-                : (isDark ? const Color(0xFF1A273C) : Colors.white),
+                ? AppColors.primaryColor
+                : (isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground),
             border: Border.all(
               color: isCompleted
-                  ? const Color(0xFF1074DC)
+                  ? AppColors.primaryColor
                   : (isDark
-                        ? const Color(0xFF2C3E5B)
-                        : const Color(0xFFB5CAE4)),
+                        ? AppColors.darkBorderStrong
+                        : AppColors.grey),
               width: 1.5,
             ),
           ),
@@ -1050,7 +1050,7 @@ class _LoggingViewState extends State<LoggingView> {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isCompleted ? Colors.white : const Color(0xFF1074DC),
+                      isCompleted ? AppColors.onPrimary : AppColors.primaryColor,
                     ),
                   ),
                 )
@@ -1058,7 +1058,7 @@ class _LoggingViewState extends State<LoggingView> {
               ? Icon(
                   Icons.check_rounded,
                   size: 18.sp,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                 )
               : null,
         ),
@@ -1076,8 +1076,8 @@ class _LoggingViewState extends State<LoggingView> {
     required String hintText,
     required bool isDark,
   }) {
-    final labelColor = isDark ? Colors.white : AppColors.blackColor;
-    final hintColor = isDark ? Colors.white38 : const Color(0xFF848484);
+    final labelColor = isDark ? AppColors.darkText : AppColors.blackColor;
+    final hintColor = isDark ? AppColors.white38 : AppColors.lightTextSubtle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1100,12 +1100,12 @@ class _LoggingViewState extends State<LoggingView> {
         Container(
           height: 48.h,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1A273C) : const Color(0xFFF4F8FE),
+            color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
               color: isDark
-                  ? const Color(0xFF2C3E5B)
-                  : const Color(0xFFDCE8F8),
+                  ? AppColors.darkBorderStrong
+                  : AppColors.lightBorder,
               width: 1.0,
             ),
           ),
@@ -1136,7 +1136,7 @@ class _LoggingViewState extends State<LoggingView> {
     ActiveExerciseState exercise,
     bool isDark,
   ) {
-    final labelColor = isDark ? Colors.white : AppColors.blackColor;
+    final labelColor = isDark ? AppColors.darkText : AppColors.blackColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1160,12 +1160,12 @@ class _LoggingViewState extends State<LoggingView> {
           height: 48.h,
           padding: EdgeInsets.symmetric(horizontal: 8.w),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1A273C) : const Color(0xFFF4F8FE),
+            color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
               color: isDark
-                  ? const Color(0xFF2C3E5B)
-                  : const Color(0xFFDCE8F8),
+                  ? AppColors.darkBorderStrong
+                  : AppColors.lightBorder,
               width: 1.0,
             ),
           ),
@@ -1214,12 +1214,12 @@ class _LoggingViewState extends State<LoggingView> {
     LoggingController controller,
     bool isDark,
   ) {
-    final textColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
     final hintColor =
-        isDark ? const Color(0xFF7D93B5) : const Color(0xFF7B8FA8);
-    final bgColor = isDark ? const Color(0xFF1A273C) : const Color(0xFFF4F8FE);
+        isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle;
+    final bgColor = isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface;
     final borderColor =
-        isDark ? const Color(0xFF2C3E5B) : const Color(0xFFDCE8F8);
+        isDark ? AppColors.darkBorderStrong : AppColors.lightBorder;
 
     return Focus(
       onFocusChange: (hasFocus) {

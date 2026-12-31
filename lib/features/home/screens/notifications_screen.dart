@@ -13,17 +13,17 @@ class NotificationsScreen extends StatelessWidget {
     final controller = Get.put(NotificationsController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = isDark
-        ? const Color(0xFF1E1E1E)
-        : const Color(0xFFF7F8FA);
+        ? AppColors.darkSurfaceAlt
+        : AppColors.lightSurface;
     final unreadCardColor = isDark
-        ? const Color(0xFF15262B)
-        : const Color(0xFFF0F9FB);
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
     final secondaryTextColor = isDark
-        ? Colors.white.withValues(alpha: 0.65)
-        : const Color(0xFF6B7280);
+        ? AppColors.white.withValues(alpha: 0.65)
+        : AppColors.lightTextSubtle;
     final timeTextColor = isDark
-        ? Colors.white.withValues(alpha: 0.5)
-        : const Color(0xFF8F9CAE);
+        ? AppColors.white.withValues(alpha: 0.5)
+        : AppColors.lightTextSubtle;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -80,14 +80,14 @@ class NotificationsScreen extends StatelessWidget {
                         icon: Icon(
                           Icons.done_all_rounded,
                           size: 16.sp,
-                          color: AppColors.primaryColor,
+                          color: AppColors.accent,
                         ),
                         label: Text(
                           'Mark read',
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryColor,
+                            color: AppColors.accent,
                           ),
                         ),
                       );
@@ -100,7 +100,7 @@ class NotificationsScreen extends StatelessWidget {
             Divider(
               height: 1.h,
               thickness: 1.h,
-              color: isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE),
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
             ),
 
             // ─── Body: Loading / Empty State / Notification List ─────
@@ -118,7 +118,7 @@ class NotificationsScreen extends StatelessWidget {
                 // When list is empty or on error: show empty state widget
                 if (items.isEmpty) {
                   return RefreshIndicator(
-                    color: AppColors.primaryColor,
+                    color: AppColors.accent,
                     onRefresh: controller.refreshNotifications,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -168,8 +168,8 @@ class NotificationsScreen extends StatelessWidget {
                                 style: OutlinedButton.styleFrom(
                                   side: BorderSide(
                                     color: isDark
-                                        ? const Color(0xFF333333)
-                                        : const Color(0xFFD6D6D6),
+                                        ? AppColors.darkBorderStrong
+                                        : AppColors.lightBorder,
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(20.r),
@@ -204,7 +204,7 @@ class NotificationsScreen extends StatelessWidget {
 
                 // Notification list
                 return RefreshIndicator(
-                  color: AppColors.primaryColor,
+                  color: AppColors.accent,
                   onRefresh: controller.refreshNotifications,
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -254,12 +254,12 @@ class NotificationsScreen extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: EdgeInsets.only(right: 20.w),
         decoration: BoxDecoration(
-          color: Colors.redAccent.withValues(alpha: 0.85),
+          color: AppColors.red.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Icon(
           Icons.delete_outline_rounded,
-          color: Colors.white,
+          color: AppColors.white,
           size: 24.sp,
         ),
       ),

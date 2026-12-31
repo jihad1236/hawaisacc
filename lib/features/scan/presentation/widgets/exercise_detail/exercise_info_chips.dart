@@ -5,26 +5,21 @@ import 'exercise_detail_colors.dart';
 
 /// Small rounded label with an icon, e.g. "Beginner" or "Dumbbell".
 class ExerciseInfoChip extends StatelessWidget {
-  const ExerciseInfoChip({
-    super.key,
-    required this.label,
-    required this.icon,
-    this.color,
-  });
+  const ExerciseInfoChip({super.key, required this.label, required this.icon});
 
   final String label;
   final IconData icon;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final c = ExerciseDetailColors.of(context);
-    final tint = color ?? ExerciseDetailColors.primary;
+    // Brand colors only: yellow background, black (light) / yellow (dark) text.
+    final tint = c.accent;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: c.isDark ? 0.2 : 0.12),
+        color: c.primarySoft,
         borderRadius: BorderRadius.circular(30.r),
       ),
       child: Row(
@@ -66,7 +61,6 @@ class ExerciseInfoChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ExerciseDetailColors.of(context);
     final cat = _title(category);
     final level = _title(difficulty);
     final eq = _title(equipment);
@@ -90,13 +84,13 @@ class ExerciseInfoChips extends StatelessWidget {
           ExerciseInfoChip(
             label: level,
             icon: Icons.bolt_rounded,
-            color: c.difficultyColor(level),
+            // color: c.difficultyColor(level),
           ),
         if (eq.isNotEmpty)
           ExerciseInfoChip(
             label: eq,
             icon: Icons.sports_gymnastics_rounded,
-            color: const Color(0xFF7A5AF8),
+            // color: const Color(0xFF7A5AF8),
           ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,10 +17,10 @@ class DailyActivityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(DailyActivityController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -30,7 +31,7 @@ class DailyActivityScreen extends StatelessWidget {
           }
 
           return RefreshIndicator(
-            color: const Color(0xFF1074DC),
+            color: AppColors.accent,
             onRefresh: controller.loadTodayActivity,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(
@@ -117,12 +118,12 @@ class DailyActivityScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFE0EEFC),
+                      ? AppColors.darkBorder
+                      : AppColors.primarySoft,
                 ),
                 child: Icon(
                   Icons.person_rounded,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.accent,
                   size: 22.sp,
                 ),
               ),
@@ -143,14 +144,14 @@ class DailyActivityScreen extends StatelessWidget {
   }
 
   Widget _summaryCard(DailyActivityController controller, bool isDark) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+        isDark ? AppColors.darkBorder : AppColors.lightPanel;
     final dividerColor =
-        isDark ? const Color(0xFF2A3B58) : const Color(0xFFD0E0F4);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        AppColors.darkBorderStrong;
+    final navyColor = AppColors.onPanel;
     final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.onPanelMuted;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
@@ -207,7 +208,7 @@ class DailyActivityScreen extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: const Color(0xFF1074DC), size: 26.sp),
+        Icon(icon, color: AppColors.primaryColor, size: 26.sp),
         SizedBox(height: 6.h),
         Text(
           value,
@@ -231,9 +232,9 @@ class DailyActivityScreen extends StatelessWidget {
   }
 
   Widget _emptyState(bool isDark, Color navyColor, Color mutedColor) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+        isDark ? AppColors.darkBorder : AppColors.lightPanel;
 
     return Container(
       width: double.infinity,
@@ -248,7 +249,7 @@ class DailyActivityScreen extends StatelessWidget {
           Icon(
             Icons.directions_run_rounded,
             size: 46.sp,
-            color: const Color(0xFF1074DC),
+            color: AppColors.primaryColor,
           ),
           SizedBox(height: 10.h),
           Text(
@@ -319,12 +320,12 @@ class _ActivityBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
     final timeStr = _formatTime(item.completedAt);
 
     return Container(
@@ -337,7 +338,7 @@ class _ActivityBreakdownCard extends StatelessWidget {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+              color: AppColors.primaryColor.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -358,21 +359,21 @@ class _ActivityBreakdownCard extends StatelessWidget {
                           imageUrl: item.image,
                           fit: BoxFit.cover,
                           placeholder: (_, _) => Container(
-                            color: const Color(0xFFE0EEFC),
+                            color: AppColors.primarySoft,
                           ),
                           errorWidget: (_, _, _) => Container(
-                            color: const Color(0xFFE0EEFC),
-                            child: const Icon(
+                            color: AppColors.primarySoft,
+                            child: Icon(
                               Icons.fitness_center_rounded,
-                              color: Color(0xFF1074DC),
+                              color: AppColors.accent,
                             ),
                           ),
                         )
                       : Container(
-                          color: const Color(0xFFE0EEFC),
-                          child: const Icon(
+                          color: AppColors.primarySoft,
+                          child: Icon(
                             Icons.fitness_center_rounded,
-                            color: Color(0xFF1074DC),
+                            color: AppColors.accent,
                           ),
                         ),
                 ),
@@ -405,7 +406,7 @@ class _ActivityBreakdownCard extends StatelessWidget {
                         'Completed at $timeStr • ${item.durationMinutes} mins • ${item.caloriesBurned} kcal',
                         style: TextStyle(
                           fontSize: 11.5.sp,
-                          color: const Color(0xFF1074DC),
+                          color: AppColors.accent,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -429,8 +430,8 @@ class _ActivityBreakdownCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF1E2D45)
-                            : const Color(0xFFE8F2FC),
+                            ? AppColors.darkBorder
+                            : AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(14.r),
                       ),
                       child: Text(
@@ -438,7 +439,7 @@ class _ActivityBreakdownCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1074DC),
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -450,8 +451,8 @@ class _ActivityBreakdownCard extends StatelessWidget {
             SizedBox(height: 12.h),
             Divider(
               color: isDark
-                  ? const Color(0xFF23324B)
-                  : const Color(0xFFE5EFFA),
+                  ? AppColors.darkBorder
+                  : AppColors.lightSurface,
               height: 1,
             ),
             SizedBox(height: 10.h),

@@ -53,7 +53,7 @@ class EquipmentView extends StatelessWidget {
             _buildCategoryChips(context, controller),
             Expanded(
               child: RefreshIndicator(
-                color: _Palette.primary,
+                color: AppColors.accent,
                 onRefresh: controller.fetchEquipments,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
@@ -125,7 +125,7 @@ class EquipmentView extends StatelessWidget {
           prefixIcon: Icon(
             Icons.search_rounded,
             size: 22.r,
-            color: _Palette.primary,
+            color: AppColors.accent,
           ),
           suffixIcon: controller.searchQuery.value.isNotEmpty
               ? IconButton(
@@ -175,7 +175,7 @@ class EquipmentView extends StatelessWidget {
               labelStyle: TextStyle(
                 fontSize: 12.5.sp,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? Colors.white : palette.title,
+                color: selected ? AppColors.onPrimary : palette.title,
               ),
               selected: selected,
               selectedColor: _Palette.primary,
@@ -244,8 +244,8 @@ class EquipmentView extends StatelessWidget {
               height: 60.r,
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF2C2C2E)
-                    : const Color(0xFFF5F5F5),
+                    ? AppColors.darkBorder
+                    : AppColors.lightSurface,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -253,7 +253,7 @@ class EquipmentView extends StatelessWidget {
                     ? Icons.search_off_rounded
                     : Icons.fitness_center_rounded,
                 size: 30.r,
-                color: const Color(0xFF848484),
+                color: AppColors.lightTextSubtle,
               ),
             ),
             SizedBox(height: 14.h),
@@ -263,7 +263,7 @@ class EquipmentView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppColors.blackColor,
+                color: isDark ? AppColors.darkText : AppColors.blackColor,
               ),
             ),
             SizedBox(height: 6.h),
@@ -275,7 +275,7 @@ class EquipmentView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF848484),
+                color: AppColors.lightTextSubtle,
                 height: 1.4,
               ),
             ),
@@ -300,7 +300,7 @@ class EquipmentView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: _Palette.primary,
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -330,14 +330,14 @@ class EquipmentView extends StatelessWidget {
               height: 64.r,
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF2C2C2E)
-                    : const Color(0xFFF5F5F5),
+                    ? AppColors.darkBorder
+                    : AppColors.lightSurface,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.wifi_off_rounded,
                 size: 32.r,
-                color: const Color(0xFF848484),
+                color: AppColors.lightTextSubtle,
               ),
             ),
             SizedBox(height: 16.h),
@@ -347,7 +347,7 @@ class EquipmentView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppColors.blackColor,
+                color: isDark ? AppColors.darkText : AppColors.blackColor,
               ),
             ),
             SizedBox(height: 8.h),
@@ -359,7 +359,7 @@ class EquipmentView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF848484),
+                color: AppColors.lightTextSubtle,
                 height: 1.4,
               ),
             ),
@@ -378,7 +378,7 @@ class EquipmentView extends StatelessWidget {
                     Icon(
                       Icons.refresh_rounded,
                       size: 18.r,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     ),
                     SizedBox(width: 8.w),
                     Text(
@@ -386,7 +386,7 @@ class EquipmentView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                       ),
                     ),
                   ],
@@ -428,7 +428,7 @@ class EquipmentView extends StatelessWidget {
       final fallback = Icon(
         Icons.fitness_center_rounded,
         size: 40.r,
-        color: _Palette.primary,
+        color: AppColors.accent,
       );
 
       return GestureDetector(
@@ -464,7 +464,7 @@ class EquipmentView extends StatelessWidget {
                       height: double.infinity,
                       padding: EdgeInsets.all(8.r),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(13.r),
                       ),
                       child: image.isEmpty
@@ -485,7 +485,7 @@ class EquipmentView extends StatelessWidget {
                         child: Icon(
                           Icons.check_circle_rounded,
                           size: 22.r,
-                          color: _Palette.primary,
+                          color: AppColors.accent,
                         ),
                       ),
                   ],
@@ -513,7 +513,7 @@ class EquipmentView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.5.sp,
                     fontWeight: FontWeight.w700,
-                    color: _Palette.primary,
+                    color: AppColors.accent,
                   ),
                 ),
               ),
@@ -600,14 +600,23 @@ class _Palette {
 
   final bool isDark;
 
-  static const Color primary = Color(0xFF1074DC);
+  // static const Color primary = AppColors.primaryColor;
+  static const Color primary = AppColors.primaryColor;
 
+  // Color get background =>
+  // isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
   Color get background =>
-      isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-  Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
-  Color get chip => isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB);
+      isDark ? AppColors.darkBg : AppColors.lightSurface;
+  // Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
+  Color get card => isDark ? AppColors.darkCard : AppColors.lightBackground;
+  // Color get chip => isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB);
+  Color get chip => isDark ? AppColors.darkCard : AppColors.primarySoft;
+  // Color get border =>
+  // isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
   Color get border =>
-      isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-  Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
-  Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+      isDark ? AppColors.darkBorder : AppColors.lightBorder;
+  // Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
+  Color get title => isDark ? AppColors.darkText : AppColors.lightText;
+  // Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+  Color get muted => isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 }

@@ -14,7 +14,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: isDarkMode ? AppColors.pureBlack : AppColors.lightBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -72,7 +72,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : const Color(0xFF111111),
+                  color: isDarkMode ? AppColors.darkText : AppColors.lightText,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -87,7 +87,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryColor,
+                    color: AppColors.accent,
                   ),
                 ),
               ),
@@ -96,7 +96,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
         ),
         SizedBox(height: 14.h),
         Divider(
-          color: isDarkMode ? const Color(0xFF262626) : const Color(0xFFEEEEEE),
+          color: isDarkMode ? AppColors.darkBorder : AppColors.lightBorder,
           thickness: 1,
           height: 1,
         ),
@@ -113,7 +113,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
           style: TextStyle(
             fontSize: 17.sp,
             fontWeight: FontWeight.w700,
-            color: isDarkMode ? Colors.white : const Color(0xFF111111),
+            color: isDarkMode ? AppColors.darkText : AppColors.lightText,
           ),
         ),
         SizedBox(height: 4.h),
@@ -121,7 +121,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
           subtitle,
           style: TextStyle(
             fontSize: 13.sp,
-            color: isDarkMode ? Colors.white60 : const Color(0xFF757575),
+            color: isDarkMode ? AppColors.white60 : AppColors.lightTextSubtle,
           ),
         ),
       ],
@@ -129,8 +129,8 @@ class WorkoutProfileSetupView extends StatelessWidget {
   }
 
   Widget _buildGoalList(WorkoutProfileController controller, bool isDarkMode) {
-    final cardBg = isDarkMode ? const Color(0xFF151515) : const Color(0xFFF9F9F9);
-    final cardBorder = isDarkMode ? const Color(0xFF262626) : const Color(0xFFE5E5E5);
+    final cardBg = isDarkMode ? AppColors.darkCard : AppColors.lightSurface;
+    final cardBorder = isDarkMode ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Column(
       children: WorkoutProfileController.goalOptions.map((opt) {
@@ -164,8 +164,8 @@ class WorkoutProfileSetupView extends StatelessWidget {
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w600,
                             color: isSelected
-                                ? (isDarkMode ? Colors.white : Colors.black)
-                                : (isDarkMode ? Colors.white70 : const Color(0xFF333333)),
+                                ? (isDarkMode ? AppColors.darkText : AppColors.pureBlack)
+                                : (isDarkMode ? AppColors.white70 : AppColors.darkBorderStrong),
                           ),
                         ),
                         SizedBox(height: 3.h),
@@ -173,7 +173,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
                           opt['desc']!,
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: isDarkMode ? Colors.white54 : const Color(0xFF888888),
+                            color: isDarkMode ? AppColors.white54 : AppColors.lightTextSubtle,
                           ),
                         ),
                       ],
@@ -186,12 +186,12 @@ class WorkoutProfileSetupView extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: isSelected ? AppColors.primaryColor : Colors.transparent,
                       border: Border.all(
-                        color: isSelected ? AppColors.primaryColor : (isDarkMode ? Colors.white38 : const Color(0xFFCCCCCC)),
+                        color: isSelected ? AppColors.primaryColor : (isDarkMode ? AppColors.white38 : AppColors.lightBorder),
                         width: 1.8,
                       ),
                     ),
                     child: isSelected
-                        ? Icon(Icons.check, size: 14.r, color: Colors.black)
+                        ? Icon(Icons.check, size: 14.r, color: AppColors.pureBlack)
                         : null,
                   ),
                 ],
@@ -257,9 +257,9 @@ class WorkoutProfileSetupView extends StatelessWidget {
     required bool isDarkMode,
     required VoidCallback onTap,
   }) {
-    final unselectedBg = isDarkMode ? const Color(0xFF151515) : const Color(0xFFF9F9F9);
-    final unselectedBorder = isDarkMode ? const Color(0xFF262626) : const Color(0xFFE5E5E5);
-    final unselectedTextColor = isDarkMode ? Colors.white70 : const Color(0xFF333333);
+    final unselectedBg = isDarkMode ? AppColors.darkCard : AppColors.lightSurface;
+    final unselectedBorder = isDarkMode ? AppColors.darkBorder : AppColors.lightBorder;
+    final unselectedTextColor = isDarkMode ? AppColors.white70 : AppColors.darkBorderStrong;
 
     return GestureDetector(
       onTap: onTap,
@@ -289,7 +289,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18.r, color: isSelected ? Colors.black : unselectedTextColor),
+              Icon(icon, size: 18.r, color: isSelected ? AppColors.pureBlack : unselectedTextColor),
               SizedBox(width: 6.w),
             ],
             Text(
@@ -297,7 +297,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.black : unselectedTextColor,
+                color: isSelected ? AppColors.pureBlack : unselectedTextColor,
               ),
             ),
           ],
@@ -307,8 +307,8 @@ class WorkoutProfileSetupView extends StatelessWidget {
   }
 
   Widget _buildDaysStepper(WorkoutProfileController controller, bool isDarkMode) {
-    final cardBg = isDarkMode ? const Color(0xFF151515) : const Color(0xFFF9F9F9);
-    final cardBorder = isDarkMode ? const Color(0xFF262626) : const Color(0xFFE5E5E5);
+    final cardBg = isDarkMode ? AppColors.darkCard : AppColors.lightSurface;
+    final cardBorder = isDarkMode ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -322,7 +322,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.calendar_month_rounded, size: 22.r, color: AppColors.primaryColor),
+              Icon(Icons.calendar_month_rounded, size: 22.r, color: AppColors.accent),
               SizedBox(width: 12.w),
               Obx(
                 () => Text(
@@ -330,7 +330,7 @@ class WorkoutProfileSetupView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
-                    color: isDarkMode ? Colors.white : const Color(0xFF111111),
+                    color: isDarkMode ? AppColors.darkText : AppColors.lightText,
                   ),
                 ),
               ),
@@ -376,11 +376,11 @@ class WorkoutProfileSetupView extends StatelessWidget {
         width: 36.r,
         height: 36.r,
         decoration: BoxDecoration(
-          color: isDarkMode ? const Color(0xFF222222) : const Color(0xFFEAEAEA),
+          color: isDarkMode ? AppColors.darkSurfaceAlt : AppColors.lightBorder,
           borderRadius: BorderRadius.circular(8.r),
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: 20.r, color: isDarkMode ? Colors.white : Colors.black),
+        child: Icon(icon, size: 20.r, color: isDarkMode ? AppColors.darkText : AppColors.pureBlack),
       ),
     );
   }

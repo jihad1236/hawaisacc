@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -83,8 +84,8 @@ class _HomeActionCardState extends State<HomeActionCard> {
               onTapUp: _handleTapUp,
               onTapCancel: _handleTapCancel,
               borderRadius: borderRadius,
-              splashColor: Colors.white.withValues(alpha: 0.15),
-              highlightColor: Colors.white.withValues(alpha: 0.08),
+              splashColor: AppColors.white.withValues(alpha: 0.15),
+              highlightColor: AppColors.white.withValues(alpha: 0.08),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -102,13 +103,13 @@ class _HomeActionCardState extends State<HomeActionCard> {
                         Text(
                           widget.title,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.white,
                             fontSize: 19.sp,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                             height: 1.15,
                             shadows: const [
-                              Shadow(color: Colors.black26, blurRadius: 8),
+                              Shadow(color: AppColors.black26, blurRadius: 8),
                             ],
                           ),
                         ),
@@ -119,7 +120,7 @@ class _HomeActionCardState extends State<HomeActionCard> {
                             widget.subtitle,
                             maxLines: 2,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: AppColors.white.withValues(alpha: 0.92),
                               fontSize: 12.5.sp,
                               fontWeight: FontWeight.w500,
                               height: 1.25,
@@ -137,15 +138,15 @@ class _HomeActionCardState extends State<HomeActionCard> {
                                 vertical: 6.h,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.72),
+                                color: AppColors.white.withValues(alpha: 0.72),
                                 borderRadius: BorderRadius.circular(30.r),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.92),
+                                  color: AppColors.white.withValues(alpha: 0.92),
                                   width: 1.1,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.12),
+                                    color: AppColors.pureBlack.withValues(alpha: 0.12),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -156,7 +157,7 @@ class _HomeActionCardState extends State<HomeActionCard> {
                                 children: [
                                   Icon(
                                     widget.icon,
-                                    color: const Color(0xFF17202A),
+                                    color: AppColors.onPrimary,
                                     size: 16.sp,
                                   ),
                                   SizedBox(width: 6.w),
@@ -165,7 +166,7 @@ class _HomeActionCardState extends State<HomeActionCard> {
                                         ? 'Start Scanning'
                                         : 'View Now',
                                     style: TextStyle(
-                                      color: const Color(0xFF17202A),
+                                      color: AppColors.onPrimary,
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -173,7 +174,7 @@ class _HomeActionCardState extends State<HomeActionCard> {
                                   SizedBox(width: 4.w),
                                   Icon(
                                     Icons.arrow_forward_rounded,
-                                    color: const Color(0xFF17202A),
+                                    color: AppColors.onPrimary,
                                     size: 15.sp,
                                   ),
                                 ],

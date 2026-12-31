@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,7 +17,8 @@ class AppGradientButton extends StatelessWidget {
     this.borderRadius = 28,
     this.gradientColors,
     this.backgroundColor,
-    this.textColor = Colors.white,
+    // this.textColor = Colors.white,
+    this.textColor = AppColors.onPrimary,
     this.fontSize,
     this.fontWeight = FontWeight.w700,
     this.letterSpacing = 0.2,
@@ -46,8 +48,9 @@ class AppGradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDisabled = isLoading || onTap == null;
-    final colors = gradientColors ??
-        const <Color>[Color(0xFF1A8DF8), Color(0xFF1074DC)];
+    final colors =
+        gradientColors ??
+        const <Color>[AppColors.primaryLight, AppColors.primaryColor];
     final effectiveHeight = height ?? 50.h;
     final radius = BorderRadius.circular(borderRadius.r);
     final effectiveIconSize = iconSize ?? 18.sp;

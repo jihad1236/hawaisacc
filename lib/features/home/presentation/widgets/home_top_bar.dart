@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -16,10 +17,10 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor = isDark
-        ? const Color(0xFF9FB0CA)
-        : const Color(0xFF475B7D);
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Obx(() {
       if (controller.isLoading.value) {
@@ -112,7 +113,7 @@ class HomeTopBar extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: const Color(0xFF1074DC).withValues(alpha: 0.2),
+            color: AppColors.primaryColor.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
@@ -139,12 +140,12 @@ class HomeTopBar extends StatelessWidget {
       height: 44.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isDark ? const Color(0xFF1E2D45) : const Color(0xFFE0EEFC),
+        color: isDark ? AppColors.darkBorder : AppColors.primarySoft,
       ),
       alignment: Alignment.center,
       child: Icon(
         Icons.person_rounded,
-        color: const Color(0xFF1074DC),
+        color: AppColors.accent,
         size: 24.sp,
       ),
     );

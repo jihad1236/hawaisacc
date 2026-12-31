@@ -15,10 +15,10 @@ class BookmarksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(BookmarksController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : AppColors.blackColor;
+    final textColor = isDark ? AppColors.darkText : AppColors.blackColor;
     final dividerColor = isDark
-        ? const Color(0xFF2C2C2E)
-        : const Color(0xFFE7E7E7);
+        ? AppColors.darkBorder
+        : AppColors.lightBorder;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -67,7 +67,7 @@ class BookmarksScreen extends StatelessWidget {
 
         return RefreshIndicator(
           onRefresh: controller.refreshBookmarks,
-          color: AppColors.primaryColor,
+          color: AppColors.accent,
           child: ListView.separated(
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
             physics: const AlwaysScrollableScrollPhysics(
@@ -124,7 +124,7 @@ class BookmarksScreen extends StatelessWidget {
             Icon(
               Icons.error_outline_rounded,
               size: 54.sp,
-              color: Colors.red.shade400,
+              color: AppColors.redLight,
             ),
             SizedBox(height: 16.h),
             Text(
@@ -132,7 +132,7 @@ class BookmarksScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppColors.blackColor,
+                color: isDark ? AppColors.darkText : AppColors.blackColor,
               ),
               textAlign: TextAlign.center,
             ),
@@ -141,7 +141,7 @@ class BookmarksScreen extends StatelessWidget {
               controller.errorMessage.value,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSubtle,
               ),
               textAlign: TextAlign.center,
             ),
@@ -160,7 +160,7 @@ class BookmarksScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                 ),
               ),
             ),
@@ -173,7 +173,7 @@ class BookmarksScreen extends StatelessWidget {
   Widget _buildEmptyState(BookmarksController controller, bool isDark) {
     return RefreshIndicator(
       onRefresh: controller.refreshBookmarks,
-      color: AppColors.primaryColor,
+      color: AppColors.accent,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -196,8 +196,8 @@ class BookmarksScreen extends StatelessWidget {
                       'assets/icons/bookmark-01.svg',
                       width: 36.w,
                       height: 36.w,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.primaryColor,
+                      colorFilter: ColorFilter.mode(
+                        AppColors.accent,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -209,7 +209,7 @@ class BookmarksScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : AppColors.blackColor,
+                    color: isDark ? AppColors.darkText : AppColors.blackColor,
                   ),
                 ),
                 SizedBox(height: 8.h),
@@ -220,8 +220,8 @@ class BookmarksScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: isDark
-                          ? const Color(0xFFA0A0A0)
-                          : const Color(0xFF757575),
+                          ? AppColors.darkTextMuted
+                          : AppColors.lightTextSubtle,
                       height: 1.4,
                     ),
                     textAlign: TextAlign.center,
@@ -241,10 +241,10 @@ class BookmarksScreen extends StatelessWidget {
     BookmarksController controller,
     bool isDark,
   ) {
-    final sheetBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final sheetBg = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final itemBg = isDark
-        ? const Color(0xFF2C2C2E)
-        : Colors.red.withValues(alpha: 0.05);
+        ? AppColors.darkBorder
+        : AppColors.red.withValues(alpha: 0.05);
 
     return showModalBottomSheet<void>(
       context: context,
@@ -263,7 +263,7 @@ class BookmarksScreen extends StatelessWidget {
                   width: 42.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
+                    color: isDark ? AppColors.darkBorderStrong : AppColors.lightBorder,
                     borderRadius: BorderRadius.circular(999.r),
                   ),
                 ),
@@ -281,12 +281,12 @@ class BookmarksScreen extends StatelessWidget {
                         width: 42.w,
                         height: 42.w,
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.12),
+                          color: AppColors.red.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.delete_outline_rounded,
-                          color: Colors.red.shade500,
+                          color: AppColors.red,
                           size: 22.sp,
                         ),
                       ),
@@ -295,7 +295,7 @@ class BookmarksScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : AppColors.blackColor,
+                          color: isDark ? AppColors.darkText : AppColors.blackColor,
                         ),
                       ),
                       subtitle: Text(
@@ -303,8 +303,8 @@ class BookmarksScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13.sp,
                           color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade600,
+                              ? AppColors.darkTextMuted
+                              : AppColors.lightTextSubtle,
                         ),
                       ),
                       onTap: () {

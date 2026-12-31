@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -19,14 +20,14 @@ import 'package:share_plus/share_plus.dart';
 class _P {
   const _P._();
 
-  final Color bg = const Color(0xFF050B16);
-  final Color muted = const Color(0xFFA9BAD6);
-  final Color text = Colors.white;
-  final Color accent = const Color(0xFF14A3FF);
+  final Color bg = AppColors.darkBg;
+  final Color muted = AppColors.grey;
+  final Color text = AppColors.white;
+  final Color accent = AppColors.primaryColor;
 
   /// HYKX blue → cyan, used for the primary action.
-  static const brand = [Color(0xFF0A5BFF), Color(0xFF00B4FF)];
-  static const success = Color(0xFF14E38A);
+  static const brand = [AppColors.primaryColor, AppColors.primaryColor];
+  static const success = AppColors.success;
 
   static _P of(BuildContext c) => const _P._();
 
@@ -35,7 +36,7 @@ class _P {
     gradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF172C4F), Color(0xFF0D1B33), Color(0xFF081020)],
+      colors: [AppColors.lightPanel, AppColors.lightPanel, AppColors.darkBg],
       stops: [0, 0.5, 1],
     ),
     borderRadius: BorderRadius.circular(radius),
@@ -235,13 +236,13 @@ class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xCC0B1A33),
+      color: AppColors.overlayInk,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: IconButton(
         tooltip: 'Back',
         onPressed: () => Navigator.of(context).maybePop(),
-        icon: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22.sp),
+        icon: Icon(Icons.arrow_back_rounded, color: AppColors.white, size: 22.sp),
       ),
     );
   }
@@ -266,7 +267,7 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = _P.of(context);
-    final fg = primary ? Colors.white : p.text;
+    final fg = primary ? AppColors.white : p.text;
     final radius = BorderRadius.circular(30.r);
     return DecoratedBox(
       decoration: primary
@@ -468,7 +469,7 @@ class _WorkoutShareCard extends StatelessWidget {
                           ),
                           SizedBox(width: 12.w),
                           const Expanded(
-                            child: Divider(color: Color(0xFF1B2C49), height: 1),
+                            child: Divider(color: AppColors.darkSurfaceAlt, height: 1),
                           ),
                         ],
                       ),
@@ -579,12 +580,12 @@ class _HeroFallback extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1074DC), Color(0xFF0B2253)],
+          colors: [AppColors.primaryColor, AppColors.lightPanel],
         ),
       ),
       child: Icon(
         Icons.fitness_center_rounded,
-        color: Colors.white38,
+        color: AppColors.white38,
         size: 72.sp,
       ),
     );
@@ -793,7 +794,7 @@ class _ExerciseRow extends StatelessWidget {
                     height: 52.w,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.white,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: exercise.image.isNotEmpty
@@ -857,7 +858,7 @@ class _ExerciseRow extends StatelessWidget {
   }
 
   Widget _thumbFallback(_P p) => Container(
-    color: const Color(0xFFE0EEFC),
+    color: AppColors.primarySoft,
     child: Icon(Icons.fitness_center_rounded, color: p.accent, size: 22.sp),
   );
 }

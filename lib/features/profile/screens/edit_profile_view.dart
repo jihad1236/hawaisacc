@@ -44,7 +44,7 @@ class EditProfileView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: AppColors.primaryColor,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -252,11 +252,11 @@ class EditProfileView extends StatelessWidget {
         height: 100,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xFFE8DDD2),
-          border: Border.all(color: Colors.white, width: 3),
+          color: AppColors.beige,
+          border: Border.all(color: AppColors.white, width: 3),
           boxShadow: [
             BoxShadow(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.white.withValues(alpha: 0.08),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -281,7 +281,7 @@ class EditProfileView extends StatelessWidget {
                   return const Icon(
                     Icons.person,
                     size: 60,
-                    color: Color(0xFF8B7355),
+                    color: AppColors.brown,
                   );
                 },
               );
@@ -289,7 +289,7 @@ class EditProfileView extends StatelessWidget {
               return const Icon(
                 Icons.person,
                 size: 60,
-                color: Color(0xFF8B7355),
+                color: AppColors.brown,
               );
             }
           }),
@@ -309,7 +309,7 @@ class EditProfileView extends StatelessWidget {
         title,
         style: const TextStyle(
           fontSize: 13,
-          color: Color(0xFF9E9E9E),
+          color: AppColors.grey,
           fontWeight: FontWeight.w400,
         ),
       ),
@@ -351,7 +351,7 @@ class EditProfileView extends StatelessWidget {
                 hintText: hintText ?? label,
                 hintStyle: const TextStyle(
                   fontSize: 15,
-                  color: Color(0xFFBDBDBD),
+                  color: AppColors.lightDisabled,
                 ),
                 border: InputBorder.none,
                 disabledBorder: InputBorder.none,
@@ -401,7 +401,7 @@ class EditProfileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.primaryColor,
+                      color: AppColors.accent,
                     ),
                   ),
                   if (showChevron) ...[

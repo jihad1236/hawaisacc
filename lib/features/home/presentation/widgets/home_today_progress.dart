@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -50,14 +51,14 @@ class _DailyActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+        isDark ? AppColors.darkBorder : AppColors.lightPanel;
     final dividerColor =
-        isDark ? const Color(0xFF2A3B58) : const Color(0xFFD0E0F4);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        AppColors.darkBorderStrong;
+    final titleColor = AppColors.onPanel;
     final labelColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.onPanelMuted;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 18.h),
@@ -75,7 +76,7 @@ class _DailyActivityCard extends StatelessWidget {
               boxShadow: [
                 if (!isDark)
                   BoxShadow(
-                    color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+                    color: AppColors.primaryColor.withValues(alpha: 0.05),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -98,7 +99,7 @@ class _DailyActivityCard extends StatelessWidget {
                     const Spacer(),
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: const Color(0xFF1074DC),
+                      color: AppColors.primaryColor,
                       size: 20.sp,
                     ),
                   ],
@@ -169,7 +170,7 @@ class _DailyActivityMetric extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, color: const Color(0xFF1074DC), size: 26.sp),
+        Icon(icon, color: AppColors.primaryColor, size: 26.sp),
         SizedBox(width: 8.w),
         Flexible(
           child: Column(
@@ -219,11 +220,11 @@ class _TodayProgressEmptyState extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF5B62E8), Color(0xFF3C8FEA)],
+          colors: [AppColors.indigo, AppColors.primaryColor],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF536FE5).withValues(alpha: 0.22),
+            color: AppColors.primaryColor.withValues(alpha: 0.22),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
@@ -235,13 +236,13 @@ class _TodayProgressEmptyState extends StatelessWidget {
             width: 42.w,
             height: 42.w,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: AppColors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(15.r),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+              border: Border.all(color: AppColors.white.withValues(alpha: 0.24)),
             ),
             child: Icon(
               Icons.rocket_launch_outlined,
-              color: Colors.white,
+              color: AppColors.white,
               size: 22.sp,
             ),
           ),
@@ -255,7 +256,7 @@ class _TodayProgressEmptyState extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
@@ -267,7 +268,7 @@ class _TodayProgressEmptyState extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.84),
+                    color: AppColors.white.withValues(alpha: 0.84),
                     fontSize: 10.5.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.2,
@@ -281,13 +282,13 @@ class _TodayProgressEmptyState extends StatelessWidget {
             width: 36.w,
             height: 36.w,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: AppColors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(13.r),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+              border: Border.all(color: AppColors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(
               Icons.bolt_rounded,
-              color: const Color(0xFFFFE58A),
+              color: AppColors.primaryPale,
               size: 20.sp,
             ),
           ),
@@ -304,14 +305,14 @@ class _TodayProgressSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark
-        ? const Color(0xFF171B28)
-        : const Color(0xFFF3F6FB);
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
     final borderColor = isDark
-        ? const Color(0xFF29344A)
-        : const Color(0xFFE3EBF7);
+        ? AppColors.darkBorderStrong
+        : AppColors.lightBorder;
     final placeholderColor = isDark
-        ? const Color(0xFF2B3447)
-        : const Color(0xFFDCE5F1);
+        ? AppColors.darkBorderStrong
+        : AppColors.lightBorder;
 
     return Container(
       margin: EdgeInsets.only(bottom: 18.h),
@@ -388,11 +389,11 @@ class _TodayProgressCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF171D2D), Color(0xFF111827)]
-              : const [Color(0xFFF8FAFF), Color(0xFFEFF4FF)],
+              ? const [AppColors.lightPanel, AppColors.lightPanel]
+              : const [AppColors.lightSurface, AppColors.lightSurface],
         ),
         border: Border.all(
-          color: isDark ? const Color(0xFF2B3B5B) : const Color(0xFFDCEBFF),
+          color: isDark ? AppColors.darkBorderStrong : AppColors.primarySoft,
         ),
         boxShadow: [
           BoxShadow(
@@ -416,8 +417,8 @@ class _TodayProgressCard extends StatelessWidget {
                     "Today's progress",
                     style: TextStyle(
                       color: isDark
-                          ? const Color(0xFFF3F7FF)
-                          : const Color(0xFF13244A),
+                          ? AppColors.darkTextSoft
+                          : AppColors.lightText,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -428,8 +429,8 @@ class _TodayProgressCard extends StatelessWidget {
                     'A quick look at your activity',
                     style: TextStyle(
                       color: isDark
-                          ? const Color(0xFF9DAFCE)
-                          : const Color(0xFF7890B4),
+                          ? AppColors.darkTextMuted
+                          : AppColors.lightTextSubtle,
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w500,
                     ),
@@ -442,20 +443,20 @@ class _TodayProgressCard extends StatelessWidget {
                 height: 28.w,
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.white.withValues(alpha: 0.78),
+                      ? AppColors.white.withValues(alpha: 0.1)
+                      : AppColors.white.withValues(alpha: 0.78),
                   borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(
                     color: isDark
-                        ? Colors.white.withValues(alpha: 0.16)
-                        : Colors.white.withValues(alpha: 0.9),
+                        ? AppColors.white.withValues(alpha: 0.16)
+                        : AppColors.white.withValues(alpha: 0.9),
                   ),
                 ),
                 child: Icon(
                   Icons.auto_awesome_rounded,
                   color: isDark
-                      ? const Color(0xFF72A7FF)
-                      : const Color(0xFF3986E8),
+                      ? AppColors.primaryColor
+                      : AppColors.primaryColor,
                   size: 15.sp,
                 ),
               ),
@@ -514,8 +515,8 @@ class _TodayMetricTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
                 color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.85),
+                    ? AppColors.white.withValues(alpha: 0.1)
+                    : AppColors.white.withValues(alpha: 0.85),
               ),
             ),
             child: Column(
@@ -525,8 +526,8 @@ class _TodayMetricTile extends StatelessWidget {
                   height: 28.w,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.white.withValues(alpha: 0.7),
+                        ? AppColors.white.withValues(alpha: 0.1)
+                        : AppColors.white.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Icon(metric.icon, color: metric.color, size: 16.sp),
@@ -538,8 +539,8 @@ class _TodayMetricTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: isDark
-                        ? const Color(0xFFF4F7FF)
-                        : const Color(0xFF12244B),
+                        ? AppColors.darkTextSoft
+                        : AppColors.lightText,
                     fontSize: metric.value.length > 5 ? 12.sp : 15.sp,
                     fontWeight: FontWeight.w800,
                   ),
@@ -549,8 +550,8 @@ class _TodayMetricTile extends StatelessWidget {
                   metric.label,
                   style: TextStyle(
                     color: isDark
-                        ? const Color(0xFFA8B8D2)
-                        : const Color(0xFF667898),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextMuted,
                     fontSize: 9.5.sp,
                     fontWeight: FontWeight.w700,
                   ),

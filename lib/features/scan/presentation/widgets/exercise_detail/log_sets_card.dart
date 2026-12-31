@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -69,7 +70,7 @@ class LogSetsCard extends StatelessWidget {
               onPressed: onAddSet,
               icon: Icon(
                 Icons.add_rounded,
-                color: ExerciseDetailColors.primary,
+                color: AppColors.accent,
                 size: 20.sp,
               ),
               label: Text(
@@ -77,7 +78,7 @@ class LogSetsCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w700,
-                  color: ExerciseDetailColors.primary,
+                  color: AppColors.accent,
                 ),
               ),
               style: OutlinedButton.styleFrom(
@@ -193,12 +194,12 @@ class _SetRow extends StatelessWidget {
                     border: Border.all(
                       color: row.isCompleted
                           ? ExerciseDetailColors.primary
-                          : const Color(0xFF9FB7D9),
+                          : AppColors.grey,
                       width: 1.6,
                     ),
                   ),
                   child: row.isCompleted
-                      ? Icon(Icons.check_rounded, size: 18.sp, color: Colors.white)
+                      ? Icon(Icons.check_rounded, size: 18.sp, color: AppColors.onPrimary)
                       : null,
                 ),
               ),

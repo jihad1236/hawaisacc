@@ -75,7 +75,7 @@ class PasswordChangeCompleteScreen extends StatelessWidget {
       textAlign: TextAlign.center,
       style: TextStyle(
         fontSize: 13.sp,
-        color: Colors.grey.shade500,
+        color: AppColors.grey,
         height: 1.5,
       ),
     );
@@ -89,7 +89,7 @@ class PasswordChangeCompleteScreen extends StatelessWidget {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.w600,
-          color: AppColors.primaryColor,
+          color: AppColors.accent,
         ),
       ),
     );
@@ -108,7 +108,7 @@ class _CheckCircleState extends State<_CheckCircle>
   late final AnimationController _animController;
   late final Animation<double> _scaleAnim;
 
-  static const _green = Color(0xFF2E7D32);
+  static const _green = AppColors.successDark;
 
   @override
   void initState() {

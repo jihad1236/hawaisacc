@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -50,7 +51,7 @@ class ExerciseDetailHeader extends StatelessWidget {
           ),
           _RoundIconButton(
             icon: Icons.person_rounded,
-            iconColor: ExerciseDetailColors.primary,
+            iconColor: AppColors.accent,
             background: c.primarySoft,
             borderColor: Colors.transparent,
             onTap: onProfile,

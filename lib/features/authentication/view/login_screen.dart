@@ -137,7 +137,7 @@ class _LoginViewState extends State<LoginView> {
                 controller.isPasswordVisible.value
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: Colors.grey,
+                color: AppColors.grey,
                 size: 20.sp,
               ),
             ),
@@ -157,7 +157,7 @@ class _LoginViewState extends State<LoginView> {
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF007A7A),
+            color: AppColors.onPrimary,
           ),
         ),
       ),
@@ -169,19 +169,19 @@ class _LoginViewState extends State<LoginView> {
       children: [
         Row(
           children: [
-            Expanded(child: Divider(color: Colors.grey.shade300)),
+            Expanded(child: Divider(color: AppColors.lightBorder)),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Text(
                 'Or sign in with',
                 style: TextStyle(
                   fontSize: 14.sp,
-                  color: Colors.grey.shade500,
+                  color: AppColors.grey,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            Expanded(child: Divider(color: Colors.grey.shade300)),
+            Expanded(child: Divider(color: AppColors.lightBorder)),
           ],
         ),
         SizedBox(height: 24.h),
@@ -303,7 +303,7 @@ class _LoginViewState extends State<LoginView> {
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryColor,
+              color: AppColors.accent,
             ),
           ),
         ),
@@ -345,7 +345,7 @@ class _LoginViewState extends State<LoginView> {
       style: TextStyle(fontSize: 14.sp, color: AppColors.blackColor),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey.shade400),
+        hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.lightDisabled),
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: Theme.of(context).inputDecorationTheme.fillColor,
@@ -364,11 +364,11 @@ class _LoginViewState extends State<LoginView> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
       ),
     );

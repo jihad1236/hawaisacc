@@ -44,7 +44,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -71,8 +71,8 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: isDark
-                          ? const Color(0xFF9FB0CA)
-                          : const Color(0xFF0B2253),
+                          ? AppColors.darkTextMuted
+                          : AppColors.lightText,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -107,11 +107,11 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
           decoration: BoxDecoration(
             color: isLimitReached
-                ? const Color(0xFF1074DC).withValues(alpha: 0.14)
-                : (isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB)),
+                ? AppColors.primaryColor.withValues(alpha: 0.14)
+                : (isDark ? AppColors.darkCard : AppColors.primarySoft),
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
-              color: isDark ? const Color(0xFF23324B) : const Color(0xFFD0E2F8),
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
             ),
           ),
           child: Row(
@@ -122,7 +122,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                     ? Icons.workspace_premium_rounded
                     : Icons.auto_awesome_rounded,
                 size: 16.sp,
-                color: const Color(0xFF1074DC),
+                color: AppColors.accent,
               ),
               SizedBox(width: 6.w),
               Flexible(
@@ -133,7 +133,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF0B2253),
+                    color: isDark ? AppColors.darkText : AppColors.lightText,
                   ),
                 ),
               ),
@@ -145,9 +145,9 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
   }
 
   Widget _buildHeader(bool isDark) {
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Column(
       children: [
@@ -188,12 +188,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFE0EEFC),
+                      ? AppColors.darkBorder
+                      : AppColors.primarySoft,
                 ),
                 child: Icon(
                   Icons.person_rounded,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.accent,
                   size: 22.sp,
                 ),
               ),
@@ -219,11 +219,11 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
       width: double.infinity,
       height: 250.h,
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1522),
+        color: AppColors.lightPanel,
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1074DC).withValues(alpha: 0.08),
+            color: AppColors.primaryColor.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -249,8 +249,8 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 ),
               );
             }
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF1074DC)),
+            return Center(
+              child: CircularProgressIndicator(color: AppColors.accent),
             );
           }),
           Center(child: _scanFrame()),
@@ -260,19 +260,19 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
             }
 
             return Container(
-              color: Colors.black.withValues(alpha: 0.55),
+              color: AppColors.pureBlack.withValues(alpha: 0.55),
               alignment: Alignment.center,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(color: Colors.white),
+                  const CircularProgressIndicator(color: AppColors.white),
                   SizedBox(height: 14.h),
                   Text(
                     'Scanning equipment...',
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ],
@@ -306,7 +306,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: true,
                   isLeft: true,
-                  color: Colors.white,
+                  color: AppColors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
@@ -322,7 +322,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: true,
                   isLeft: false,
-                  color: Colors.white,
+                  color: AppColors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
@@ -338,7 +338,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: false,
                   isLeft: true,
-                  color: Colors.white,
+                  color: AppColors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
@@ -354,7 +354,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                 painter: _CornerBracketPainter(
                   isTop: false,
                   isLeft: false,
-                  color: Colors.white,
+                  color: AppColors.white,
                   strokeWidth: strokeWidth,
                 ),
               ),
@@ -407,12 +407,12 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
   }
 
   Widget _buildIdentifiedAndSuggestions(bool isDark) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : Colors.white;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF536580);
+        isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Obx(() {
       final hasIdentified = controller.identifiedEquipmentName.value.isNotEmpty;
@@ -434,7 +434,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
               boxShadow: [
                 if (!isDark)
                   BoxShadow(
-                    color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+                    color: AppColors.primaryColor.withValues(alpha: 0.06),
                     blurRadius: 14,
                     offset: const Offset(0, 4),
                   ),
@@ -449,11 +449,11 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                     shape: BoxShape.circle,
                     color: hasIdentified
                         ? (isDark
-                              ? const Color(0xFF10382B)
-                              : const Color(0xFFBDF0D8))
+                              ? AppColors.successSoftDark
+                              : AppColors.successSoft)
                         : (isDark
-                              ? const Color(0xFF1E2D45)
-                              : const Color(0xFFE0EEFC)),
+                              ? AppColors.darkBorder
+                              : AppColors.primarySoft),
                   ),
                   child: Icon(
                     hasIdentified
@@ -461,9 +461,9 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                         : Icons.center_focus_strong_rounded,
                     color: hasIdentified
                         ? (isDark
-                              ? const Color(0xFF34D399)
-                              : const Color(0xFF0D6E48))
-                        : const Color(0xFF1074DC),
+                              ? AppColors.success
+                              : AppColors.successDark)
+                        : AppColors.accent,
                     size: 26.sp,
                   ),
                 ),
@@ -518,7 +518,7 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
                       height: 7.w,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF1074DC),
+                        color: AppColors.primaryColor,
                       ),
                     ),
                     SizedBox(width: 12.w),
@@ -554,8 +554,8 @@ class _ScanEquipmentViewState extends State<ScanEquipmentView>
         letterSpacing: 0.4,
         backgroundColor: hasMatched
             ? null
-            : (isDark ? const Color(0xFF1E2D45) : const Color(0xFFE4EFFB)),
-        textColor: hasMatched ? Colors.white : const Color(0xFF1074DC),
+            : (isDark ? AppColors.darkBorder : AppColors.primarySoft),
+        textColor: hasMatched ? AppColors.white : AppColors.accent,
         showShadow: hasMatched,
         onTap: controller.isProcessingScan.value
             ? null

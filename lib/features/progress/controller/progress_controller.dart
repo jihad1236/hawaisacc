@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -271,7 +272,7 @@ class ProgressController extends GetxController {
           child: RepaintBoundary(
             key: key,
             child: ColoredBox(
-              color: const Color(0xFF121417),
+              color: AppColors.darkCard,
               child: Directionality(
                 textDirection: TextDirection.ltr,
                 child: _buildShareWidget(),
@@ -314,9 +315,9 @@ class ProgressController extends GetxController {
   }
 
   Widget _buildShareWidget() {
-    const primary = Color(0xFF00E5FF);
-    const textPrimary = Color(0xFFF8FBFF);
-    const textSecondary = Color(0xFFD7E0EC);
+    const primary = AppColors.primaryColor;
+    const textPrimary = AppColors.lightSurface;
+    const textSecondary = AppColors.lightBorder;
 
     final filter = filterTabs[selectedFilterIndex.value];
     final range = dateRange.value;
@@ -479,7 +480,7 @@ class ProgressController extends GetxController {
     final changeColor = trend == 'up'
         ? primary
         : trend == 'down'
-        ? Colors.red
+        ? AppColors.red
         : textGrey;
 
     return Column(
@@ -518,11 +519,11 @@ class ProgressController extends GetxController {
   }
 
   List<Shadow> get _shareTextShadow => const [
-    Shadow(color: Color(0xA6000000), blurRadius: 8, offset: Offset(0, 2)),
+    Shadow(color: AppColors.overlay, blurRadius: 8, offset: Offset(0, 2)),
   ];
 
   List<Shadow> get _shareStrongTextShadow => const [
-    Shadow(color: Color(0xBF000000), blurRadius: 10, offset: Offset(0, 3)),
+    Shadow(color: AppColors.overlayStrong, blurRadius: 10, offset: Offset(0, 3)),
   ];
 
   void _showError(String message) {

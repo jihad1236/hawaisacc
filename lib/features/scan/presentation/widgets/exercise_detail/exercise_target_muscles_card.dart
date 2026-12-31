@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -96,7 +97,7 @@ class _MuscleChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w700,
-          color: isPrimary ? Colors.white : c.title,
+          color: isPrimary ? AppColors.onPrimary : c.title,
         ),
       ),
     );

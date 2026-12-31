@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -32,13 +33,13 @@ class _HomeSimpleScreenState extends State<HomeSimpleScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
 
     return Scaffold(
       backgroundColor: bgColor,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFF1074DC),
+          color: AppColors.accent,
           onRefresh: controller.refreshHome,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(

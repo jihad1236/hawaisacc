@@ -112,7 +112,7 @@ class ForgetPasswordView extends StatelessWidget {
       'We will send a verification code in your email.',
       style: TextStyle(
         fontSize: 13.sp,
-        color: Colors.grey.shade600,
+        color: AppColors.lightTextSubtle,
         height: 1.4,
       ),
     );
@@ -126,7 +126,7 @@ class ForgetPasswordView extends StatelessWidget {
       style: TextStyle(fontSize: 14.sp, color: AppColors.blackColor),
       decoration: InputDecoration(
         hintText: 'exampleemail@gmail.com',
-        hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey.shade400),
+        hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.lightDisabled),
         filled: true,
         fillColor: Theme.of(context).cardColor,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -144,11 +144,11 @@ class ForgetPasswordView extends StatelessWidget {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
       ),
     );

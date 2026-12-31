@@ -140,7 +140,7 @@ class SignUpView extends StatelessWidget {
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
                   size: 20.r,
-                  color: const Color(0xFF9CA3AF),
+                  color: AppColors.grey,
                 ),
               ),
             ),
@@ -244,7 +244,7 @@ class SignUpView extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.3),
+                    color: AppColors.primaryColor.withValues(alpha: 0.3),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -256,7 +256,7 @@ class SignUpView extends StatelessWidget {
           style: TextStyle(
             fontSize: 15.sp,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.black : AppColors.blackColor,
+            color: isSelected ? AppColors.pureBlack : AppColors.blackColor,
           ),
         ),
       ),
@@ -469,7 +469,7 @@ class SignUpView extends StatelessWidget {
       hintText: hintText,
       hintStyle: TextStyle(
         fontSize: 15.sp,
-        color: const Color(0xFF9CA3AF),
+        color: AppColors.grey,
         fontWeight: FontWeight.w400,
       ),
       suffixIcon: suffixIcon != null

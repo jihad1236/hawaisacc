@@ -1,5 +1,6 @@
 // ignore_for_file: camel_case_types
 
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,15 +11,15 @@ class App_BarTheme {
     foregroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
-    backgroundColor: Colors.white,
-    iconTheme: IconThemeData(color: Colors.black),
+    backgroundColor: AppColors.lightBackground,
+    iconTheme: IconThemeData(color: AppColors.lightText),
 
     titleTextStyle: TextStyle(
-      color: Colors.black,
+      color: AppColors.lightText,
       fontSize: 20.0,
       fontWeight: FontWeight.bold,
     ),
-    actionsIconTheme: IconThemeData(color: Colors.black),
+    actionsIconTheme: IconThemeData(color: AppColors.lightText),
     centerTitle: true,
     systemOverlayStyle:
         SystemUiOverlayStyle.dark, // Control status bar color and icons
@@ -28,14 +29,14 @@ class App_BarTheme {
     foregroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
-    backgroundColor: Colors.grey[900],
-    iconTheme: const IconThemeData(color: Colors.white),
+    backgroundColor: AppColors.darkCard,
+    iconTheme: const IconThemeData(color: AppColors.darkText),
     titleTextStyle: const TextStyle(
-      color: Colors.white,
+      color: AppColors.darkText,
       fontSize: 20.0,
       fontWeight: FontWeight.bold,
     ),
-    actionsIconTheme: const IconThemeData(color: Colors.white),
+    actionsIconTheme: const IconThemeData(color: AppColors.darkText),
     centerTitle: true,
     systemOverlayStyle:
         SystemUiOverlayStyle.light, // Control status bar color and icons

@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 
 class AppShimmer extends StatefulWidget {
@@ -36,10 +37,10 @@ class _AppShimmerState extends State<AppShimmer>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveBase =
         widget.baseColor ??
-        (isDark ? const Color(0xFF222222) : const Color(0xFFE5E7EB));
+        (isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder);
     final effectiveHighlight =
         widget.highlightColor ??
-        (isDark ? const Color(0xFF383838) : const Color(0xFFF8FAFC));
+        (isDark ? AppColors.darkBorderStrong : AppColors.lightSurface);
 
     return AnimatedBuilder(
       animation: _controller,
@@ -87,7 +88,7 @@ class ShimmerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final boxColor = isDark ? const Color(0xFF222222) : const Color(0xFFE5E7EB);
+    final boxColor = isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder;
 
     return AppShimmer(
       child: Container(

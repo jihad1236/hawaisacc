@@ -364,7 +364,7 @@ class ScanEquipmentController extends GetxController {
 
     Get.dialog(
       Dialog(
-        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        backgroundColor: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
@@ -384,7 +384,7 @@ class ScanEquipmentController extends GetxController {
                 child: Icon(
                   Icons.search_off_rounded,
                   size: 32.sp,
-                  color: isDark ? AppColors.primaryColor : const Color(0xFF01555E),
+                  color: isDark ? AppColors.accent : AppColors.lightText,
                 ),
               ),
               SizedBox(height: 16.h),
@@ -394,7 +394,7 @@ class ScanEquipmentController extends GetxController {
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : const Color(0xFF111111),
+                  color: isDark ? AppColors.darkText : AppColors.lightText,
                 ),
               ),
               SizedBox(height: 8.h),
@@ -405,7 +405,7 @@ class ScanEquipmentController extends GetxController {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14.sp,
-                  color: isDark ? const Color(0xFFA0A0A0) : const Color(0xFF757575),
+                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSubtle,
                   height: 1.4,
                 ),
               ),
@@ -425,8 +425,8 @@ class ScanEquipmentController extends GetxController {
                 },
                 height: 48.h,
                 borderRadius: 12,
-                backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFF1A1A1A),
-                textColor: Colors.white,
+                backgroundColor: isDark ? AppColors.darkBorder : AppColors.black,
+                textColor: AppColors.white,
               ),
             ],
           ),

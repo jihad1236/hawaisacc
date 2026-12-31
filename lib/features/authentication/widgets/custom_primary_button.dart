@@ -26,11 +26,11 @@ class CustomPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final buttonColor =
         backgroundColor ??
-        (isDark ? AppColors.darkButtonColor : AppColors.primaryColor);
-    final buttonTextColor = textColor ?? AppColors.white;
+        // (isDark ? AppColors.darkButtonColor : AppColors.primaryColor);
+        AppColors.primaryColor;
+    final buttonTextColor = textColor ?? AppColors.onPrimary;
 
     return Padding(
       padding: margin ?? EdgeInsets.zero,
@@ -48,8 +48,8 @@ class CustomPrimaryButton extends StatelessWidget {
               ? SizedBox(
                   width: 22.r,
                   height: 22.r,
-                  child: const CircularProgressIndicator(
-                    color: Colors.white,
+                  child: CircularProgressIndicator(
+                    color: buttonTextColor,
                     strokeWidth: 2.5,
                   ),
                 )

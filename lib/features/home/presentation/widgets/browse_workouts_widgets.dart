@@ -133,11 +133,11 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor = isDark
-        ? const Color(0xFF9FB0CA)
-        : const Color(0xFF475B7D);
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     final plan = _plan;
     final regionExercises = (plan?.exercises ?? const <PlanExerciseItem>[])
@@ -203,12 +203,12 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isDark
-                            ? const Color(0xFF1E2D45)
-                            : const Color(0xFFE2EEFC),
+                            ? AppColors.darkBorder
+                            : AppColors.primarySoft,
                       ),
                       child: Icon(
                         Icons.person_rounded,
-                        color: const Color(0xFF1074DC),
+                        color: AppColors.accent,
                         size: 22.sp,
                       ),
                     ),
@@ -218,7 +218,7 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.primaryColor,
+                color: AppColors.accent,
                 onRefresh: _loadFreeBeginnerPlans,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
@@ -275,7 +275,7 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
                                 'View ${plan.totalDays}-day ${_locations[_locationIndex].toLowerCase()} programme',
                               ),
                               style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFF1074DC),
+                                foregroundColor: AppColors.accent,
                               ),
                             ),
                         ],
@@ -285,9 +285,9 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
                       _messageSliver(
                         Padding(
                           padding: EdgeInsets.symmetric(vertical: 40.h),
-                          child: const Center(
+                          child: Center(
                             child: CircularProgressIndicator(
-                              color: AppColors.primaryColor,
+                              color: AppColors.accent,
                             ),
                           ),
                         ),
@@ -369,12 +369,10 @@ class _SegmentedBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final containerBg = isDark
-        ? const Color(0xFF131C2B)
-        : const Color(0xFFE4EFFB);
+    final containerBg = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final inactiveText = isDark
-        ? const Color(0xFF9FB0CA)
-        : const Color(0xFF0B2253);
+        ? AppColors.darkTextMuted
+        : AppColors.lightBackground;
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
@@ -396,7 +394,7 @@ class _SegmentedBar extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFF1074DC)
+                      ? AppColors.primaryColor
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(24.r),
                 ),
@@ -406,7 +404,7 @@ class _SegmentedBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : inactiveText,
+                      color: isSelected ? AppColors.onPrimary : inactiveText,
                       fontSize: 13.5.sp,
                       fontWeight: isSelected
                           ? FontWeight.w700
@@ -472,7 +470,7 @@ class BrowseWorkoutsList extends StatelessWidget {
             ),
           Expanded(
             child: RefreshIndicator(
-              color: AppColors.primaryColor,
+              color: AppColors.accent,
               backgroundColor: Theme.of(context).cardColor,
               onRefresh: controller.refreshWorkouts,
               child: NotificationListener<ScrollNotification>(
@@ -496,9 +494,9 @@ class BrowseWorkoutsList extends StatelessWidget {
                     if (index >= visibleWorkouts.length) {
                       return Padding(
                         padding: EdgeInsets.symmetric(vertical: 16.h),
-                        child: const Center(
+                        child: Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.primaryColor,
+                            color: AppColors.accent,
                           ),
                         ),
                       );
@@ -550,17 +548,15 @@ class _CategoryChips extends StatelessWidget {
                 fontSize: 12.sp,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected
-                    ? Colors.white
-                    : (isDark
-                          ? const Color(0xFF9FB0CA)
-                          : const Color(0xFF0B2253)),
+                    ? AppColors.white
+                    : (isDark ? AppColors.darkTextMuted : AppColors.lightText),
               ),
             ),
             selected: isSelected,
-            selectedColor: const Color(0xFF1074DC),
+            selectedColor: AppColors.primaryColor,
             backgroundColor: isDark
-                ? const Color(0xFF131C2B)
-                : const Color(0xFFE4EFFB),
+                ? AppColors.darkCard
+                : AppColors.primarySoft,
             side: BorderSide.none,
             showCheckmark: false,
             onSelected: (_) => onSelected(cat),
@@ -584,116 +580,102 @@ class BrowseWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark
-        ? const Color(0xFF131C2B)
-        : const Color(0xFFEFF5FC);
-    final borderColor = isDark
-        ? const Color(0xFF23324B)
-        : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightBackground;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
     final secondaryColor = isDark
-        ? const Color(0xFF9FB0CA)
-        : const Color(0xFF475B7D);
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
+    final radius = BorderRadius.circular(16.r);
+    final summary = workout.description.trim().isNotEmpty
+        ? workout.description.trim()
+        : workout.targetMuscles.take(2).join(', ');
 
-    return Material(
-      color: cardColor,
-      borderRadius: BorderRadius.circular(18.r),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18.r),
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.all(10.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: borderColor),
-            boxShadow: [
-              if (!isDark)
-                BoxShadow(
-                  color: const Color(0xFF1074DC).withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.18)
+                : AppColors.primaryColor.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
-          child: Row(
-            children: [
-              _WorkoutThumbnail(workout: workout, isDark: isDark),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      workout.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: titleColor,
-                        fontSize: 15.5.sp,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      workout.metaDisplay,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: const Color(0xFF1074DC),
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (workout.description.trim().isNotEmpty ||
-                        workout.targetMuscles.isNotEmpty) ...[
-                      SizedBox(height: 3.h),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(10.r),
+            child: Row(
+              children: [
+                _WorkoutThumbnail(workout: workout, isDark: isDark),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        workout.description.trim().isNotEmpty
-                            ? workout.description.trim()
-                            : workout.targetMuscles.take(2).join(', '),
+                        workout.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
+                          color: titleColor,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                      if (summary.isNotEmpty) ...[
+                        SizedBox(height: 4.h),
+                        Text(
+                          summary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: secondaryColor,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: 6.h),
+                      Text(
+                        workout.metaDisplay,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           color: secondaryColor,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFDCECFB),
-                  borderRadius: BorderRadius.circular(20.r),
+                SizedBox(width: 10.w),
+                // The single action; the whole card is tappable too.
+                Container(
+                  width: 32.r,
+                  height: 32.r,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    size: 22.r,
+                    color: AppColors.onPrimary,
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'VIEW WORKOUT',
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF1074DC),
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 13.sp,
-                      color: const Color(0xFF1074DC),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -711,10 +693,10 @@ class _WorkoutThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = workout.image;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(15.r),
+      borderRadius: BorderRadius.circular(12.r),
       child: SizedBox(
-        width: 76.w,
-        height: 76.w,
+        width: 72.w,
+        height: 72.w,
         child: image == null || image.isEmpty
             ? _placeholder
             : CachedNetworkImage(
@@ -731,15 +713,15 @@ class _WorkoutThumbnail extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: LinearGradient(
         colors: isDark
-            ? const [Color(0xFF203A52), Color(0xFF152431)]
-            : const [Color(0xFFE7F8F8), Color(0xFFD7EAF0)],
+            ? const [AppColors.lightPanel, AppColors.lightPanel]
+            : const [AppColors.lightSurface, AppColors.lightBorder],
       ),
     ),
     child: Icon(
       Icons.fitness_center_rounded,
       color: isDark
-          ? Colors.white.withValues(alpha: 0.6)
-          : const Color(0xFF3B7F88),
+          ? AppColors.white.withValues(alpha: 0.6)
+          : AppColors.lightTextMuted,
       size: 30.sp,
     ),
   );
@@ -760,12 +742,12 @@ class BrowseWorkoutsSkeletonList extends StatelessWidget {
       separatorBuilder: (_, _) => SizedBox(height: 11.h),
       itemBuilder: (_, _) => AppShimmer(
         child: Container(
-          height: 98.h,
+          height: 94.h,
           decoration: BoxDecoration(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF202938)
-                : const Color(0xFFE7EBF0),
-            borderRadius: BorderRadius.circular(20.r),
+                ? AppColors.darkSurfaceAlt
+                : AppColors.lightBorder,
+            borderRadius: BorderRadius.circular(16.r),
           ),
         ),
       ),
@@ -804,7 +786,7 @@ class _BrowseWorkoutsMessage extends StatelessWidget {
               color: AppColors.primaryColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 34.sp, color: AppColors.primaryColor),
+            child: Icon(icon, size: 34.sp, color: AppColors.accent),
           ),
         ),
         SizedBox(height: 18.h),
@@ -812,7 +794,7 @@ class _BrowseWorkoutsMessage extends StatelessWidget {
           title,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? AppColors.darkText : AppColors.lightText,
             fontSize: 18.sp,
             fontWeight: FontWeight.w800,
           ),
@@ -822,7 +804,9 @@ class _BrowseWorkoutsMessage extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isDark ? const Color(0xFF9DA9BC) : const Color(0xFF737B88),
+            color: isDark
+                ? AppColors.darkTextSubtle
+                : AppColors.lightTextSubtle,
             fontSize: 13.sp,
             height: 1.45,
           ),
@@ -833,7 +817,7 @@ class _BrowseWorkoutsMessage extends StatelessWidget {
             child: OutlinedButton(
               onPressed: onAction,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryColor,
+                foregroundColor: AppColors.accent,
                 side: const BorderSide(color: AppColors.primaryColor),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20.r),
