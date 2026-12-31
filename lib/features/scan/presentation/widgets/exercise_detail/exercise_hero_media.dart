@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -69,13 +70,18 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
   Future<void> _initializeVideo() async {
     final rawUrl = widget.videoUrl.trim();
     if (rawUrl.isEmpty || _isGif) return;
-    final url = rawUrl.startsWith('http://')
-        ? rawUrl.toSecureUrl()
-        : rawUrl;
+    final url = rawUrl.startsWith('http://') ? rawUrl.toSecureUrl() : rawUrl;
     final token = ++_loadToken;
 
     try {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        // Android's texture renderer ignores the decoder's crop and shows a
+        // garbled strip beside the video; a native view draws it correctly.
+        viewType: defaultTargetPlatform == TargetPlatform.android
+            ? VideoViewType.platformView
+            : VideoViewType.textureView,
+      );
       _controller = controller;
       await controller.initialize();
       if (!mounted || token != _loadToken) {
@@ -118,7 +124,8 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * widget.maxHeightFactor;
+    final maxHeight =
+        MediaQuery.sizeOf(context).height * widget.maxHeightFactor;
 
     return Column(
       children: [
@@ -174,6 +181,16 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
           alignment: Alignment.center,
           children: [
             VideoPlayer(controller),
+            // Rounded corners are painted on top: Android's native video view
+            // cannot be clipped reliably.
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _CornerMaskPainter(
+                  color: ExerciseDetailColors.of(context).background,
+                  radius: 18.r,
+                ),
+              ),
+            ),
             AnimatedOpacity(
               opacity: playing ? 0 : 1,
               duration: const Duration(milliseconds: 180),
@@ -197,7 +214,11 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
     );
   }
 
-  Widget _image(String rawUrl, double maxHeight, {double aspectRatio = 16 / 9}) {
+  Widget _image(
+    String rawUrl,
+    double maxHeight, {
+    double aspectRatio = 16 / 9,
+  }) {
     final url = rawUrl.trim();
     if (url.isEmpty) return _placeholder();
     return AspectRatio(
@@ -241,4 +262,29 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
       ),
     );
   }
+}
+
+/// Covers the four corners with the page colour.
+class _CornerMaskPainter extends CustomPainter {
+  const _CornerMaskPainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Slightly larger than the video, so no edge line shows at the corners.
+    final outer = (Offset.zero & size).inflate(0.5);
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(outer)
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CornerMaskPainter old) =>
+      old.color != color || old.radius != radius;
 }

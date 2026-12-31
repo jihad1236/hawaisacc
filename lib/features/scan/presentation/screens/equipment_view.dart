@@ -1,10 +1,11 @@
 import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/common/widgets/app_gradient_button.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
 import 'package:hawiisaac/core/utils/constants/colors.dart';
-import 'package:hawiisaac/features/authentication/widgets/custom_primary_button.dart';
 import 'package:hawiisaac/features/scan/controller/equipment_controller.dart';
 
 class EquipmentView extends StatelessWidget {
@@ -14,8 +15,10 @@ class EquipmentView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(EquipmentController());
 
+    final palette = _Palette.of(context);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: palette.background,
       appBar: _buildAppBar(context, controller),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -29,20 +32,35 @@ class EquipmentView extends StatelessWidget {
 
         return Column(
           children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 12.h),
+              child: Column(
+                children: [
+                  Text(
+                    'Pick a machine or tool to see its exercises.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                      color: palette.muted,
+                    ),
+                  ),
+                  SizedBox(height: 14.h),
+                  _buildSearchBar(context, controller),
+                ],
+              ),
+            ),
+            _buildCategoryChips(context, controller),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 16.h),
-                    _buildSearchBar(context, controller),
-                    SizedBox(height: 16.h),
-                    _buildCategoryChips(context, controller),
-                    SizedBox(height: 16.h),
-                    _buildEquipmentGrid(context, controller),
-                    SizedBox(height: 16.h),
-                  ],
+              child: RefreshIndicator(
+                color: _Palette.primary,
+                onRefresh: controller.fetchEquipments,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 16.h),
+                  child: _buildEquipmentGrid(context, controller),
                 ),
               ),
             ),
@@ -61,19 +79,14 @@ class EquipmentView extends StatelessWidget {
     BuildContext context,
     EquipmentController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : AppColors.blackColor;
+    final titleColor = _Palette.of(context).title;
 
     return AppBar(
       elevation: 0,
       scrolledUnderElevation: 0,
       backgroundColor: Colors.transparent,
       leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back_ios_new,
-          color: titleColor,
-          size: 22.r,
-        ),
+        icon: Icon(Icons.arrow_back_ios_new, color: titleColor, size: 22.r),
         onPressed: controller.onBackTapped,
       ),
       centerTitle: true,
@@ -81,8 +94,8 @@ class EquipmentView extends StatelessWidget {
         () => Text(
           controller.appBarTitle.value,
           style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
+            fontSize: 22.sp,
+            fontWeight: FontWeight.w800,
             color: titleColor,
           ),
         ),
@@ -95,63 +108,40 @@ class EquipmentView extends StatelessWidget {
   // ─────────────────────────────────────────────────────────────────────────────
 
   Widget _buildSearchBar(BuildContext context, EquipmentController controller) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fillColor =
-        isDark ? Theme.of(context).cardColor : const Color(0xFFF5F5F5);
-    final borderColor = isDark ? Colors.transparent : const Color(0xFFEAEAEA);
+    final palette = _Palette.of(context);
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28.r),
+      borderSide: BorderSide(color: color),
+    );
 
-    return SizedBox(
-      height: 50.h,
-      child: Obx(
-        () => TextFormField(
-          controller: controller.searchController,
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: isDark ? Colors.white : AppColors.blackColor,
-            fontWeight: FontWeight.w400,
+    return Obx(
+      () => TextField(
+        controller: controller.searchController,
+        textInputAction: TextInputAction.search,
+        style: TextStyle(fontSize: 14.5.sp, color: palette.title),
+        decoration: InputDecoration(
+          hintText: controller.searchHint.value,
+          hintStyle: TextStyle(fontSize: 14.5.sp, color: palette.muted),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            size: 22.r,
+            color: _Palette.primary,
           ),
-          decoration: InputDecoration(
-            hintText: controller.searchHint.value,
-            hintStyle: TextStyle(
-              fontSize: 16.sp,
-              color: const Color(0xFF848484),
-              fontWeight: FontWeight.w400,
-            ),
-            prefixIcon: Padding(
-              padding: EdgeInsets.only(left: 14.w, right: 10.w),
-              child: Icon(
-                Icons.search_rounded,
-                size: 22.r,
-                color: const Color(0xFF848484),
-              ),
-            ),
-            prefixIconConstraints: BoxConstraints(minWidth: 46.w),
-            suffixIcon: controller.searchQuery.value.trim().isNotEmpty
-                ? IconButton(
-                    icon: Icon(
-                      Icons.close_rounded,
-                      size: 20.r,
-                      color: const Color(0xFF848484),
-                    ),
-                    onPressed: () {
-                      controller.searchController.clear();
-                    },
-                  )
-                : null,
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-            filled: true,
-            fillColor: fillColor,
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.r),
-              borderSide: BorderSide(color: borderColor, width: 1.w),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.r),
-              borderSide:
-                  BorderSide(color: AppColors.primaryColor, width: 1.5.w),
-            ),
-          ),
+          suffixIcon: controller.searchQuery.value.isNotEmpty
+              ? IconButton(
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20.r,
+                    color: palette.muted,
+                  ),
+                  onPressed: controller.searchController.clear,
+                )
+              : null,
+          contentPadding: EdgeInsets.symmetric(vertical: 13.h),
+          filled: true,
+          fillColor: palette.card,
+          enabledBorder: border(palette.border),
+          focusedBorder: border(_Palette.primary),
         ),
       ),
     );
@@ -165,51 +155,39 @@ class EquipmentView extends StatelessWidget {
     BuildContext context,
     EquipmentController controller,
   ) {
-    return Obx(
-      () => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: List.generate(
-            controller.categories.length,
-            (index) => Padding(
-              padding: EdgeInsets.only(right: 12.w),
-              child: _buildCategoryChip(context, controller, index),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    final palette = _Palette.of(context);
 
-  Widget _buildCategoryChip(
-    BuildContext context,
-    EquipmentController controller,
-    int index,
-  ) {
-    final bool isSelected = controller.selectedCategoryIndex.value == index;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final unselectedBg =
-        isDark ? Theme.of(context).cardColor : const Color(0xFFF5F5F5);
-    final unselectedTextColor = isDark ? Colors.white : AppColors.blackColor;
+    return SizedBox(
+      height: 38.h,
+      child: Obx(() {
+        final labels = controller.categories.toList();
+        final selectedIndex = controller.selectedCategoryIndex.value;
 
-    return GestureDetector(
-      onTap: () => controller.onCategorySelected(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryColor : unselectedBg,
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Text(
-          controller.categories[index],
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected ? AppColors.blackColor : unselectedTextColor,
-          ),
-        ),
-      ),
+        return ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          itemCount: labels.length,
+          separatorBuilder: (_, _) => SizedBox(width: 8.w),
+          itemBuilder: (context, index) {
+            final selected = selectedIndex == index;
+            return ChoiceChip(
+              label: Text(labels[index]),
+              labelStyle: TextStyle(
+                fontSize: 12.5.sp,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: selected ? Colors.white : palette.title,
+              ),
+              selected: selected,
+              selectedColor: _Palette.primary,
+              backgroundColor: palette.chip,
+              side: BorderSide.none,
+              shape: const StadiumBorder(),
+              showCheckmark: false,
+              onSelected: (_) => controller.onCategorySelected(index),
+            );
+          },
+        );
+      }),
     );
   }
 
@@ -229,13 +207,14 @@ class EquipmentView extends StatelessWidget {
       }
 
       return GridView.builder(
+        padding: EdgeInsets.zero,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 11.w,
-          mainAxisSpacing: 11.h,
-          childAspectRatio: 1.05,
+          crossAxisSpacing: 12.w,
+          mainAxisSpacing: 12.h,
+          childAspectRatio: 0.8,
         ),
         itemCount: items.length,
         itemBuilder: (context, index) {
@@ -279,9 +258,7 @@ class EquipmentView extends StatelessWidget {
             ),
             SizedBox(height: 14.h),
             Text(
-              isSearchActive
-                  ? 'No matching equipment'
-                  : 'No equipment found',
+              isSearchActive ? 'No matching equipment' : 'No equipment found',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16.sp,
@@ -310,10 +287,12 @@ class EquipmentView extends StatelessWidget {
                   controller.selectedCategoryIndex.value = 0;
                 },
                 child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor.withValues(alpha: 0.15),
+                    color: _Palette.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Text(
@@ -321,7 +300,7 @@ class EquipmentView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
+                      color: _Palette.primary,
                     ),
                   ),
                 ),
@@ -388,10 +367,9 @@ class EquipmentView extends StatelessWidget {
             GestureDetector(
               onTap: controller.fetchEquipments,
               child: Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
+                  color: _Palette.primary,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Row(
@@ -400,7 +378,7 @@ class EquipmentView extends StatelessWidget {
                     Icon(
                       Icons.refresh_rounded,
                       size: 18.r,
-                      color: AppColors.blackColor,
+                      color: Colors.white,
                     ),
                     SizedBox(width: 8.w),
                     Text(
@@ -408,7 +386,7 @@ class EquipmentView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.blackColor,
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -435,102 +413,108 @@ class EquipmentView extends StatelessWidget {
       if (index >= items.length) return const SizedBox.shrink();
 
       final equipment = items[index];
-      final bool isSelected = controller.selectedEquipmentIndex.value == index;
+      final selected = controller.selectedEquipmentIndex.value == index;
       final image = equipment['image']?.toString() ?? '';
-      final name = equipment['title']?.toString().isNotEmpty == true
-          ? equipment['title']?.toString() ?? ''
+      final title = equipment['title']?.toString() ?? '';
+      final name = title.isNotEmpty
+          ? title
           : equipment['name']?.toString() ?? '';
-      final linkedExercises = equipment['linkedExercises'] ??
+      final count =
+          equipment['linkedExercises'] ??
           (equipment['recommendedExercises'] as List?)?.length ??
           0;
+      final palette = _Palette.of(context);
 
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      final unselectedCardBg =
-          isDark ? Theme.of(context).cardColor : const Color(0xFFF5F5F5);
-      final selectedCardBg =
-          isDark ? Theme.of(context).scaffoldBackgroundColor : Colors.white;
-
-      final iconBoxBg = isSelected
-          ? const Color(0xFFD9FBFF)
-          : (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFEAEAEA));
-
-      final titleColor = isDark ? Colors.white : AppColors.blackColor;
+      final fallback = Icon(
+        Icons.fitness_center_rounded,
+        size: 40.r,
+        color: _Palette.primary,
+      );
 
       return GestureDetector(
         onTap: () => controller.onEquipmentSelected(index),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.all(14.r),
+          padding: EdgeInsets.all(8.r),
           decoration: BoxDecoration(
-            color: isSelected ? selectedCardBg : unselectedCardBg,
-            borderRadius: BorderRadius.circular(8.r),
+            color: palette.card,
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: isSelected ? AppColors.primaryColor : Colors.transparent,
-              width: 1.5.w,
+              color: selected ? _Palette.primary : palette.border,
+              width: 2,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: _Palette.primary.withValues(
+                  alpha: selected ? 0.18 : 0.05,
+                ),
+                blurRadius: selected ? 14 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Icon Box ─────────────────────────────────────────────
-              Container(
-                width: 56.r,
-                height: 56.r,
-                decoration: BoxDecoration(
-                  color: iconBoxBg,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Center(
-                  child: image.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(6.r),
-                          child: Image.network(
-                            image.startsWith('http://')
-                                ? image.toSecureUrl()
-                                : image,
-                            width: 38.r,
-                            height: 38.r,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => Icon(
-                              Icons.fitness_center_rounded,
-                              size: 26.r,
-                              color: isSelected
-                                  ? AppColors.primaryColor
-                                  : (isDark ? Colors.white70 : const Color(0xFF111111)),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      padding: EdgeInsets.all(8.r),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(13.r),
+                      ),
+                      child: image.isEmpty
+                          ? fallback
+                          : CachedNetworkImage(
+                              imageUrl: image.startsWith('http://')
+                                  ? image.toSecureUrl()
+                                  : image,
+                              fit: BoxFit.contain,
+                              placeholder: (_, _) => const SizedBox.shrink(),
+                              errorWidget: (_, _, _) => fallback,
                             ),
-                          ),
-                        )
-                      : Icon(
-                          Icons.fitness_center_rounded,
-                          size: 26.r,
-                          color: isSelected
-                              ? AppColors.primaryColor
-                              : (isDark ? Colors.white70 : const Color(0xFF111111)),
+                    ),
+                    if (selected)
+                      Positioned(
+                        top: 6.r,
+                        right: 6.r,
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 22.r,
+                          color: _Palette.primary,
                         ),
+                      ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              // ── Equipment Title ───────────────────────────────────────
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: titleColor,
+              SizedBox(height: 9.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w800,
+                    color: palette.title,
+                  ),
                 ),
               ),
-              SizedBox(height: 3.h),
-              // ── Linked Exercises Subtitle ────────────────────────────
-              Text(
-                '$linkedExercises exercises',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF848484),
+              SizedBox(height: 2.h),
+              Padding(
+                padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 4.h),
+                child: Text(
+                  count == 1 ? '1 exercise' : '$count exercises',
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: _Palette.primary,
+                  ),
                 ),
               ),
             ],
@@ -548,22 +532,17 @@ class EquipmentView extends StatelessWidget {
     BuildContext context,
     EquipmentController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final btnBg = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final btnTextColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-
-    return Obx(
-      () => CustomPrimaryButton(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        text: controller.isDetailLoading.value
-            ? 'Loading...'
-            : controller.buttonText.value,
-        onTap: controller.onContinueTapped,
-        isLoading: controller.isDetailLoading.value,
-        backgroundColor: btnBg,
-        textColor: btnTextColor,
-        height: 52.h,
-        borderRadius: 12,
+    return SafeArea(
+      top: false,
+      child: Obx(
+        () => AppGradientButton(
+          margin: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 12.h),
+          text: controller.buttonText.value,
+          trailingIcon: Icons.arrow_forward_rounded,
+          height: 52.h,
+          isLoading: controller.isDetailLoading.value,
+          onTap: controller.onContinueTapped,
+        ),
       ),
     );
   }
@@ -598,9 +577,9 @@ class EquipmentView extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing: 11.w,
-              mainAxisSpacing: 11.h,
-              childAspectRatio: 1.05,
+              crossAxisSpacing: 12.w,
+              mainAxisSpacing: 12.h,
+              childAspectRatio: 0.8,
             ),
             itemCount: 6,
             itemBuilder: (context, index) =>
@@ -610,4 +589,25 @@ class EquipmentView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Colours used on the Workouts tab, so both screens match.
+class _Palette {
+  const _Palette._(this.isDark);
+
+  factory _Palette.of(BuildContext context) =>
+      _Palette._(Theme.of(context).brightness == Brightness.dark);
+
+  final bool isDark;
+
+  static const Color primary = Color(0xFF1074DC);
+
+  Color get background =>
+      isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+  Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
+  Color get chip => isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB);
+  Color get border =>
+      isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+  Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
+  Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
 }
