@@ -1,12 +1,11 @@
-import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/core/common/widgets/app_gradient_button.dart';
 import 'package:hawiisaac/core/common/widgets/app_shimmer.dart';
-import 'package:hawiisaac/core/utils/constants/colors.dart';
-import 'package:hawiisaac/features/authentication/widgets/custom_secondary_button.dart';
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:hawiisaac/features/scan/controller/matched_equipment_controller.dart';
-import 'package:video_player/video_player.dart';
 
 class MatchedEquipmentView extends StatelessWidget {
   const MatchedEquipmentView({super.key});
@@ -14,41 +13,27 @@ class MatchedEquipmentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(MatchedEquipmentController());
+    final palette = _Palette.of(context);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: palette.background,
       appBar: _buildAppBar(context, controller),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return _buildLoadingSkeleton(context);
-        }
+        if (controller.isLoading.value) return _buildLoadingSkeleton();
 
         return Stack(
           children: [
             SafeArea(
               child: Column(
                 children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 20.h),
-                          _buildEquipmentHero(context, controller),
-                          SizedBox(height: 24.h),
-                          _buildSectionTitle(
-                            context,
-                            controller.sectionTitle.value,
-                          ),
-                          SizedBox(height: 16.h),
-                          _buildExerciseList(context, controller),
-                          SizedBox(height: 20.h),
-                        ],
-                      ),
-                    ),
+                  Expanded(child: _buildContent(context, controller)),
+                  AppGradientButton(
+                    margin: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 12.h),
+                    text: controller.buttonText.value,
+                    trailingIcon: Icons.arrow_forward_rounded,
+                    height: 52.h,
+                    onTap: controller.onContinueTapped,
                   ),
-                  _buildContinueButton(context, controller),
                 ],
               ),
             ),
@@ -60,26 +45,18 @@ class MatchedEquipmentView extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Top AppBar
-  // ─────────────────────────────────────────────────────────────────────────────
-
   PreferredSizeWidget _buildAppBar(
     BuildContext context,
     MatchedEquipmentController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : AppColors.blackColor;
-    final borderColor = isDark
-        ? Theme.of(context).dividerColor
-        : const Color(0xFFEAEAEA);
+    final palette = _Palette.of(context);
 
     return AppBar(
       elevation: 0,
       scrolledUnderElevation: 0,
       backgroundColor: Colors.transparent,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new, color: titleColor, size: 22.r),
+        icon: Icon(Icons.arrow_back_ios_new, color: palette.title, size: 22.r),
         onPressed: controller.onBackTapped,
       ),
       centerTitle: true,
@@ -87,388 +64,236 @@ class MatchedEquipmentView extends StatelessWidget {
         () => Text(
           controller.appBarTitle.value,
           style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w600,
-            color: titleColor,
+            fontSize: 22.sp,
+            fontWeight: FontWeight.w800,
+            color: palette.title,
           ),
         ),
-      ),
-      bottom: PreferredSize(
-        preferredSize: Size.fromHeight(1.h),
-        child: Container(color: borderColor, height: 1.h),
       ),
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Equipment Hero (Image + Centered Name)
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  Widget _buildEquipmentHero(
+  Widget _buildContent(
     BuildContext context,
     MatchedEquipmentController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : AppColors.blackColor;
-    final imageUrl = controller.equipmentImageUrl.value;
-    final equipmentName = controller.selectedEquipmentName.value.isNotEmpty
-        ? controller.selectedEquipmentName.value
-        : 'Equipment';
+    final palette = _Palette.of(context);
+    final exercises = controller.exercises;
+    final name = controller.selectedEquipmentName.value;
+    final count = exercises.length;
 
-    return Column(
-      children: [
-        Center(
-          child: SizedBox(
-            height: 220.h,
-            width: double.infinity,
-            child: imageUrl.isNotEmpty
-                ? Image.network(
-                    imageUrl,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) =>
-                        _buildHeroPlaceholder(context),
-                  )
-                : _buildHeroPlaceholder(context),
-          ),
-        ),
-        SizedBox(height: 8.h),
-        Center(
-          child: Text(
-            equipmentName,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28.sp,
-              fontWeight: FontWeight.w600,
-              color: titleColor,
-              height: 1.2,
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHero(context, controller),
+                SizedBox(height: 16.h),
+                Center(
+                  child: Text(
+                    name.isNotEmpty ? name : 'Equipment',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w800,
+                      color: palette.title,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 22.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        controller.sectionTitle.value,
+                        style: TextStyle(
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w800,
+                          color: palette.title,
+                        ),
+                      ),
+                    ),
+                    if (count > 0)
+                      Text(
+                        count == 1 ? '1 exercise' : '$count exercises',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                          color: _Palette.primary,
+                        ),
+                      ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+              ],
             ),
           ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+          sliver: exercises.isEmpty
+              ? SliverToBoxAdapter(child: _buildEmptyState(context))
+              : SliverList.separated(
+                  itemCount: count,
+                  separatorBuilder: (_, _) => SizedBox(height: 11.h),
+                  itemBuilder: (context, index) => Obx(
+                    () => _ExerciseCard(
+                      exercise: controller.exercises[index],
+                      selected: controller.selectedIndex.value == index,
+                      onTap: () => controller.onExerciseSelected(index),
+                    ),
+                  ),
+                ),
         ),
       ],
     );
   }
 
-  Widget _buildHeroPlaceholder(BuildContext context) {
-    return Center(
-      child: Icon(
-        Icons.fitness_center_rounded,
-        size: 72.r,
-        color: AppColors.primaryColor,
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Section Title
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : AppColors.blackColor;
-
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 20.sp,
-        fontWeight: FontWeight.w600,
-        color: titleColor,
-        height: 1.2,
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Recommended Exercise List
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  Widget _buildExerciseList(
+  Widget _buildHero(
     BuildContext context,
     MatchedEquipmentController controller,
   ) {
-    if (controller.exercises.isEmpty) {
-      return _emptyState(
-        context,
+    final palette = _Palette.of(context);
+    final url = controller.equipmentImageUrl.value;
+    final fallback = Icon(
+      Icons.fitness_center_rounded,
+      size: 72.r,
+      color: _Palette.primary,
+    );
+
+    return Container(
+      height: 200.h,
+      width: double.infinity,
+      padding: EdgeInsets.all(16.r),
+      // White in both themes: the equipment pictures have white backgrounds.
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: palette.border),
+        boxShadow: [
+          BoxShadow(
+            color: _Palette.primary.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: url.isEmpty
+          ? fallback
+          : CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.contain,
+              placeholder: (_, _) => const SizedBox.shrink(),
+              errorWidget: (_, _, _) => fallback,
+            ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    final palette = _Palette.of(context);
+
+    return Container(
+      padding: EdgeInsets.all(18.r),
+      decoration: BoxDecoration(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: palette.border),
+      ),
+      child: Text(
         'No recommended exercises found for this equipment.',
-      );
-    }
-
-    return Column(
-      children: List.generate(
-        controller.exercises.length,
-        (index) => Padding(
-          padding: EdgeInsets.only(bottom: 8.h),
-          child: _buildExerciseCard(context, controller, index),
-        ),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13.sp, color: palette.muted),
       ),
     );
   }
-
-  Widget _buildExerciseCard(
-    BuildContext context,
-    MatchedEquipmentController controller,
-    int index,
-  ) {
-    final exercise = controller.exercises[index];
-    final isSelected = controller.selectedIndex.value == index;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : AppColors.blackColor;
-
-    final unselectedCardBg = isDark
-        ? Theme.of(context).cardColor
-        : const Color(0xFFF5F5F5);
-    final selectedCardBg = isDark
-        ? Theme.of(context).scaffoldBackgroundColor
-        : Colors.white;
-
-    final imageUrl = (exercise['imageUrl'] ??
-            exercise['image'] ??
-            exercise['banner'])
-        ?.toString()
-        .trim() ??
-        '';
-    final videoUrl = (exercise['video'] ?? exercise['videoUrl'])
-        ?.toString()
-        .trim() ??
-        '';
-
-    return GestureDetector(
-      onTap: () => controller.onExerciseSelected(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: isSelected ? selectedCardBg : unselectedCardBg,
-          borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryColor : Colors.transparent,
-            width: 1.5.w,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    exercise['title']?.toString() ?? '',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w500,
-                      color: titleColor,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    exercise['description']?.toString() ?? '',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF848484),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 12.w),
-            _buildExerciseMedia(
-              videoUrl: videoUrl,
-              imageUrl: imageUrl,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExerciseMedia({
-    required String videoUrl,
-    required String imageUrl,
-  }) {
-    return _ExerciseThumbnailMedia(
-      videoUrl: videoUrl,
-      imageUrl: imageUrl,
-    );
-  }
-
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Continue Button
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  Widget _buildContinueButton(
-    BuildContext context,
-    MatchedEquipmentController controller,
-  ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final btnBg = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final btnTextColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 16.h),
-      child: GestureDetector(
-        onTap: controller.onContinueTapped,
-        child: Container(
-          height: 52.h,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: btnBg,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            controller.buttonText.value,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: btnTextColor,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Mismatch Prompt Modal
-  // ─────────────────────────────────────────────────────────────────────────────
 
   Widget _buildMismatchPrompt(
     BuildContext context,
     MatchedEquipmentController controller,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = _Palette.of(context);
 
     return Positioned.fill(
       child: ColoredBox(
-        color: Colors.black.withValues(alpha: 0.30),
+        color: Colors.black.withValues(alpha: 0.45),
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Align(
-              alignment: Alignment.center,
-              child: Container(
-                padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 18.h),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF171717) : Colors.white,
-                  borderRadius: BorderRadius.circular(22.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 28,
-                      offset: const Offset(0, 16),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 34.w,
-                          height: 34.w,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : const Color(0xFFF3F4F6),
-                            shape: BoxShape.circle,
+          child: Center(
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: EdgeInsets.all(18.r),
+              decoration: BoxDecoration(
+                color: palette.card,
+                borderRadius: BorderRadius.circular(22.r),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.sentiment_dissatisfied_outlined,
+                        size: 24.r,
+                        color: _Palette.primary,
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Text(
+                          'Not the right match?',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w800,
+                            color: palette.title,
                           ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.sentiment_dissatisfied_outlined,
-                            size: 20.r,
-                            color: AppColors.blackColor,
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Text(
-                            'Not the right match?',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.blackColor,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: controller.dismissMismatchPrompt,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          icon: Icon(
-                            Icons.close,
-                            size: 22.r,
-                            color: AppColors.blackColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w),
-                      child: Text(
-                        'No problem. You can select the correct equipment manually or scan again for a better result.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          height: 1.5,
-                          color: isDark
-                              ? Colors.white70
-                              : const Color(0xFF6B7280),
                         ),
                       ),
-                    ),
-                    SizedBox(height: 18.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: CustomSecondaryButton(
-                            text: 'Select manually',
-                            onTap: controller.onChooseManuallyTapped,
-                            height: 48.h,
-                            borderRadius: 14,
-                          ),
+                      IconButton(
+                        onPressed: controller.dismissMismatchPrompt,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        icon: Icon(
+                          Icons.close,
+                          size: 22.r,
+                          color: palette.muted,
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: controller.onScanAgainTapped,
-                            child: Container(
-                              height: 48.h,
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.04)
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(14.r),
-                                border: Border.all(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.10)
-                                      : const Color(0xFFE5E7EB),
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Scan again',
-                                style: TextStyle(
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.blackColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    'No problem. You can select the correct equipment manually or scan again for a better result.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      height: 1.5,
+                      color: palette.muted,
                     ),
-                  ],
-                ),
+                  ),
+                  SizedBox(height: 18.h),
+                  AppGradientButton(
+                    text: 'Select manually',
+                    height: 48.h,
+                    onTap: controller.onChooseManuallyTapped,
+                  ),
+                  SizedBox(height: 10.h),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48.h,
+                    child: OutlinedButton(
+                      onPressed: controller.onScanAgainTapped,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _Palette.primary,
+                        side: const BorderSide(color: _Palette.primary),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: const Text('Scan again'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -477,57 +302,137 @@ class MatchedEquipmentView extends StatelessWidget {
     );
   }
 
-  Widget _emptyState(BuildContext context, String label) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF202020) : const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(8.r),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13.sp,
-          color: isDark ? Colors.white70 : Colors.grey.shade600,
-        ),
+  Widget _buildLoadingSkeleton() {
+    return SafeArea(
+      child: ListView(
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+        children: [
+          ShimmerBox(width: double.infinity, height: 200.h, radius: 22),
+          SizedBox(height: 16.h),
+          Center(
+            child: ShimmerBox(width: 160.w, height: 28.h, radius: 8),
+          ),
+          SizedBox(height: 24.h),
+          for (var i = 0; i < 3; i++) ...[
+            ShimmerBox(width: double.infinity, height: 100.h, radius: 18),
+            SizedBox(height: 11.h),
+          ],
+        ],
       ),
     );
   }
+}
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTION: Loading Skeleton
-  // ─────────────────────────────────────────────────────────────────────────────
+/// One recommended exercise. Uses a still picture: a video player per row
+/// would start dozens of decoders at once.
+class _ExerciseCard extends StatelessWidget {
+  const _ExerciseCard({
+    required this.exercise,
+    required this.selected,
+    required this.onTap,
+  });
 
-  Widget _buildLoadingSkeleton(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  final Map<String, dynamic> exercise;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = _Palette.of(context);
+    final title = exercise['title']?.toString() ?? '';
+    final description = exercise['description']?.toString().trim() ?? '';
+    final rawImage =
+        (exercise['imageUrl'] ?? exercise['image'] ?? exercise['banner'])
+            ?.toString()
+            .trim() ??
+        '';
+    final image = rawImage.startsWith('http://')
+        ? rawImage.toSecureUrl()
+        : rawImage;
+    final fallback = Icon(
+      Icons.fitness_center_rounded,
+      size: 30.r,
+      color: _Palette.primary,
+    );
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.all(10.r),
+        decoration: BoxDecoration(
+          color: palette.card,
+          borderRadius: BorderRadius.circular(18.r),
+          border: Border.all(
+            color: selected ? _Palette.primary : palette.border,
+            width: 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: _Palette.primary.withValues(alpha: selected ? 0.16 : 0.04),
+              blurRadius: selected ? 14 : 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
           children: [
-            Center(
-              child: ShimmerBox(width: 220.w, height: 200.h, radius: 12),
-            ),
-            SizedBox(height: 16.h),
-            Center(
-              child: ShimmerBox(width: 160.w, height: 28.h, radius: 8),
-            ),
-            SizedBox(height: 24.h),
-            ShimmerBox(width: 200.w, height: 22.h, radius: 8),
-            SizedBox(height: 16.h),
-            ...List.generate(
-              3,
-              (index) => Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: ShimmerBox(
-                  width: double.infinity,
-                  height: 100.h,
-                  radius: 8,
-                ),
+            Container(
+              width: 80.r,
+              height: 80.r,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14.r),
               ),
+              child: image.isEmpty
+                  ? fallback
+                  : CachedNetworkImage(
+                      imageUrl: image,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => const SizedBox.shrink(),
+                      errorWidget: (_, _, _) => fallback,
+                    ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: palette.title,
+                      height: 1.2,
+                    ),
+                  ),
+                  if (description.isNotEmpty) ...[
+                    SizedBox(height: 4.h),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: palette.muted,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SizedBox(width: 8.w),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 22.r,
+              color: selected ? _Palette.primary : palette.border,
             ),
           ],
         ),
@@ -536,169 +441,22 @@ class MatchedEquipmentView extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exercise Thumbnail Media (Auto-looping Video -> Image -> Equipment Icon)
-// ─────────────────────────────────────────────────────────────────────────────
+/// Colours used on the Workouts tab, so the screens match.
+class _Palette {
+  const _Palette._(this.isDark);
 
-class _ExerciseThumbnailMedia extends StatefulWidget {
-  final String videoUrl;
-  final String imageUrl;
+  factory _Palette.of(BuildContext context) =>
+      _Palette._(Theme.of(context).brightness == Brightness.dark);
 
-  const _ExerciseThumbnailMedia({
-    required this.videoUrl,
-    required this.imageUrl,
-  });
+  final bool isDark;
 
-  @override
-  State<_ExerciseThumbnailMedia> createState() => _ExerciseThumbnailMediaState();
-}
+  static const Color primary = Color(0xFF1074DC);
 
-class _ExerciseThumbnailMediaState extends State<_ExerciseThumbnailMedia> {
-  VideoPlayerController? _videoController;
-  bool _hasVideoError = false;
-  int _loadToken = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _initVideo();
-  }
-
-  @override
-  void didUpdateWidget(covariant _ExerciseThumbnailMedia oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.videoUrl != widget.videoUrl) {
-      _disposeVideo();
-      _hasVideoError = false;
-      _initVideo();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposeVideo();
-    super.dispose();
-  }
-
-  void _disposeVideo() {
-    _loadToken++;
-    final controller = _videoController;
-    _videoController = null;
-    controller?.dispose();
-  }
-
-  Future<void> _initVideo() async {
-    final rawUrl = widget.videoUrl.trim();
-    if (rawUrl.isEmpty) return;
-
-    final videoUrl = rawUrl.startsWith('http://')
-        ? rawUrl.toSecureUrl()
-        : rawUrl;
-    final currentToken = ++_loadToken;
-
-    try {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
-      _videoController = controller;
-      await controller.initialize();
-      if (!mounted || currentToken != _loadToken) {
-        controller.dispose();
-        return;
-      }
-      await controller.setLooping(true);
-      await controller.setVolume(0.0);
-      await controller.play();
-      controller.addListener(() {
-        if (!mounted) return;
-        if (controller.value.isInitialized &&
-            !controller.value.isPlaying &&
-            !controller.value.hasError &&
-            controller.value.duration > Duration.zero) {
-          controller.play();
-        }
-      });
-      if (mounted) {
-        setState(() {});
-      }
-    } catch (_) {
-      if (mounted && currentToken == _loadToken) {
-        setState(() {
-          _videoController = null;
-          _hasVideoError = true;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isVideoReady =
-        _videoController != null &&
-        _videoController!.value.isInitialized &&
-        !_hasVideoError;
-
-    return Container(
-      width: 101.w,
-      height: 86.h,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF252525) : const Color(0xFFEBEBEB),
-        borderRadius: BorderRadius.circular(8.r),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8.r),
-        child: isVideoReady
-            ? _buildVideoView()
-            : _buildImageOrIcon(context),
-      ),
-    );
-  }
-
-  Widget _buildVideoView() {
-    return IgnorePointer(
-      child: SizedBox(
-        width: 101.w,
-        height: 86.h,
-        child: FittedBox(
-          fit: BoxFit.cover,
-          clipBehavior: Clip.hardEdge,
-          child: SizedBox(
-            width: _videoController!.value.size.width > 0
-                ? _videoController!.value.size.width
-                : 101,
-            height: _videoController!.value.size.height > 0
-                ? _videoController!.value.size.height
-                : 86,
-            child: VideoPlayer(_videoController!),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImageOrIcon(BuildContext context) {
-    final rawUrl = widget.imageUrl.trim();
-    if (rawUrl.isNotEmpty) {
-      final imageUrl = rawUrl.startsWith('http://')
-          ? rawUrl.toSecureUrl()
-          : rawUrl;
-      return Image.network(
-        imageUrl,
-        width: 101.w,
-        height: 86.h,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildEquipmentIcon(),
-      );
-    }
-    return _buildEquipmentIcon();
-  }
-
-  Widget _buildEquipmentIcon() {
-    return Center(
-      child: Icon(
-        Icons.fitness_center_rounded,
-        size: 36.r,
-        color: AppColors.primaryColor,
-      ),
-    );
-  }
+  Color get background =>
+      isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+  Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
+  Color get border =>
+      isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
+  Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
+  Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
 }
