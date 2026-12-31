@@ -75,6 +75,7 @@ class ExerciseDetailController extends GetxController {
 
   // ─── Muscle Tags ─────────────────────────────────────────────────
   Map<String, bool> muscleTags = {};
+  List<String> muscleImages = const <String>[];
 
   // ─── How-to Steps ────────────────────────────────────────────────
   List<String> steps = [];
@@ -412,6 +413,7 @@ class ExerciseDetailController extends GetxController {
     difficulty = detail.difficulty.isNotEmpty ? detail.difficulty : detail.level;
     equipmentName = detail.equipmentTitle;
     primaryMuscle = detail.primaryMuscle;
+    muscleImages = detail.muscleImages;
 
     sets = detail.sets;
     reps = detail.reps;

@@ -39,6 +39,7 @@ class ScanExerciseDetail {
     this.tags = const <String>[],
     this.primaryMuscle = '',
     this.secondaryMuscles = const <String>[],
+    this.muscleImages = const <String>[],
     this.difficulty = '',
     this.exerciseType = '',
     this.sets = '',
@@ -64,6 +65,9 @@ class ScanExerciseDetail {
   final List<String> tags;
   final String primaryMuscle;
   final List<String> secondaryMuscles;
+
+  /// Target muscle pictures, primary first.
+  final List<String> muscleImages;
   final String difficulty;
   final String exerciseType;
   final String sets;
@@ -123,6 +127,16 @@ class ScanExerciseDetail {
       }
     }
 
+    final rawMuscleImages = muscles is Map ? muscles['images'] : null;
+    final muscleImages = rawMuscleImages is List
+        ? rawMuscleImages
+            .whereType<Map>()
+            .map((e) => e['image']?.toString().trim() ?? '')
+            .where((s) => s.isNotEmpty)
+            .map((s) => s.startsWith('http://') ? s.toSecureUrl() : s)
+            .toList(growable: false)
+        : const <String>[];
+
     final rawSteps = json['steps'];
     final stepList = rawSteps is List
         ? rawSteps
@@ -180,6 +194,7 @@ class ScanExerciseDetail {
       tags: tagsList,
       primaryMuscle: primary,
       secondaryMuscles: secondary,
+      muscleImages: muscleImages,
       difficulty: json['difficulty']?.toString().trim() ?? '',
       exerciseType: json['exercise_type']?.toString().trim() ?? '',
       sets: setsVal,

@@ -1,7 +1,8 @@
 class ApiEndpoint {
   ApiEndpoint._();
+
   /// Override for local testing:
-  /// `flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api`
+  //`flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api`
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://api.hykxapp.com/api',

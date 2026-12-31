@@ -94,6 +94,7 @@ class ExerciseDetailView extends StatelessWidget {
                         ExerciseTargetMusclesCard(
                           muscles: muscles,
                           primary: controller.primaryMuscle,
+                          images: controller.muscleImages,
                         ),
                       ],
                       SizedBox(height: 14.h),

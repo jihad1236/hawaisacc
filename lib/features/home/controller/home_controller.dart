@@ -183,10 +183,11 @@ class HomeController extends GetxController {
       if (dashboard.dailyActivity != null) {
         final daily = dashboard.dailyActivity!;
         todayCaloriesDisplay.value = daily.calories.toString();
-        todayProgress.value ??= ProgressSummary(
+        final current = todayProgress.value;
+        todayProgress.value = ProgressSummary(
           totalWorkouts: daily.workouts,
-          totalSets: 0,
-          totalVolume: 0,
+          totalSets: current?.totalSets ?? 0,
+          totalVolume: current?.totalVolume ?? 0,
           avgDuration: daily.activeMinutes,
         );
       }

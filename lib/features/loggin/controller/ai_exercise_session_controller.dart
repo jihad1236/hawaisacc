@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/features/home/controller/home_controller.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
 import 'package:hawiisaac/core/services/storage_service.dart';
 import 'package:hawiisaac/features/authentication/services/auth_exception.dart';
@@ -312,6 +313,9 @@ class AiExerciseSessionController extends GetxController
     try {
       debugPrint('AI finishWorkout: calling /workout-sessions/active/finish/');
       await _logginApiService.finishActiveSession();
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchTodayProgress();
+      }
     } on AuthException catch (e) {
       debugPrint('Finish workout auth error: ${e.message}');
     } catch (e) {
