@@ -64,25 +64,38 @@ class WorkoutItem {
   factory WorkoutItem.fromJson(Map<String, dynamic> json) {
     final muscleGroupJson = json['muscle_groups'];
     final usesJson = json['uses'];
+    // `/workouts/` list items carry names, not nested equipment objects.
+    final equipmentNames = json['equipment_names'];
+    final targetMuscles = json['target_muscles'];
 
     return WorkoutItem(
       id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
       name: json['name']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
+      description:
+          (json['description'] ?? json['short_description'])?.toString() ?? '',
       category: EquipmentReference.fromJson(
         json['category'] is Map<String, dynamic>
             ? json['category'] as Map<String, dynamic>
             : null,
       ),
-      equipment: EquipmentReference.fromJson(
-        json['equipment'] is Map<String, dynamic>
-            ? json['equipment'] as Map<String, dynamic>
-            : null,
-      ),
+      equipment: json['equipment'] is Map<String, dynamic>
+          ? EquipmentReference.fromJson(
+              json['equipment'] as Map<String, dynamic>,
+            )
+          : EquipmentReference(
+              id: 0,
+              name: equipmentNames is List && equipmentNames.isNotEmpty
+                  ? equipmentNames.first.toString()
+                  : '',
+            ),
       muscleGroups: muscleGroupJson is List
           ? muscleGroupJson
                 .whereType<Map<String, dynamic>>()
                 .map(MuscleGroup.fromJson)
+                .toList()
+          : targetMuscles is List
+          ? targetMuscles
+                .map((m) => MuscleGroup.fromJson({'name': m.toString()}))
                 .toList()
           : const [],
       tags: json['tags']?.toString() ?? '',
@@ -99,7 +112,7 @@ class WorkoutItem {
       uses: usesJson is List
           ? usesJson.map((use) => use.toString()).toList()
           : const [],
-      banner: json['banner']?.toString() ?? '',
+      banner: (json['banner'] ?? json['image'])?.toString() ?? '',
       video: VideoUrlHelper.from1080(json),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );

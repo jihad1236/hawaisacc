@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hawiisaac/features/home/controller/home_controller.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
 import 'package:hawiisaac/features/authentication/services/auth_exception.dart';
 import 'package:hawiisaac/features/loggin/model/active_workout_session_models.dart';
@@ -823,6 +824,9 @@ class LoggingController extends GetxController with WidgetsBindingObserver {
 
       // 2. Call finish workout session endpoint
       await _apiService.finishActiveSession();
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchTodayProgress();
+      }
 
       hasActiveSession.value = false;
       exercises.clear();

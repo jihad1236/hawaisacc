@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -10,10 +11,14 @@ class ExerciseTargetMusclesCard extends StatelessWidget {
     super.key,
     required this.muscles,
     this.primary = '',
+    this.images = const <String>[],
   });
 
   final List<String> muscles;
   final String primary;
+
+  /// Muscle picture URLs, primary first.
+  final List<String> images;
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +34,38 @@ class ExerciseTargetMusclesCard extends StatelessWidget {
     return ExerciseSectionCard(
       title: 'Target Muscles',
       icon: Icons.accessibility_new_rounded,
-      child: Wrap(
-        spacing: 8.w,
-        runSpacing: 8.h,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < ordered.length; i++)
-            _MuscleChip(label: ordered[i], isPrimary: i == 0),
+          if (images.isNotEmpty) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final url in images)
+                    Padding(
+                      padding: EdgeInsets.only(right: 10.w),
+                      child: CachedNetworkImage(
+                        imageUrl: url,
+                        width: 104.w,
+                        height: 118.w,
+                        fit: BoxFit.contain,
+                        errorWidget: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(height: 12.h),
+          ],
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: [
+              for (var i = 0; i < ordered.length; i++)
+                _MuscleChip(label: ordered[i], isPrimary: i == 0),
+            ],
+          ),
         ],
       ),
     );

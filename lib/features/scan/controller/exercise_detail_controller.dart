@@ -75,6 +75,7 @@ class ExerciseDetailController extends GetxController {
 
   // ─── Muscle Tags ─────────────────────────────────────────────────
   Map<String, bool> muscleTags = {};
+  List<String> muscleImages = const <String>[];
 
   // ─── How-to Steps ────────────────────────────────────────────────
   List<String> steps = [];
@@ -233,8 +234,10 @@ class ExerciseDetailController extends GetxController {
   // ─── Actions ─────────────────────────────────────────────────────
   Future<void> addToWorkout() async {
     if (isStartingWorkout.value) return;
-    // Viewing details is free; starting a workout requires HYKX Pro.
-    if (Get.isRegistered<UserSubscriptionController>() &&
+    // Viewing details is free. From Browse Workouts, logging requires HYKX Pro;
+    // New to Fitness and scan workouts are checked by the server on save.
+    if (accessSource == 'browse' &&
+        Get.isRegistered<UserSubscriptionController>() &&
         !Get.find<UserSubscriptionController>().ensureProAccess(
           message: 'Upgrade to HYKX Pro to start and log workouts.',
         )) {
@@ -410,6 +413,7 @@ class ExerciseDetailController extends GetxController {
     difficulty = detail.difficulty.isNotEmpty ? detail.difficulty : detail.level;
     equipmentName = detail.equipmentTitle;
     primaryMuscle = detail.primaryMuscle;
+    muscleImages = detail.muscleImages;
 
     sets = detail.sets;
     reps = detail.reps;

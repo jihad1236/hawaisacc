@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -485,7 +486,7 @@ class EquipmentView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6.r),
                           child: Image.network(
                             image.startsWith('http://')
-                                ? image.replaceFirst('http://', 'https://')
+                                ? image.toSecureUrl()
                                 : image,
                             width: 38.r,
                             height: 38.r,

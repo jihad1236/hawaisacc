@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -591,7 +592,7 @@ class _ExerciseThumbnailMediaState extends State<_ExerciseThumbnailMedia> {
     if (rawUrl.isEmpty) return;
 
     final videoUrl = rawUrl.startsWith('http://')
-        ? rawUrl.replaceFirst('http://', 'https://')
+        ? rawUrl.toSecureUrl()
         : rawUrl;
     final currentToken = ++_loadToken;
 
@@ -678,7 +679,7 @@ class _ExerciseThumbnailMediaState extends State<_ExerciseThumbnailMedia> {
     final rawUrl = widget.imageUrl.trim();
     if (rawUrl.isNotEmpty) {
       final imageUrl = rawUrl.startsWith('http://')
-          ? rawUrl.replaceFirst('http://', 'https://')
+          ? rawUrl.toSecureUrl()
           : rawUrl;
       return Image.network(
         imageUrl,

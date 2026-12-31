@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -972,7 +973,7 @@ class HomeView extends StatelessWidget {
   String _formatImageUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.startsWith('http://')) {
-      return trimmed.replaceFirst('http://', 'https://');
+      return trimmed.toSecureUrl();
     }
     return trimmed;
   }

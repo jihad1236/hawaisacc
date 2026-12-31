@@ -101,6 +101,7 @@ class LogginApiService {
   Future<ActiveWorkoutSessionResponse> startWorkoutSession({
     int? planId,
     int? workoutId,
+    int? dayNumber,
     bool resume = false,
     String? accessSource,
     int? scanId,
@@ -108,6 +109,7 @@ class LogginApiService {
     final url = ApiEndpoint.startWorkoutSession;
     final body = <String, dynamic>{
       'plan_id': ?planId,
+      'day_number': ?dayNumber,
       if (workoutId != null) ...{
         'workout_id': workoutId,
         'exercise_id': workoutId,

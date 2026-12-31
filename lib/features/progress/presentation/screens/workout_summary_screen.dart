@@ -1,9 +1,11 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gal/gal.dart';
 import 'package:hawiisaac/core/services/app_loading_service.dart';
@@ -12,76 +14,38 @@ import 'package:hawiisaac/features/progress/model/progress_summary_model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Theme-aware colour set shared by the page and the exported card.
+/// Colours shared by the page and the exported card. The page is always dark,
+/// whatever the app theme, so the hero image can fade into it.
 class _P {
-  const _P._({
-    required this.dark,
-    required this.bg,
-    required this.bgGradient,
-    required this.card,
-    required this.cardGradient,
-    required this.tile,
-    required this.border,
-    required this.muted,
-    required this.text,
-    required this.accent,
-    required this.accentText,
-    required this.brand,
-  });
+  const _P._();
 
-  final bool dark;
-  final Color bg;
-  final List<Color> bgGradient;
-  final Color card;
-  final List<Color> cardGradient;
-  final List<Color> tile;
-  final Color border;
-  final Color muted;
-  final Color text;
-  final Color accent;
-  final Color accentText;
-  final List<Color> brand;
+  final Color bg = const Color(0xFF050B16);
+  final Color muted = const Color(0xFFA9BAD6);
+  final Color text = Colors.white;
+  final Color accent = const Color(0xFF14A3FF);
 
-  static const _brand = [Color(0xFF1074DC), Color(0xFF00C6FF)];
+  /// HYKX blue → cyan, used for the primary action.
+  static const brand = [Color(0xFF0A5BFF), Color(0xFF00B4FF)];
+  static const success = Color(0xFF14E38A);
 
-  static const _dark = _P._(
-    dark: true,
-    bg: Color(0xFF0A0F1A),
-    bgGradient: [Color(0xFF0A0F1A), Color(0xFF0D1B33)],
-    card: Color(0xFF131C2B),
-    cardGradient: [Color(0xFF14233D), Color(0xFF0B1220)],
-    tile: [Color(0xFF1A2A46), Color(0xFF111B2E)],
-    border: Color(0xFF23324B),
-    muted: Color(0xFF9FB0CA),
-    text: Colors.white,
-    accent: Color(0xFF1074DC),
-    accentText: Color(0xFF00E5FF),
-    brand: _brand,
+  static _P of(BuildContext c) => const _P._();
+
+  /// Dark gradient surface used by tiles, rows and buttons.
+  BoxDecoration surface(double radius) => BoxDecoration(
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF172C4F), Color(0xFF0D1B33), Color(0xFF081020)],
+      stops: [0, 0.5, 1],
+    ),
+    borderRadius: BorderRadius.circular(radius),
   );
-
-  static const _light = _P._(
-    dark: false,
-    bg: Color(0xFFF6F9FE),
-    bgGradient: [Color(0xFFF6F9FE), Color(0xFFE3EEFC)],
-    card: Colors.white,
-    cardGradient: [Colors.white, Color(0xFFE9F2FE)],
-    tile: [Colors.white, Color(0xFFEAF3FF)],
-    border: Color(0xFFD3E3F8),
-    muted: Color(0xFF475B7D),
-    text: Color(0xFF0B2253),
-    accent: Color(0xFF1074DC),
-    accentText: Color(0xFF1074DC),
-    brand: _brand,
-  );
-
-  static _P of(BuildContext c) =>
-      Theme.of(c).brightness == Brightness.dark ? _dark : _light;
 }
 
 /// Cloudinary links come back as http://; force https so they load on
 /// devices that block cleartext traffic.
 String _secureUrl(String url) =>
-    url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
+    url.startsWith('http://') ? url.toSecureUrl() : url;
 
 String _formatDuration(int seconds, int minutes) {
   final total = seconds > 0 ? seconds : minutes * 60;
@@ -112,7 +76,7 @@ String _formatDate(String iso) {
   final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
   final mm = dt.minute.toString().padLeft(2, '0');
   final ap = dt.hour >= 12 ? 'PM' : 'AM';
-  return '${dt.day} ${months[dt.month - 1]} ${dt.year} • $h:$mm $ap';
+  return '${months[dt.month - 1]} ${dt.day}, ${dt.year} • $h:$mm $ap';
 }
 
 /// Detail page for a completed workout: full summary + shareable image card.
@@ -199,121 +163,156 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final p = _P.of(context);
-    return Scaffold(
-      backgroundColor: p.bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        iconTheme: IconThemeData(color: p.text),
-        title: Text(
-          'Workout Summary',
-          style: TextStyle(
-            color: p.text,
-            fontSize: 17.sp,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: p.bgGradient,
-          ),
-        ),
-        child: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: p.bg,
+        body: SafeArea(
+          top: false,
           child: Column(
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
-                  child: Center(
-                    child: RepaintBoundary(
-                      key: _cardKey,
-                      child: _WorkoutShareCard(
-                        activity: widget.activity,
-                        durationSeconds: widget.durationSeconds,
+                child: Stack(
+                  children: [
+                    SingleChildScrollView(
+                      child: Center(
+                        child: RepaintBoundary(
+                          key: _cardKey,
+                          child: _WorkoutShareCard(
+                            activity: widget.activity,
+                            durationSeconds: widget.durationSeconds,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    // Floats above the card so it is not part of the export.
+                    Positioned(
+                      top: MediaQuery.paddingOf(context).top + 8.h,
+                      left: 16.w,
+                      child: const _BackButton(),
+                    ),
+                  ],
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
                 child: Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _busy ? null : _save,
-                        icon: const Icon(Icons.download_rounded, size: 20),
-                        label: const Text('Save'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: p.text,
-                          side: BorderSide(color: p.border, width: 1.4),
-                          minimumSize: Size.fromHeight(50.h),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          textStyle: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      flex: 3,
+                      child: _ActionButton(
+                        label: 'Save',
+                        icon: Icons.download_rounded,
+                        onTap: _busy ? null : _save,
                       ),
                     ),
-                    SizedBox(width: 12.w),
+                    SizedBox(width: 14.w),
                     Expanded(
-                      flex: 2,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: p.brand),
-                          borderRadius: BorderRadius.circular(14.r),
-                          boxShadow: [
-                            BoxShadow(
-                              color: p.accent.withValues(alpha: 0.35),
-                              blurRadius: 14,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton.icon(
-                          key: _shareBtnKey,
-                          onPressed: _busy ? null : _share,
-                          icon: _busy
-                              ? SizedBox(
-                                  width: 18.w,
-                                  height: 18.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(Icons.ios_share_rounded, size: 20),
-                          label: const Text('Share'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            minimumSize: Size.fromHeight(50.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            textStyle: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
+                      flex: 5,
+                      child: _ActionButton(
+                        key: _shareBtnKey,
+                        label: 'Share',
+                        icon: Icons.ios_share_rounded,
+                        primary: true,
+                        loading: _busy,
+                        onTap: _busy ? null : _share,
                       ),
                     ),
                   ],
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xCC0B1A33),
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: IconButton(
+        tooltip: 'Back',
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22.sp),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.primary = false,
+    this.loading = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool primary;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _P.of(context);
+    final fg = primary ? Colors.white : p.text;
+    final radius = BorderRadius.circular(30.r);
+    return DecoratedBox(
+      decoration: primary
+          ? BoxDecoration(
+              gradient: const LinearGradient(colors: _P.brand),
+              borderRadius: radius,
+              boxShadow: [
+                BoxShadow(
+                  color: _P.brand.first.withValues(alpha: 0.45),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            )
+          : p.surface(30.r),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            height: 52.h,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                loading
+                    ? SizedBox(
+                        width: 18.w,
+                        height: 18.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: fg,
+                        ),
+                      )
+                    : Icon(icon, color: fg, size: 21.sp),
+                SizedBox(width: 8.w),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -339,286 +338,229 @@ class _WorkoutShareCard extends StatelessWidget {
         ? a.totalVolumeDisplay
         : '${a.totalVolumeKg.toStringAsFixed(0)} kg';
     final handle = StorageService.username.trim();
-    final muscles = a.muscleGroups.take(6).toList();
     final shown = a.exercises.take(6).toList();
     final extra = a.exercises.length - shown.length;
+    final date = _formatDate(a.completedAt);
 
+    // Opaque background so the exported PNG looks like the screen.
     return Container(
       constraints: BoxConstraints(maxWidth: 460.w),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: p.border),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: p.cardGradient,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: (p.dark ? Colors.black : p.accent).withValues(
-              alpha: p.dark ? 0.45 : 0.18,
-            ),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Hero ──
-          SizedBox(
-            height: 210.h,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                a.image.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: _secureUrl(a.image),
-                        fit: BoxFit.cover,
-                        placeholder: (_, _) => Container(color: p.card),
-                        errorWidget: (_, _, _) => const _HeroFallback(),
-                      )
-                    : const _HeroFallback(),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.25),
-                        p.dark
-                            ? p.cardGradient.first
-                            : const Color(0xFF0B1B36).withValues(alpha: 0.92),
-                      ],
-                      stops: const [0.2, 1],
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        p.brand.first.withValues(alpha: 0.28),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 14.h,
-                  left: 14.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+      color: p.bg,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Square, so the whole exercise render is visible.
+          final heroSize = box.maxWidth;
+          return Stack(
+            children: [
+              _Hero(image: a.image, size: heroSize),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, heroSize - 56.h, 16.w, 12.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Title block ──
+                    Row(
                       children: [
                         Icon(
                           Icons.check_circle_rounded,
-                          color: const Color(0xFF00E676),
-                          size: 14.sp,
+                          color: _P.success,
+                          size: 22.sp,
                         ),
-                        SizedBox(width: 5.w),
+                        SizedBox(width: 8.w),
                         Text(
                           'COMPLETED',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5.sp,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
+                            color: _P.success,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: 16.w,
-                  right: 16.w,
-                  bottom: 10.h,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        a.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22.sp,
-                          height: 1.15,
-                          fontWeight: FontWeight.w900,
-                        ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      a.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.text,
+                        fontSize: 28.sp,
+                        height: 1.12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                       ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        '${a.bodyRegionLabel}  •  ${_formatDate(a.completedAt)}',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.78),
-                          fontSize: 12.sp,
-                        ),
-                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    _Meta(
+                      icon: Icons.accessibility_new_rounded,
+                      text: a.bodyRegionLabel,
+                    ),
+                    if (date.isNotEmpty) ...[
+                      SizedBox(height: 6.h),
+                      _Meta(icon: Icons.schedule_rounded, text: date),
                     ],
-                  ),
-                ),
-              ],
-            ),
-          ),
 
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── Stats ──
-                Row(
-                  children: [
-                    _Stat(
-                      icon: Icons.timer_outlined,
-                      label: 'Duration',
-                      value: _formatDuration(
-                        durationSeconds,
-                        a.durationMinutes,
-                      ),
+                    // ── Stats ──
+                    SizedBox(height: 16.h),
+                    Row(
+                      children: [
+                        _Stat(
+                          icon: Icons.schedule_rounded,
+                          label: 'Duration',
+                          value: _formatDuration(
+                            durationSeconds,
+                            a.durationMinutes,
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        _Stat(
+                          icon: Icons.fitness_center_rounded,
+                          iconTurns: -0.125,
+                          label: 'Volume',
+                          value: volume,
+                        ),
+                        SizedBox(width: 10.w),
+                        _Stat(
+                          icon: Icons.local_fire_department_rounded,
+                          label: 'Calories',
+                          value: '${a.caloriesBurned}',
+                        ),
+                      ],
                     ),
-                    _Stat(
-                      icon: Icons.monitor_weight_outlined,
-                      label: 'Volume',
-                      value: volume,
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        _Stat(
+                          icon: Icons.layers_rounded,
+                          label: 'Sets',
+                          value: '${a.totalSets}',
+                        ),
+                        SizedBox(width: 10.w),
+                        _Stat(
+                          icon: Icons.repeat_rounded,
+                          label: 'Reps',
+                          value: '${a.totalReps}',
+                        ),
+                        SizedBox(width: 10.w),
+                        _Stat(
+                          icon: Icons.fitness_center_rounded,
+                          label: 'Exercises',
+                          value: '${a.exercises.length}',
+                        ),
+                      ],
                     ),
-                    _Stat(
-                      icon: Icons.local_fire_department_rounded,
-                      label: 'Calories',
-                      value: '${a.caloriesBurned}',
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10.h),
-                Row(
-                  children: [
-                    _Stat(
-                      icon: Icons.layers_rounded,
-                      label: 'Sets',
-                      value: '${a.totalSets}',
-                    ),
-                    _Stat(
-                      icon: Icons.repeat_rounded,
-                      label: 'Reps',
-                      value: '${a.totalReps}',
-                    ),
-                    _Stat(
-                      icon: Icons.fitness_center_rounded,
-                      label: 'Exercises',
-                      value: '${a.exercises.length}',
-                    ),
-                  ],
-                ),
 
-                // ── Muscles ──
-                if (muscles.isNotEmpty) ...[
-                  SizedBox(height: 16.h),
-                  Wrap(
-                    spacing: 6.w,
-                    runSpacing: 6.h,
-                    children: [
-                      for (final m in muscles)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 4.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.accent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(20.r),
-                            border: Border.all(
-                              color: p.accent.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Text(
-                            m,
+                    // ── Exercises ──
+                    if (shown.isNotEmpty) ...[
+                      SizedBox(height: 18.h),
+                      Row(
+                        children: [
+                          Text(
+                            'EXERCISES',
                             style: TextStyle(
-                              color: p.accentText,
-                              fontSize: 11.sp,
+                              color: p.muted,
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
                             ),
                           ),
+                          SizedBox(width: 12.w),
+                          const Expanded(
+                            child: Divider(color: Color(0xFF1B2C49), height: 1),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 10.h),
+                      for (final e in shown) _ExerciseRow(exercise: e),
+                      if (extra > 0)
+                        Text(
+                          '+$extra more exercises',
+                          style: TextStyle(color: p.muted, fontSize: 12.sp),
                         ),
                     ],
-                  ),
-                ],
 
-                // ── Exercises ──
-                if (shown.isNotEmpty) ...[
-                  SizedBox(height: 18.h),
-                  Text(
-                    'EXERCISES',
-                    style: TextStyle(
-                      color: p.muted,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
+                    // ── Footer / branding ──
+                    SizedBox(height: 14.h),
+                    Row(
+                      children: [
+                        const Expanded(child: _BrandLine()),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 14.w),
+                          child: Image.asset(
+                            'assets/icons/hykx_logo.png',
+                            height: 24.h,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const Expanded(child: _BrandLine(reversed: true)),
+                      ],
                     ),
-                  ),
-                  SizedBox(height: 8.h),
-                  for (final e in shown) _ExerciseRow(exercise: e),
-                  if (extra > 0)
-                    Padding(
-                      padding: EdgeInsets.only(top: 4.h),
-                      child: Text(
-                        '+$extra more exercises',
-                        style: TextStyle(
-                          color: p.muted,
-                          fontSize: 12.sp,
-                          fontStyle: FontStyle.italic,
+                    if (handle.isNotEmpty) ...[
+                      SizedBox(height: 6.h),
+                      Center(
+                        child: Text(
+                          handle.startsWith('@') ? handle : '@$handle',
+                          style: TextStyle(color: p.muted, fontSize: 11.sp),
                         ),
                       ),
-                    ),
-                ],
-
-                // ── Footer / branding ──
-                SizedBox(height: 18.h),
-                Divider(color: p.border, height: 1),
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    ShaderMask(
-                      shaderCallback: (r) =>
-                          LinearGradient(colors: p.brand).createShader(r),
-                      child: Text(
-                        'HYKX',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 3,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    if (handle.isNotEmpty)
-                      Text(
-                        handle.startsWith('@') ? handle : '@$handle',
-                        style: TextStyle(
-                          color: p.muted,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    ],
                   ],
                 ),
-              ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Full-width exercise render that fades into the dark page.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.image, required this.size});
+
+  final String image;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _P.of(context);
+    Color fade(double alpha) => p.bg.withValues(alpha: alpha);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          image.isNotEmpty
+              ? CachedNetworkImage(
+                  imageUrl: _secureUrl(image),
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => const SizedBox.shrink(),
+                  errorWidget: (_, _, _) => const _HeroFallback(),
+                )
+              : const _HeroFallback(),
+          // Top shade keeps the status bar and back button readable; the
+          // eased bottom stops avoid a visible edge against the page.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  fade(0.75),
+                  fade(0.20),
+                  fade(0),
+                  fade(0),
+                  fade(0.25),
+                  fade(0.65),
+                  fade(0.92),
+                  fade(1),
+                ],
+                stops: const [0, 0.14, 0.28, 0.52, 0.66, 0.78, 0.89, 1],
+              ),
             ),
           ),
         ],
@@ -642,55 +584,102 @@ class _HeroFallback extends StatelessWidget {
       ),
       child: Icon(
         Icons.fitness_center_rounded,
-        color: Colors.white24,
+        color: Colors.white38,
         size: 72.sp,
       ),
     );
   }
 }
 
+class _Meta extends StatelessWidget {
+  const _Meta({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _P.of(context);
+    return Row(
+      children: [
+        Icon(icon, color: p.muted, size: 18.sp),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: p.muted, fontSize: 13.5.sp),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BrandLine extends StatelessWidget {
+  const _BrandLine({this.reversed = false});
+
+  final bool reversed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _P.of(context);
+    final colors = [p.accent.withValues(alpha: 0), p.accent];
+    return Container(
+      height: 2,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        gradient: LinearGradient(
+          colors: reversed ? colors.reversed.toList() : colors,
+        ),
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.label, required this.value});
+  const _Stat({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.iconTurns = 0,
+  });
 
   final IconData icon;
   final String label;
   final String value;
+  final double iconTurns;
 
   @override
   Widget build(BuildContext context) {
     final p = _P.of(context);
     return Expanded(
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 3.w),
-        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: p.tile,
-          ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: p.border),
-        ),
+        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+        decoration: p.surface(18.r),
         child: Column(
           children: [
-            Icon(icon, color: p.accentText, size: 18.sp),
-            SizedBox(height: 5.h),
+            RotationTransition(
+              turns: AlwaysStoppedAnimation(iconTurns),
+              child: Icon(icon, color: p.accent, size: 24.sp),
+            ),
+            SizedBox(height: 6.h),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
                 style: TextStyle(
                   color: p.text,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 21.sp,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [ui.FontFeature.tabularFigures()],
                 ),
               ),
             ),
             SizedBox(height: 2.h),
             Text(
               label,
-              style: TextStyle(color: p.muted, fontSize: 10.5.sp),
+              style: TextStyle(color: p.muted, fontSize: 11.5.sp),
             ),
           ],
         ),
@@ -722,69 +711,153 @@ class _ExerciseRow extends StatelessWidget {
     return '${sets.length} sets';
   }
 
+  static String _kg(double v) =>
+      v % 1 == 0 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  void _showSets(BuildContext context) {
+    final p = _P.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.bg,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                exercise.title,
+                style: TextStyle(
+                  color: p.text,
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              for (final s in exercise.sets)
+                Container(
+                  margin: EdgeInsets.only(bottom: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: p.surface(14.r),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Set ${s.setNumber}',
+                        style: TextStyle(color: p.muted, fontSize: 13.sp),
+                      ),
+                      const Spacer(),
+                      Text(
+                        s.weightKg > 0
+                            ? '${s.reps} reps @ ${_kg(s.weightKg)} kg'
+                            : '${s.reps} reps',
+                        style: TextStyle(
+                          color: p.text,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _P.of(context);
+    final hasSets = exercise.sets.isNotEmpty;
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
-            child: SizedBox(
-              width: 40.w,
-              height: 40.w,
-              child: exercise.image.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: _secureUrl(exercise.image),
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(color: p.card),
-                      errorWidget: (_, _, _) => _thumbFallback(p),
-                    )
-                  : _thumbFallback(p),
-            ),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  exercise.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: p.text,
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
+      child: DecoratedBox(
+        decoration: p.surface(18.r),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18.r),
+            onTap: hasSets ? () => _showSets(context) : null,
+            child: Padding(
+              padding: EdgeInsets.all(10.w),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52.w,
+                    height: 52.w,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: exercise.image.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: _secureUrl(exercise.image),
+                            fit: BoxFit.cover,
+                            placeholder: (_, _) => const SizedBox.shrink(),
+                            errorWidget: (_, _, _) => _thumbFallback(p),
+                          )
+                        : _thumbFallback(p),
                   ),
-                ),
-                if (exercise.muscles.isNotEmpty)
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          exercise.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: p.text,
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (exercise.muscles.isNotEmpty) ...[
+                          SizedBox(height: 2.h),
+                          Text(
+                            exercise.muscles.take(2).join(' • '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: p.muted, fontSize: 11.5.sp),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
                   Text(
-                    exercise.muscles.take(2).join(' • '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: p.muted, fontSize: 11.sp),
+                    _detail(),
+                    style: TextStyle(
+                      color: p.accent,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ],
+                  if (hasSets)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: p.text,
+                      size: 20.sp,
+                    ),
+                ],
+              ),
             ),
           ),
-          SizedBox(width: 8.w),
-          Text(
-            _detail(),
-            style: TextStyle(
-              color: p.accentText,
-              fontSize: 11.5.sp,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _thumbFallback(_P p) => Container(
-    color: p.accent.withValues(alpha: 0.18),
-    child: Icon(Icons.fitness_center_rounded, color: p.accentText, size: 18.sp),
+    color: const Color(0xFFE0EEFC),
+    child: Icon(Icons.fitness_center_rounded, color: p.accent, size: 22.sp),
   );
 }

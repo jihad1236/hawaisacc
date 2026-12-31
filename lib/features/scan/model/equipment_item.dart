@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:hawiisaac/features/scan/model/equipment_reference.dart';
 
 class RecommendedExercise {
@@ -22,7 +23,7 @@ class RecommendedExercise {
   factory RecommendedExercise.fromJson(Map<String, dynamic> json) {
     var rawImage = json['image']?.toString().trim();
     if (rawImage != null && rawImage.startsWith('http://')) {
-      rawImage = rawImage.replaceFirst('http://', 'https://');
+      rawImage = rawImage.toSecureUrl();
     }
 
     return RecommendedExercise(
@@ -120,7 +121,7 @@ class EquipmentItem {
 
     var rawImage = json['image']?.toString().trim() ?? '';
     if (rawImage.startsWith('http://')) {
-      rawImage = rawImage.replaceFirst('http://', 'https://');
+      rawImage = rawImage.toSecureUrl();
     }
 
     final rawExercises = json['recommended_exercises'];

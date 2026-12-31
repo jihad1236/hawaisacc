@@ -176,6 +176,7 @@ class WarmUpDetailsController extends GetxController {
     try {
       final sessionResponse = await _logginApiService.startWorkoutSession(
         planId: planId,
+        dayNumber: activeDay?.dayNumber,
         resume: false,
         accessSource: 'plan',
       );

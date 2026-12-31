@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -68,7 +69,7 @@ class _BrowseWorkoutsIntroState extends State<BrowseWorkoutsIntro> {
   }
 
   String _httpsUrl(String url) =>
-      url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
+      url.startsWith('http://') ? url.toSecureUrl() : url;
 
   @override
   Widget build(BuildContext context) {
@@ -851,7 +852,7 @@ class _WorkoutThumbnail extends StatelessWidget {
   );
 
   String _httpsUrl(String url) =>
-      url.startsWith('http://') ? url.replaceFirst('http://', 'https://') : url;
+      url.startsWith('http://') ? url.toSecureUrl() : url;
 }
 
 class BrowseWorkoutsSkeletonList extends StatelessWidget {

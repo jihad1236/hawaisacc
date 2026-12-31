@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -69,7 +70,7 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
     final rawUrl = widget.videoUrl.trim();
     if (rawUrl.isEmpty || _isGif) return;
     final url = rawUrl.startsWith('http://')
-        ? rawUrl.replaceFirst('http://', 'https://')
+        ? rawUrl.toSecureUrl()
         : rawUrl;
     final token = ++_loadToken;
 
@@ -213,7 +214,7 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
 
   Widget _networkImage(String rawUrl) {
     final url = rawUrl.trim().startsWith('http://')
-        ? rawUrl.trim().replaceFirst('http://', 'https://')
+        ? rawUrl.trim().toSecureUrl()
         : rawUrl.trim();
     return CachedNetworkImage(
       imageUrl: url,
