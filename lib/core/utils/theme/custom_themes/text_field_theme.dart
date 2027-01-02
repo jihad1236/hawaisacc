@@ -9,11 +9,11 @@ class AppTextFormFieldTheme {
         errorMaxLines: 3,
         prefixIconColor: AppColors.grey,
         suffixIconColor: AppColors.grey,
-        labelStyle: const TextStyle(fontSize: 14, color: AppColors.black),
+        labelStyle: const TextStyle(fontSize: 14, color: AppColors.lightText),
         hintStyle: const TextStyle(fontSize: 14, color: AppColors.grey),
         errorStyle: const TextStyle(fontSize: 12, color: AppColors.red),
         floatingLabelStyle: TextStyle(
-          color: AppColors.black.withValues(alpha: 0.8),
+          color: AppColors.lightText.withValues(alpha: 0.8),
         ),
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
@@ -44,10 +44,10 @@ class AppTextFormFieldTheme {
         errorMaxLines: 3,
         prefixIconColor: AppColors.grey,
         suffixIconColor: AppColors.grey,
-        labelStyle: TextStyle(fontSize: 14, color: AppColors.white),
-        hintStyle: TextStyle(fontSize: 14, color: Colors.white70),
+        labelStyle: TextStyle(fontSize: 14, color: AppColors.darkText),
+        hintStyle: TextStyle(fontSize: 14, color: AppColors.white70),
         errorStyle: TextStyle(fontSize: 12, color: AppColors.red),
-        floatingLabelStyle: TextStyle(color: Colors.white70),
+        floatingLabelStyle: TextStyle(color: AppColors.white70),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide(color: AppColors.grey),
@@ -59,7 +59,7 @@ class AppTextFormFieldTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide(
-            color: AppColors.white,
+            color: AppColors.darkText,
           ), // You can replace with a specific color
         ),
         errorBorder: OutlineInputBorder(

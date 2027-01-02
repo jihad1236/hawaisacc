@@ -29,7 +29,7 @@ class ProgressShareDialog extends StatefulWidget {
   ) {
     return showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.85),
+      barrierColor: AppColors.pureBlack.withValues(alpha: 0.85),
       builder: (ctx) => ProgressShareDialog(controller: controller),
     );
   }
@@ -155,17 +155,17 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
 
     if (isStable) {
       displayText = '→ Stable';
-      textColor = const Color(0xFFB0B0B0);
+      textColor = AppColors.lightDisabled;
       glowColor = Colors.transparent;
     } else if (isDown) {
       final val = clean.replaceAll('-', '').trim();
       displayText = '↓ $val';
-      textColor = const Color(0xFFFF5252);
-      glowColor = const Color(0xFFFF5252).withValues(alpha: 0.3);
+      textColor = AppColors.red;
+      glowColor = AppColors.red.withValues(alpha: 0.3);
     } else {
       displayText = '↑ $clean';
-      textColor = const Color(0xFF00FF44);
-      glowColor = const Color(0xFF00FF44).withValues(alpha: 0.35);
+      textColor = AppColors.success;
+      glowColor = AppColors.success.withValues(alpha: 0.35);
     }
 
     return Text(
@@ -179,7 +179,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
           if (glowColor != Colors.transparent)
             Shadow(color: glowColor, blurRadius: 8),
           Shadow(
-            color: Colors.black.withValues(alpha: 0.8),
+            color: AppColors.pureBlack.withValues(alpha: 0.8),
             offset: const Offset(0, 1.5),
             blurRadius: 3,
           ),
@@ -271,16 +271,16 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
       titleStyle: TextStyle(
         fontSize: 16.sp,
         fontWeight: FontWeight.bold,
-        color: Colors.white,
+        color: AppColors.white,
       ),
-      backgroundColor: const Color(0xFF1E1E24),
+      backgroundColor: AppColors.darkSurfaceAlt,
       middleText:
           'Please grant $permissionName permission in app settings to save progress cards.',
-      middleTextStyle: TextStyle(fontSize: 13.sp, color: Colors.white70),
+      middleTextStyle: TextStyle(fontSize: 13.sp, color: AppColors.white70),
       textConfirm: 'Open Settings',
       textCancel: 'Cancel',
-      confirmTextColor: Colors.black,
-      cancelTextColor: Colors.white70,
+      confirmTextColor: AppColors.pureBlack,
+      cancelTextColor: AppColors.white70,
       buttonColor: AppColors.primaryColor,
       onConfirm: () {
         Get.back();
@@ -457,12 +457,12 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF131316),
+            color: AppColors.lightPanel,
             borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: const Color(0xFF2A2A30), width: 1.2),
+            border: Border.all(color: AppColors.darkBorder, width: 1.2),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.7),
+                color: AppColors.pureBlack.withValues(alpha: 0.7),
                 blurRadius: 35,
                 offset: const Offset(0, 12),
               ),
@@ -489,7 +489,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                           ),
                           child: Icon(
                             Icons.insights_rounded,
-                            color: AppColors.primaryColor,
+                            color: AppColors.accent,
                             size: 20.sp,
                           ),
                         ),
@@ -500,7 +500,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                             Text(
                               'Share Progress Card',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.white,
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -508,7 +508,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                             Text(
                               'Transparent PNG • High Resolution',
                               style: TextStyle(
-                                color: const Color(0xFF8E8E93),
+                                color: AppColors.lightTextSubtle,
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -521,7 +521,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: Icon(
                         Icons.close,
-                        color: Colors.white70,
+                        color: AppColors.white70,
                         size: 20.sp,
                       ),
                     ),
@@ -529,7 +529,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                 ),
               ),
 
-              const Divider(color: Color(0xFF232328), height: 1),
+              const Divider(color: AppColors.darkSurfaceAlt, height: 1),
 
               // Keep the action row visible while allowing the preview to scroll
               // on compact iPhone screens.
@@ -547,13 +547,13 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                       ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF0C0C0E), Color(0xFF141418)],
+                          colors: [AppColors.darkBg, AppColors.darkCard],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(18.r),
                         border: Border.all(
-                          color: const Color(0xFF26262D),
+                          color: AppColors.darkBorder,
                           width: 1,
                         ),
                       ),
@@ -592,31 +592,31 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
                                   height: 18.w,
                                   child: const CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                   ),
                                 )
                               : Icon(
                                   Icons.file_download_outlined,
                                   size: 20.sp,
-                                  color: Colors.white,
+                                  color: AppColors.white,
                                 ),
                           label: Text(
                             _isSaving ? 'Saving...' : 'Save to Gallery',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.white,
                               fontSize: 13.5.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(
-                              color: Color(0xFF33333D),
+                              color: AppColors.darkBorderStrong,
                               width: 1.2,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14.r),
                             ),
-                            backgroundColor: const Color(0xFF1B1B20),
+                            backgroundColor: AppColors.darkCard,
                           ),
                         ),
                       ),
@@ -880,10 +880,10 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
             foreground: Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = strokeWidth
-              ..color = const Color(0xFF1E1E22),
+              ..color = AppColors.darkSurfaceAlt,
             shadows: [
               Shadow(
-                color: Colors.black.withValues(alpha: 0.6),
+                color: AppColors.pureBlack.withValues(alpha: 0.6),
                 offset: const Offset(0, 3),
                 blurRadius: 4.5,
               ),
@@ -897,7 +897,7 @@ class _ProgressShareDialogState extends State<ProgressShareDialog> {
             fontSize: fontSize,
             fontWeight: fontWeight,
             letterSpacing: letterSpacing,
-            color: Colors.white,
+            color: AppColors.white,
           ),
         ),
       ],

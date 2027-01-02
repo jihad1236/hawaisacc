@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -59,14 +60,13 @@ class _WorkoutBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E1624) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF1E2D45)
-        : const Color(0xFFE1ECF8);
-    final activeColor = const Color(0xFF1074DC);
+    // Black bar with a yellow active tab in both themes.
+    final bgColor = isDark ? AppColors.darkSurface : AppColors.lightPanel;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightPanel;
+    final activeColor = AppColors.primaryColor;
     final inactiveColor = isDark
-        ? const Color(0xFF7D93B5)
-        : const Color(0xFF476A9E);
+        ? AppColors.darkTextSubtle
+        : AppColors.onPanelMuted;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return Container(
@@ -76,7 +76,7 @@ class _WorkoutBottomNavBar extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: const Color(
-              0xFF0B2253,
+              0xFF111111,
             ).withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: 12,
             offset: const Offset(0, -3),

@@ -13,18 +13,18 @@ class AiExerciseSessionScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D0D) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBackground,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: isDark ? const Color(0xFF0D0D0D) : Colors.white,
+        backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBackground,
         leading: IconButton(
           onPressed: () => Get.back(),
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 20.sp,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? AppColors.darkText : AppColors.lightText,
           ),
         ),
         centerTitle: true,
@@ -33,7 +33,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? AppColors.darkText : AppColors.lightText,
           ),
         ),
         actions: [
@@ -48,7 +48,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
         child: Obx(() {
           if (controller.isLoading.value && !controller.hasExercises) {
             return Center(
-              child: CircularProgressIndicator(color: AppColors.primaryColor),
+              child: CircularProgressIndicator(color: AppColors.accent),
             );
           }
 
@@ -63,7 +63,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    color: Colors.grey.shade600,
+                    color: AppColors.lightTextSubtle,
                   ),
                 ),
               ),
@@ -95,7 +95,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : const Color(0xFF111111),
+                          color: isDark ? AppColors.darkText : AppColors.lightText,
                         ),
                       ),
                       SizedBox(height: 16.h),
@@ -109,9 +109,13 @@ class AiExerciseSessionScreen extends StatelessWidget {
                               ? null
                               : () => controller.nextExercise(),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A1A1A),
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color(0xFF1A1A1A),
+                            backgroundColor: Get.isDarkMode
+                                ? AppColors.darkBorder
+                                : AppColors.black,
+                            foregroundColor: AppColors.white,
+                            disabledBackgroundColor: Get.isDarkMode
+                                ? AppColors.darkBorder
+                                : AppColors.black,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12.r),
@@ -122,7 +126,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                                   width: 22.w,
                                   height: 22.w,
                                   child: const CircularProgressIndicator(
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     strokeWidth: 2.5,
                                   ),
                                 )
@@ -131,7 +135,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                   ),
                                 ),
                         ),
@@ -168,20 +172,20 @@ class AiExerciseSessionScreen extends StatelessWidget {
                         : () => controller.finishWorkout(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
-                      foregroundColor: const Color(0xFF0A0A0A),
+                      foregroundColor: AppColors.darkBg,
                       disabledBackgroundColor: AppColors.primaryColor,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
                       ),
-                      shadowColor: const Color(0x5E000000),
+                      shadowColor: AppColors.shadowStrong,
                     ),
                     child: controller.isFinishing.value
                         ? SizedBox(
                             width: 22.w,
                             height: 22.w,
                             child: const CircularProgressIndicator(
-                              color: Color(0xFF0A0A0A),
+                              color: AppColors.darkBg,
                               strokeWidth: 2.5,
                             ),
                           )
@@ -190,7 +194,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF0A0A0A),
+                              color: AppColors.darkBg,
                             ),
                           ),
                   ),
@@ -210,7 +214,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
       () => Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF003840) : const Color(0xFFDDFAFE),
+          color: isDark ? AppColors.darkSurface : AppColors.primarySoft,
           borderRadius: BorderRadius.circular(80.r),
         ),
         child: Row(
@@ -219,7 +223,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
             Icon(
               Icons.access_time_rounded,
               size: 13.sp,
-              color: isDark ? AppColors.primaryColor : const Color(0xFF01555E),
+              color: isDark ? AppColors.accent : AppColors.lightText,
             ),
             SizedBox(width: 6.w),
             Text(
@@ -227,7 +231,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.primaryColor : const Color(0xFF01555E),
+                color: isDark ? AppColors.accent : AppColors.lightText,
               ),
             ),
           ],
@@ -260,11 +264,11 @@ class AiExerciseSessionScreen extends StatelessWidget {
       width: 48.w,
       height: 42.h,
       decoration: BoxDecoration(
-        color: const Color(0xFF4B4B4B),
+        color: AppColors.lightTextMuted,
         borderRadius: BorderRadius.circular(7.r),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40000000),
+            color: AppColors.shadow,
             offset: Offset(0, 4),
             blurRadius: 0,
           ),
@@ -276,7 +280,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.white,
         ),
       ),
     );
@@ -292,7 +296,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF5F5F5),
+        color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface,
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(
@@ -310,7 +314,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
-                color: Colors.black,
+                color: AppColors.pureBlack,
               ),
             ),
           ),
@@ -324,7 +328,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : const Color(0xFF111111),
+                    color: isDark ? AppColors.darkText : AppColors.lightText,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -332,7 +336,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                   exercise.tags,
                   style: TextStyle(
                     fontSize: 13.sp,
-                    color: const Color(0xFF848484),
+                    color: AppColors.lightTextSubtle,
                   ),
                 ),
               ],
@@ -343,7 +347,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.primaryColor : const Color(0xFF00464F),
+              color: isDark ? AppColors.accent : AppColors.lightText,
             ),
           ),
         ],
@@ -361,7 +365,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF5F5F5),
+        color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface,
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(
@@ -379,7 +383,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
-                color: Colors.black,
+                color: AppColors.pureBlack,
               ),
             ),
           ),
@@ -393,7 +397,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : const Color(0xFF111111),
+                    color: isDark ? AppColors.darkText : AppColors.lightText,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -401,7 +405,7 @@ class AiExerciseSessionScreen extends StatelessWidget {
                   exercise.tags,
                   style: TextStyle(
                     fontSize: 13.sp,
-                    color: const Color(0xFF848484),
+                    color: AppColors.lightTextSubtle,
                   ),
                 ),
               ],
@@ -416,8 +420,8 @@ class AiExerciseSessionScreen extends StatelessWidget {
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
                     color: isDark
-                        ? AppColors.primaryColor
-                        : const Color(0xFF00464F),
+                        ? AppColors.accent
+                        : AppColors.lightText,
                   ),
                 ),
                 TextSpan(
@@ -426,8 +430,8 @@ class AiExerciseSessionScreen extends StatelessWidget {
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w500,
                     color: isDark
-                        ? AppColors.primaryColor
-                        : const Color(0xFF00464F),
+                        ? AppColors.accent
+                        : AppColors.lightText,
                   ),
                 ),
               ],

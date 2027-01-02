@@ -16,11 +16,11 @@ class MainLogginScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBackground,
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.primaryColor,
-          backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          color: AppColors.accent,
+          backgroundColor: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
           onRefresh: () => controller.fetchCardioLogs(isRefresh: true),
           child: Obx(() {
             // Error State
@@ -74,7 +74,7 @@ class MainLogginScreen extends StatelessWidget {
     MainLogginController controller,
     bool isDark,
   ) {
-    final textColor = isDark ? Colors.white : const Color(0xFF111111);
+    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -96,7 +96,7 @@ class MainLogginScreen extends StatelessWidget {
               'Your cardio & running history',
               style: TextStyle(
                 fontSize: 13.sp,
-                color: isDark ? const Color(0xFF888888) : const Color(0xFF666666),
+                color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextMuted,
               ),
             ),
           ],
@@ -118,7 +118,7 @@ class MainLogginScreen extends StatelessWidget {
                     Icon(
                       Icons.add_rounded,
                       size: 18.sp,
-                      color: const Color(0xFF111111),
+                      color: AppColors.onPrimary,
                     ),
                     SizedBox(width: 4.w),
                     Text(
@@ -126,7 +126,7 @@ class MainLogginScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF111111),
+                        color: AppColors.onPrimary,
                       ),
                     ),
                   ],
@@ -141,9 +141,9 @@ class MainLogginScreen extends StatelessWidget {
 
   // ── Summary Banner ─────────────────────────────────────────────────
   Widget _buildSummaryBanner(MainLogginController controller, bool isDark) {
-    final cardBg = isDark ? const Color(0xFF141414) : const Color(0xFFF5F9FA);
+    final cardBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderColor =
-        isDark ? const Color(0xFF222222) : const Color(0xFFE0EAEB);
+        isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder;
 
     return Container(
       width: double.infinity,
@@ -165,7 +165,7 @@ class MainLogginScreen extends StatelessWidget {
           Container(
             height: 36.h,
             width: 1,
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFDCDCDC),
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
           _buildStatItem(
             label: 'Total Time',
@@ -176,7 +176,7 @@ class MainLogginScreen extends StatelessWidget {
           Container(
             height: 36.h,
             width: 1,
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFDCDCDC),
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
           _buildStatItem(
             label: 'Total Distance',
@@ -203,7 +203,7 @@ class MainLogginScreen extends StatelessWidget {
             Icon(
               icon,
               size: 14.sp,
-              color: AppColors.primaryColor,
+              color: AppColors.accent,
             ),
             SizedBox(width: 4.w),
             Text(
@@ -211,7 +211,7 @@ class MainLogginScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? AppColors.darkText : AppColors.lightText,
               ),
             ),
           ],
@@ -221,7 +221,7 @@ class MainLogginScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 11.sp,
-            color: isDark ? const Color(0xFF888888) : const Color(0xFF777777),
+            color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle,
           ),
         ),
       ],
@@ -242,7 +242,7 @@ class MainLogginScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF111111),
+            color: isDark ? AppColors.darkText : AppColors.lightText,
           ),
         ),
         if (controller.isRefreshing.value)
@@ -251,7 +251,7 @@ class MainLogginScreen extends StatelessWidget {
             height: 14.r,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.primaryColor,
+              color: AppColors.accent,
             ),
           )
         else
@@ -259,7 +259,7 @@ class MainLogginScreen extends StatelessWidget {
             '${controller.cardioLogs.length} logged',
             style: TextStyle(
               fontSize: 12.sp,
-              color: isDark ? const Color(0xFF777777) : const Color(0xFF888888),
+              color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle,
             ),
           ),
       ],
@@ -299,11 +299,11 @@ class MainLogginScreen extends StatelessWidget {
 
   // ── Cardio Log Card ────────────────────────────────────────────────
   Widget _buildCardioLogCard(CardioLogItem item, bool isDark) {
-    final cardBg = isDark ? const Color(0xFF141414) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurface : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF222222) : const Color(0xFFEBEBEB);
-    final titleColor = isDark ? Colors.white : const Color(0xFF111111);
-    final metricBg = isDark ? const Color(0xFF1C1C1C) : const Color(0xFFF7F8F9);
+        isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final metricBg = isDark ? AppColors.darkCard : AppColors.lightSurface;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -315,7 +315,7 @@ class MainLogginScreen extends StatelessWidget {
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
+                  color: AppColors.pureBlack.withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -338,7 +338,7 @@ class MainLogginScreen extends StatelessWidget {
                 child: Center(
                   child: Icon(
                     Icons.directions_run_rounded,
-                    color: AppColors.primaryColor,
+                    color: AppColors.accent,
                     size: 22.sp,
                   ),
                 ),
@@ -365,8 +365,8 @@ class MainLogginScreen extends StatelessWidget {
                           Icons.access_time_rounded,
                           size: 12.sp,
                           color: isDark
-                              ? const Color(0xFF888888)
-                              : const Color(0xFF777777),
+                              ? AppColors.darkTextSubtle
+                              : AppColors.lightTextSubtle,
                         ),
                         SizedBox(width: 4.w),
                         Text(
@@ -374,8 +374,8 @@ class MainLogginScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: isDark
-                                ? const Color(0xFF888888)
-                                : const Color(0xFF777777),
+                                ? AppColors.darkTextSubtle
+                                : AppColors.lightTextSubtle,
                           ),
                         ),
                       ],
@@ -387,8 +387,8 @@ class MainLogginScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF222222)
-                      : const Color(0xFFF0F0F0),
+                      ? AppColors.darkSurfaceAlt
+                      : AppColors.lightSurface,
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
@@ -397,8 +397,8 @@ class MainLogginScreen extends StatelessWidget {
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
                     color: isDark
-                        ? const Color(0xFFAAAAAA)
-                        : const Color(0xFF555555),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextMuted,
                   ),
                 ),
               ),
@@ -474,7 +474,7 @@ class MainLogginScreen extends StatelessWidget {
           Icon(
             icon,
             size: 14.sp,
-            color: AppColors.primaryColor,
+            color: AppColors.accent,
           ),
           SizedBox(height: 4.h),
           Text(
@@ -482,7 +482,7 @@ class MainLogginScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.sp,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? AppColors.darkText : AppColors.lightText,
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -493,7 +493,7 @@ class MainLogginScreen extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 9.sp,
-              color: isDark ? const Color(0xFF777777) : const Color(0xFF888888),
+              color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle,
             ),
             textAlign: TextAlign.center,
           ),
@@ -509,10 +509,10 @@ class MainLogginScreen extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF141414) : Colors.white,
+          color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isDark ? const Color(0xFF222222) : const Color(0xFFEBEBEB),
+            color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder,
           ),
         ),
         child: Column(
@@ -566,13 +566,13 @@ class MainLogginScreen extends StatelessWidget {
             width: 72.r,
             height: 72.r,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+              color: isDark ? AppColors.darkCard : AppColors.lightSurface,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.directions_run_outlined,
               size: 36.sp,
-              color: isDark ? const Color(0xFF666666) : const Color(0xFF999999),
+              color: isDark ? AppColors.darkTextSubtle : AppColors.grey,
             ),
           ),
           SizedBox(height: 16.h),
@@ -581,7 +581,7 @@ class MainLogginScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? AppColors.darkText : AppColors.lightText,
             ),
           ),
           SizedBox(height: 8.h),
@@ -590,19 +590,19 @@ class MainLogginScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.sp,
-              color: isDark ? const Color(0xFF888888) : const Color(0xFF777777),
+              color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle,
               height: 1.4,
             ),
           ),
           SizedBox(height: 24.h),
           ElevatedButton.icon(
             onPressed: () => Get.toNamed(AppRoute.loggingScreen),
-            icon: const Icon(Icons.add_rounded, color: Color(0xFF111111)),
+            icon: const Icon(Icons.add_rounded, color: AppColors.onPrimary),
             label: const Text(
               'Start Workout',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111111),
+                color: AppColors.onPrimary,
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -633,7 +633,7 @@ class MainLogginScreen extends StatelessWidget {
             Icon(
               Icons.error_outline_rounded,
               size: 48.sp,
-              color: Colors.redAccent,
+              color: AppColors.red,
             ),
             SizedBox(height: 12.h),
             Text(
@@ -641,7 +641,7 @@ class MainLogginScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? AppColors.darkText : AppColors.lightText,
               ),
             ),
             SizedBox(height: 6.h),
@@ -650,7 +650,7 @@ class MainLogginScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: isDark ? const Color(0xFF888888) : const Color(0xFF777777),
+                color: isDark ? AppColors.darkTextSubtle : AppColors.lightTextSubtle,
               ),
             ),
             SizedBox(height: 16.h),
@@ -667,7 +667,7 @@ class MainLogginScreen extends StatelessWidget {
                 'Retry',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF111111),
+                  color: AppColors.onPrimary,
                 ),
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -69,7 +70,7 @@ class _StatTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, size: 20.sp, color: ExerciseDetailColors.primary),
+          Icon(icon, size: 20.sp, color: AppColors.accent),
           SizedBox(height: 6.h),
           FittedBox(
             fit: BoxFit.scaleDown,

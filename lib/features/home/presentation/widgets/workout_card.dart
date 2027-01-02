@@ -62,11 +62,11 @@ class WorkoutCard extends StatelessWidget {
 
   static Widget cardPlaceholder(DashboardWorkoutItem workout, bool isDark) {
     final gradientThemes = [
-      [const Color(0xFF2C3E50), const Color(0xFF1A252F)],
-      [const Color(0xFF1E3A8A), const Color(0xFF172554)],
-      [const Color(0xFF14532D), const Color(0xFF052E16)],
-      [const Color(0xFF581C87), const Color(0xFF3B0764)],
-      [const Color(0xFF7C2D12), const Color(0xFF451A03)],
+      [AppColors.lightPanel, AppColors.lightPanel],
+      [AppColors.lightPanel, AppColors.lightPanel],
+      [AppColors.successSoftDark, AppColors.successSoftDark],
+      [AppColors.purpleDark, AppColors.purpleDeep],
+      [AppColors.brownDark, AppColors.brownDeep],
     ];
     final colorPair = gradientThemes[workout.id % gradientThemes.length];
 
@@ -82,7 +82,7 @@ class WorkoutCard extends StatelessWidget {
         child: Icon(
           Icons.fitness_center_rounded,
           size: 48.sp,
-          color: Colors.white.withValues(alpha: 0.15),
+          color: AppColors.white.withValues(alpha: 0.15),
         ),
       ),
     );
@@ -113,8 +113,8 @@ class WorkoutCard extends StatelessWidget {
                   placeholder: (context, url) => AppShimmer(
                     child: Container(
                       color: isDark
-                          ? const Color(0xFF1E1E1E)
-                          : const Color(0xFFE5E7EB),
+                          ? AppColors.darkSurfaceAlt
+                          : AppColors.lightBorder,
                     ),
                   ),
                   errorWidget: (context, url, error) =>
@@ -131,7 +131,7 @@ class WorkoutCard extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.82),
+                      AppColors.pureBlack.withValues(alpha: 0.82),
                     ],
                     stops: const [0.35, 1.0],
                   ),
@@ -143,7 +143,7 @@ class WorkoutCard extends StatelessWidget {
                 top: 12.h,
                 right: 12.w,
                 child: Material(
-                  color: isBookmarked ? AppColors.primaryColor : Colors.white,
+                  color: isBookmarked ? AppColors.primaryColor : AppColors.white,
                   shape: const CircleBorder(),
                   elevation: 1,
                   child: InkWell(
@@ -159,7 +159,7 @@ class WorkoutCard extends StatelessWidget {
                                 height: 14.w,
                                 child: const CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Color(0xFF111111),
+                                  color: AppColors.onPrimary,
                                 ),
                               )
                             : SvgPicture.asset(
@@ -167,7 +167,7 @@ class WorkoutCard extends StatelessWidget {
                                 width: 16.w,
                                 height: 16.w,
                                 colorFilter: const ColorFilter.mode(
-                                  Color(0xFF111111),
+                                  AppColors.lightPanel,
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -193,7 +193,7 @@ class WorkoutCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.white,
                         height: 1.2,
                       ),
                     ),
@@ -205,7 +205,7 @@ class WorkoutCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
-                        color: Colors.white,
+                        color: AppColors.white,
                         height: 1.4,
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,14 +20,14 @@ class AuthOptionsView extends StatelessWidget {
       value: isDarkMode
           ? SystemUiOverlayStyle.light.copyWith(
               statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.black,
+              systemNavigationBarColor: AppColors.pureBlack,
             )
           : SystemUiOverlayStyle.dark.copyWith(
               statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.white,
+              systemNavigationBarColor: AppColors.white,
             ),
       child: Scaffold(
-        backgroundColor: isDarkMode ? Colors.black : Colors.white,
+        backgroundColor: isDarkMode ? AppColors.pureBlack : AppColors.lightBackground,
         body: Stack(
           children: [
             // Dark mode gym background with dark overlay
@@ -36,13 +37,13 @@ class AuthOptionsView extends StatelessWidget {
                   'assets/images/start.png',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
-                    color: Colors.black,
+                    color: AppColors.pureBlack,
                   ),
                 ),
               ),
               Positioned.fill(
                 child: Container(
-                  color: const Color.fromRGBO(0, 0, 0, 0.55),
+                  color: AppColors.scrim,
                 ),
               ),
             ],
@@ -105,7 +106,7 @@ class AuthOptionsView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 27.sp,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF111111),
+                color: AppColors.onPrimary,
                 height: 1.3,
                 letterSpacing: 0,
               ),
@@ -136,7 +137,7 @@ class AuthOptionsView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 19.sp,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1DE8FF),
+                color: AppColors.primaryColor,
                 height: 1.3,
                 letterSpacing: 0,
               ),
@@ -170,7 +171,7 @@ class AuthOptionsView extends StatelessWidget {
             style: TextStyle(
               fontSize: 48.sp,
               fontWeight: FontWeight.w900,
-              color: isDarkMode ? Colors.white : Colors.black,
+              color: isDarkMode ? AppColors.darkText : AppColors.pureBlack,
               letterSpacing: 2,
             ),
           ),
@@ -215,12 +216,12 @@ class AuthOptionsView extends StatelessWidget {
         width: double.infinity,
         height: 48.h,
         decoration: BoxDecoration(
-          color: isDarkMode ? Colors.white : const Color(0xFF121212),
+          color: isDarkMode ? AppColors.darkText : AppColors.lightText,
           borderRadius: BorderRadius.circular(8.r),
           boxShadow: isDarkMode
               ? const [
                   BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.25),
+                    color: AppColors.shadow,
                     offset: Offset(0, 4),
                     blurRadius: 2,
                   ),
@@ -239,7 +240,7 @@ class AuthOptionsView extends StatelessWidget {
     bool isDarkMode,
   ) {
     final Color textColor =
-        isDarkMode ? const Color(0xFF111111) : Colors.white;
+        isDarkMode ? AppColors.darkSurface : AppColors.lightBackground;
 
     return Obx(
       () => _buttonContainer(
@@ -286,7 +287,7 @@ class AuthOptionsView extends StatelessWidget {
     bool isDarkMode,
   ) {
     final Color textColor =
-        isDarkMode ? const Color(0xFF111111) : Colors.white;
+        isDarkMode ? AppColors.darkSurface : AppColors.lightBackground;
 
     return Obx(
       () => _buttonContainer(
@@ -315,7 +316,7 @@ class AuthOptionsView extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Icon(
                       Icons.g_mobiledata_rounded,
                       size: 22.r,
-                      color: const Color(0xFF4285F4),
+                      color: AppColors.googleBlue,
                     ),
                   ),
                   SizedBox(width: 10.w),
@@ -339,7 +340,7 @@ class AuthOptionsView extends StatelessWidget {
     bool isDarkMode,
   ) {
     final Color textColor =
-        isDarkMode ? const Color(0xFF111111) : Colors.white;
+        isDarkMode ? AppColors.darkSurface : AppColors.lightBackground;
 
     return Obx(
       () => _buttonContainer(
@@ -391,7 +392,7 @@ class AuthOptionsView extends StatelessWidget {
     bool isDarkMode,
   ) {
     final Color footerTextColor =
-        isDarkMode ? Colors.white : const Color(0xFF0C0C0C);
+        isDarkMode ? AppColors.darkText : AppColors.lightText;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -416,7 +417,7 @@ class AuthOptionsView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF00E5FF),
+                color: AppColors.primaryColor,
               ),
             ),
           ),

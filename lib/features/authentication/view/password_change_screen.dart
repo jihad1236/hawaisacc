@@ -199,14 +199,14 @@ class ChangePasswordView extends StatelessWidget {
       style: TextStyle(fontSize: 14.sp, color: AppColors.blackColor),
       decoration: InputDecoration(
         hintText: '••••••••',
-        hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey.shade400),
+        hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.lightDisabled),
         suffixIcon: GestureDetector(
           onTap: onToggle,
           child: Icon(
             isVisible
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
-            color: Colors.grey,
+            color: AppColors.grey,
             size: 20.sp,
           ),
         ),
@@ -227,11 +227,11 @@ class ChangePasswordView extends StatelessWidget {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.5),
         ),
       ),
     );

@@ -32,7 +32,7 @@ class HomeView extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
-          color: AppColors.primaryColor,
+          color: AppColors.accent,
           onRefresh: () => controller.fetchDashboard(isRefresh: true),
           child: Obx(() {
             final hasError =
@@ -81,7 +81,7 @@ class HomeView extends StatelessWidget {
   // ─── Top Bar (Figma Node 1:2261) ──────────────────────────────────
 
   Widget _topBar(BuildContext context, HomeController controller, bool isDark) {
-    final iconColor = isDark ? Colors.white : AppColors.navy;
+    final iconColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -133,7 +133,7 @@ class HomeView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : AppColors.navy,
+                      color: isDark ? AppColors.darkText : AppColors.lightText,
                       height: 1.2,
                     ),
                   ),
@@ -205,7 +205,7 @@ class HomeView extends StatelessWidget {
         style: TextStyle(
           fontSize: 18.sp,
           fontWeight: FontWeight.w600,
-          color: isDark ? Colors.white : AppColors.cyanBlue,
+          color: isDark ? AppColors.darkText : AppColors.accent,
         ),
       ),
     );
@@ -221,7 +221,7 @@ class HomeView extends StatelessWidget {
         style: TextStyle(
           fontSize: 28.sp,
           fontWeight: FontWeight.w600,
-          color: isDark ? Colors.white : AppColors.navy,
+          color: isDark ? AppColors.darkText : AppColors.lightText,
           height: 1.2,
         ),
       ),
@@ -234,7 +234,7 @@ class HomeView extends StatelessWidget {
     final borderColor = isDark
         ? AppColors.darkBorder
         : AppColors.paleBlueBorder;
-    final activeColor = AppColors.cyanBlue;
+    final activeColor = AppColors.accent;
     final inactiveColor = isDark ? AppColors.darkMuted : AppColors.mutedNavy;
 
     return Container(
@@ -274,7 +274,7 @@ class HomeView extends StatelessWidget {
                         height: 2.h,
                         width: isSelected ? 48.w : 0,
                         decoration: BoxDecoration(
-                          color: activeColor,
+                          color: AppColors.primaryColor,
                           borderRadius: BorderRadius.circular(2.r),
                         ),
                       ),
@@ -451,7 +451,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : AppColors.navy,
+              color: isDark ? AppColors.darkText : AppColors.lightText,
               height: 1.2,
             ),
           ),
@@ -517,7 +517,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : AppColors.navy,
+              color: isDark ? AppColors.darkText : AppColors.lightText,
               height: 1.2,
             ),
           ),
@@ -568,7 +568,7 @@ class HomeView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : AppColors.navy,
+              color: isDark ? AppColors.darkText : AppColors.lightText,
               height: 1.2,
             ),
           ),
@@ -633,8 +633,8 @@ class HomeView extends StatelessWidget {
                   placeholder: (context, url) => AppShimmer(
                     child: Container(
                       color: isDark
-                          ? const Color(0xFF1E1E1E)
-                          : const Color(0xFFE5E7EB),
+                          ? AppColors.darkSurfaceAlt
+                          : AppColors.lightBorder,
                     ),
                   ),
                   errorWidget: (context, url, error) =>
@@ -651,7 +651,7 @@ class HomeView extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.85),
+                      AppColors.pureBlack.withValues(alpha: 0.85),
                     ],
                     stops: const [0.35, 1.0],
                   ),
@@ -668,10 +668,10 @@ class HomeView extends StatelessWidget {
                     vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.65),
+                    color: AppColors.pureBlack.withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppColors.white.withValues(alpha: 0.2),
                       width: 0.8,
                     ),
                   ),
@@ -680,7 +680,7 @@ class HomeView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryColor,
+                      color: AppColors.accent,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -703,7 +703,7 @@ class HomeView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.white,
                         height: 1.2,
                       ),
                     ),
@@ -715,7 +715,7 @@ class HomeView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
-                        color: Colors.white,
+                        color: AppColors.white,
                         height: 1.4,
                       ),
                     ),
@@ -737,14 +737,14 @@ class HomeView extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.navy, AppColors.cyanBlue],
+          colors: [AppColors.lightPanel, AppColors.cyanBlue],
         ),
       ),
       child: Center(
         child: Icon(
           Icons.lightbulb_outline_rounded,
           size: 48.sp,
-          color: Colors.white.withValues(alpha: 0.15),
+          color: AppColors.white.withValues(alpha: 0.15),
         ),
       ),
     );
@@ -824,7 +824,7 @@ class HomeView extends StatelessWidget {
                   width: 1.0,
                 ),
               ),
-              child: Icon(icon, size: 30.sp, color: AppColors.cyanBlue),
+              child: Icon(icon, size: 30.sp, color: AppColors.accent),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -833,7 +833,7 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppColors.navy,
+                color: isDark ? AppColors.darkText : AppColors.lightText,
               ),
             ),
             SizedBox(height: 6.h),
@@ -843,8 +843,8 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 color: isDark
-                    ? const Color(0xFFA0A0A0)
-                    : const Color(0xFF667085),
+                    ? AppColors.darkTextMuted
+                    : AppColors.lightTextSubtle,
                 height: 1.4,
               ),
             ),
@@ -853,12 +853,12 @@ class HomeView extends StatelessWidget {
               onPressed: onRefresh,
               style: OutlinedButton.styleFrom(
                 foregroundColor: isDark
-                    ? Colors.white
-                    : const Color(0xFF111111),
+                    ? AppColors.darkText
+                    : AppColors.lightText,
                 side: BorderSide(
                   color: isDark
-                      ? const Color(0xFF333333)
-                      : const Color(0xFFD0D5DD),
+                      ? AppColors.darkBorderStrong
+                      : AppColors.lightBorder,
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
                 shape: RoundedRectangleBorder(
@@ -899,14 +899,14 @@ class HomeView extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    isDark ? const Color(0xFF3B1D1D) : const Color(0xFFFFECEC),
-                    isDark ? const Color(0xFF261212) : const Color(0xFFFFDADA),
+                    isDark ? AppColors.darkBorder : AppColors.lightSurface,
+                    isDark ? AppColors.darkCard : AppColors.errorSoft,
                   ],
                 ),
                 border: Border.all(
                   color: isDark
-                      ? Colors.redAccent.withValues(alpha: 0.3)
-                      : Colors.red.shade200,
+                      ? AppColors.red.withValues(alpha: 0.3)
+                      : AppColors.redLight,
                   width: 1.5,
                 ),
               ),
@@ -915,8 +915,8 @@ class HomeView extends StatelessWidget {
                   Icons.wifi_off_rounded,
                   size: 38.sp,
                   color: isDark
-                      ? Colors.redAccent.shade100
-                      : Colors.red.shade600,
+                      ? AppColors.redLight
+                      : AppColors.red,
                 ),
               ),
             ),
@@ -927,7 +927,7 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : AppColors.navy,
+                color: isDark ? AppColors.darkText : AppColors.lightText,
               ),
             ),
             SizedBox(height: 8.h),
@@ -939,8 +939,8 @@ class HomeView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 color: isDark
-                    ? const Color(0xFFA0A0A0)
-                    : const Color(0xFF666666),
+                    ? AppColors.darkTextMuted
+                    : AppColors.lightTextMuted,
                 height: 1.4,
               ),
             ),
@@ -949,7 +949,7 @@ class HomeView extends StatelessWidget {
               onPressed: () => controller.fetchDashboard(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryColor,
-                foregroundColor: const Color(0xFF0A0A0A),
+                foregroundColor: AppColors.darkBg,
                 padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 12.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24.r),

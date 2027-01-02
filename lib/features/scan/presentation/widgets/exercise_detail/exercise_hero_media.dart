@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hawiisaac/core/utils/helpers/secure_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -198,12 +199,12 @@ class _ExerciseHeroMediaState extends State<ExerciseHeroMedia> {
                 width: 54.r,
                 height: 54.r,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.45),
+                  color: AppColors.pureBlack.withValues(alpha: 0.45),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.play_arrow_rounded,
-                  color: Colors.white,
+                  color: AppColors.white,
                   size: 34.sp,
                 ),
               ),

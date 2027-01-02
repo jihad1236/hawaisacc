@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -15,11 +16,11 @@ class BrowseWorkoutsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(BrowseWorkoutsController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
     final mutedColor = isDark
-        ? const Color(0xFF9FB0CA)
-        : const Color(0xFF475B7D);
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -76,12 +77,12 @@ class BrowseWorkoutsScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isDark
-                                ? const Color(0xFF1E2D45)
-                                : const Color(0xFFE0EEFC),
+                                ? AppColors.darkBorder
+                                : AppColors.primarySoft,
                           ),
                           child: Icon(
                             Icons.person_rounded,
-                            color: const Color(0xFF1074DC),
+                            color: AppColors.accent,
                             size: 22.sp,
                           ),
                         ),

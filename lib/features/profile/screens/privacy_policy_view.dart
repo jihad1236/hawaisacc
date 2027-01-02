@@ -157,7 +157,7 @@ class _BodyText extends StatelessWidget {
       style: const TextStyle(
         fontSize: 13.5,
         height: 1.45,
-        color: Color(0xFF6F6F6F),
+        color: AppColors.lightTextSubtle,
         fontWeight: FontWeight.w400,
       ),
     );

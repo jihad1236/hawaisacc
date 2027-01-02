@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,7 +17,7 @@ class ProgressView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(ProgressController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -26,9 +27,10 @@ class ProgressView extends StatelessWidget {
               ? _loadingSkeleton(context, isDark)
               : RefreshIndicator(
                   onRefresh: controller.refreshProgress,
-                  color: const Color(0xFF1074DC),
-                  backgroundColor:
-                      isDark ? const Color(0xFF131C2B) : Colors.white,
+                  color: AppColors.accent,
+                  backgroundColor: isDark
+                      ? AppColors.darkCard
+                      : AppColors.lightBackground,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
@@ -58,9 +60,10 @@ class ProgressView extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, bool isDark) {
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Column(
       children: [
@@ -106,13 +109,11 @@ class ProgressView extends StatelessWidget {
                 height: 40.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFE0EEFC),
+                  color: isDark ? AppColors.darkBorder : AppColors.primarySoft,
                 ),
                 child: Icon(
                   Icons.person_rounded,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.accent,
                   size: 22.sp,
                 ),
               ),
@@ -163,9 +164,10 @@ class ProgressView extends StatelessWidget {
   }
 
   Widget _segmentedFilterTabs(ProgressController controller, bool isDark) {
-    final containerBg =
-        isDark ? const Color(0xFF131C2B) : const Color(0xFFE4EFFB);
-    final inactiveText = isDark ? const Color(0xFF9FB0CA) : const Color(0xFF0B2253);
+    final containerBg = isDark ? AppColors.darkCard : AppColors.lightPanel;
+    final inactiveText = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightBackground;
 
     return Obx(() {
       final selected = controller.selectedFilterIndex.value;
@@ -187,7 +189,7 @@ class ProgressView extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 10.h),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF1074DC)
+                        ? AppColors.primaryColor
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(26.r),
                   ),
@@ -196,8 +198,10 @@ class ProgressView extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5.sp,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                      color: isSelected ? Colors.white : inactiveText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: isSelected ? AppColors.onPrimary : inactiveText,
                     ),
                   ),
                 ),
@@ -225,14 +229,13 @@ class ProgressView extends StatelessWidget {
   }
 
   Widget _overallProgressCard(ProgressController controller, bool isDark) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
-    final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final dividerColor =
-        isDark ? const Color(0xFF2A3B58) : const Color(0xFFD0E0F4);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightPanel;
+    final dividerColor = AppColors.darkBorderStrong;
+    final navyColor = AppColors.onPanel;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.onPanelMuted;
 
     return Obx(() {
       final summary = controller.progressSummary.value?.summary;
@@ -250,7 +253,10 @@ class ProgressView extends StatelessWidget {
           ? _formatNumber(summary.caloriesBurned)
           : '0';
       final trainingDaysVal = controller.dailyBreakdown.isNotEmpty
-          ? controller.dailyBreakdown.where((d) => d.workoutsCount > 0).length.toString()
+          ? controller.dailyBreakdown
+                .where((d) => d.workoutsCount > 0)
+                .length
+                .toString()
           : (controller.statCards.length > 3
                 ? (controller.statCards[3]['value'] ?? '0').replaceAll('d', '')
                 : '0');
@@ -287,7 +293,11 @@ class ProgressView extends StatelessWidget {
                       mutedColor: mutedColor,
                     ),
                   ),
-                  VerticalDivider(color: dividerColor, thickness: 1, width: 8.w),
+                  VerticalDivider(
+                    color: dividerColor,
+                    thickness: 1,
+                    width: 8.w,
+                  ),
                   Expanded(
                     child: _overallStatItem(
                       icon: Icons.access_time_rounded,
@@ -297,7 +307,11 @@ class ProgressView extends StatelessWidget {
                       mutedColor: mutedColor,
                     ),
                   ),
-                  VerticalDivider(color: dividerColor, thickness: 1, width: 8.w),
+                  VerticalDivider(
+                    color: dividerColor,
+                    thickness: 1,
+                    width: 8.w,
+                  ),
                   Expanded(
                     child: _overallStatItem(
                       icon: Icons.local_fire_department_rounded,
@@ -307,7 +321,11 @@ class ProgressView extends StatelessWidget {
                       mutedColor: mutedColor,
                     ),
                   ),
-                  VerticalDivider(color: dividerColor, thickness: 1, width: 8.w),
+                  VerticalDivider(
+                    color: dividerColor,
+                    thickness: 1,
+                    width: 8.w,
+                  ),
                   Expanded(
                     child: _overallStatItem(
                       icon: Icons.calendar_month_rounded,
@@ -336,7 +354,7 @@ class ProgressView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: const Color(0xFF1074DC), size: 24.sp),
+        Icon(icon, color: AppColors.primaryColor, size: 24.sp),
         SizedBox(height: 6.h),
         Text(
           value,
@@ -352,23 +370,19 @@ class ProgressView extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 10.5.sp,
-            color: mutedColor,
-            height: 1.2,
-          ),
+          style: TextStyle(fontSize: 10.5.sp, color: mutedColor, height: 1.2),
         ),
       ],
     );
   }
 
   Widget _weeklyActivityChartCard(ProgressController controller, bool isDark) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
-    final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.white;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Obx(() {
       final breakdown = controller.dailyBreakdown;
@@ -447,14 +461,16 @@ class ProgressView extends StatelessWidget {
                               end: Alignment.bottomCenter,
                               colors: count == 0
                                   ? [
-                                      const Color(0xFF1074DC)
-                                          .withValues(alpha: 0.2),
-                                      const Color(0xFF1074DC)
-                                          .withValues(alpha: 0.12),
+                                      AppColors.primaryColor.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      AppColors.primaryColor.withValues(
+                                        alpha: 0.12,
+                                      ),
                                     ]
                                   : const [
-                                      Color(0xFF2DA8FF),
-                                      Color(0xFF1074DC),
+                                      AppColors.primaryLight,
+                                      AppColors.primaryColor,
                                     ],
                             ),
                           ),
@@ -485,12 +501,12 @@ class ProgressView extends StatelessWidget {
     ProgressController controller,
     bool isDark,
   ) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
-    final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.white;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Obx(() {
       final summary = controller.progressSummary.value;
@@ -512,17 +528,13 @@ class ProgressView extends StatelessWidget {
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () => _showAllHistorySheet(
-                  context,
-                  activities,
-                  isDark,
-                ),
+                onTap: () => _showAllHistorySheet(context, activities, isDark),
                 child: Text(
                   'View All →',
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1074DC),
+                    color: AppColors.accent,
                   ),
                 ),
               ),
@@ -545,9 +557,18 @@ class ProgressView extends StatelessWidget {
               ),
             )
           else if (activities.isNotEmpty)
-            ...activities.take(5).map(
-              (a) => _buildActivityHistoryTile(a, cardColor, borderColor, navyColor, mutedColor, isDark),
-            )
+            ...activities
+                .take(5)
+                .map(
+                  (a) => _buildActivityHistoryTile(
+                    a,
+                    cardColor,
+                    borderColor,
+                    navyColor,
+                    mutedColor,
+                    isDark,
+                  ),
+                )
           else
             ...sessions.take(5).map((s) {
               final durationMin = (s.durationSeconds / 60).round();
@@ -570,11 +591,11 @@ class ProgressView extends StatelessWidget {
                       height: 58.h,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12.r),
-                        color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+                        color: AppColors.primaryColor.withValues(alpha: 0.14),
                       ),
                       child: Icon(
                         Icons.fitness_center_rounded,
-                        color: const Color(0xFF1074DC),
+                        color: AppColors.accent,
                         size: 26.sp,
                       ),
                     ),
@@ -611,7 +632,7 @@ class ProgressView extends StatelessWidget {
                               Icon(
                                 Icons.access_time_rounded,
                                 size: 13.sp,
-                                color: const Color(0xFF1074DC),
+                                color: AppColors.accent,
                               ),
                               SizedBox(width: 4.w),
                               Text(
@@ -625,7 +646,7 @@ class ProgressView extends StatelessWidget {
                               Icon(
                                 Icons.monitor_weight_outlined,
                                 size: 13.sp,
-                                color: const Color(0xFF1074DC),
+                                color: AppColors.accent,
                               ),
                               SizedBox(width: 4.w),
                               Text(
@@ -647,12 +668,12 @@ class ProgressView extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isDark
-                            ? const Color(0xFF1E2D45)
-                            : const Color(0xFFE0EEFC),
+                            ? AppColors.darkBorder
+                            : AppColors.primarySoft,
                       ),
                       child: Icon(
                         Icons.chevron_right_rounded,
-                        color: const Color(0xFF1074DC),
+                        color: AppColors.accent,
                         size: 18.sp,
                       ),
                     ),
@@ -682,135 +703,130 @@ class ProgressView extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _openWorkoutSummary(a),
       child: Container(
-      margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: SizedBox(
-              width: 72.w,
-              height: 58.h,
-              child: a.image.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: a.image,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(
-                        color: const Color(0xFF1074DC).withValues(alpha: 0.14),
-                      ),
-                      errorWidget: (_, _, _) => Container(
-                        color: const Color(0xFF1074DC).withValues(alpha: 0.14),
+        margin: EdgeInsets.only(bottom: 10.h),
+        padding: EdgeInsets.all(12.r),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(18.r),
+          border: Border.all(color: borderColor),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12.r),
+              child: SizedBox(
+                width: 72.w,
+                height: 58.h,
+                child: a.image.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: a.image,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => Container(
+                          color: AppColors.primaryColor.withValues(alpha: 0.14),
+                        ),
+                        errorWidget: (_, _, _) => Container(
+                          color: AppColors.primaryColor.withValues(alpha: 0.14),
+                          child: Icon(
+                            Icons.fitness_center_rounded,
+                            color: AppColors.accent,
+                            size: 26.sp,
+                          ),
+                        ),
+                      )
+                    : Container(
+                        color: AppColors.primaryColor.withValues(alpha: 0.14),
                         child: Icon(
                           Icons.fitness_center_rounded,
-                          color: const Color(0xFF1074DC),
+                          color: AppColors.accent,
                           size: 26.sp,
                         ),
                       ),
-                    )
-                  : Container(
-                      color: const Color(0xFF1074DC).withValues(alpha: 0.14),
-                      child: Icon(
-                        Icons.fitness_center_rounded,
-                        color: const Color(0xFF1074DC),
-                        size: 26.sp,
-                      ),
-                    ),
+              ),
             ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  a.title.isNotEmpty ? a.title : 'Workout Session',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w700,
-                    color: navyColor,
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.title.isNotEmpty ? a.title : 'Workout Session',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w700,
+                      color: navyColor,
+                    ),
                   ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  '${a.bodyRegionLabel} • ${a.totalSets} Sets • ${a.totalReps} Reps',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: mutedColor,
+                  SizedBox(height: 2.h),
+                  Text(
+                    '${a.bodyRegionLabel} • ${a.totalSets} Sets • ${a.totalReps} Reps',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.sp, color: mutedColor),
                   ),
-                ),
-                SizedBox(height: 5.h),
-                Row(
-                  children: [
-                    if (dateStr.isNotEmpty) ...[
+                  SizedBox(height: 5.h),
+                  Row(
+                    children: [
+                      if (dateStr.isNotEmpty) ...[
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 12.sp,
+                          color: AppColors.accent,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          dateStr,
+                          style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                        ),
+                        SizedBox(width: 10.w),
+                      ],
                       Icon(
-                        Icons.calendar_today_rounded,
-                        size: 12.sp,
-                        color: const Color(0xFF1074DC),
+                        Icons.access_time_rounded,
+                        size: 12.5.sp,
+                        color: AppColors.accent,
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 3.w),
                       Text(
-                        dateStr,
+                        '${a.durationMinutes} mins',
                         style: TextStyle(fontSize: 11.sp, color: mutedColor),
                       ),
                       SizedBox(width: 10.w),
-                    ],
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: 12.5.sp,
-                      color: const Color(0xFF1074DC),
-                    ),
-                    SizedBox(width: 3.w),
-                    Text(
-                      '${a.durationMinutes} mins',
-                      style: TextStyle(fontSize: 11.sp, color: mutedColor),
-                    ),
-                    SizedBox(width: 10.w),
-                    Icon(
-                      Icons.monitor_weight_outlined,
-                      size: 12.5.sp,
-                      color: const Color(0xFF1074DC),
-                    ),
-                    SizedBox(width: 3.w),
-                    Flexible(
-                      child: Text(
-                        volumeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                      Icon(
+                        Icons.monitor_weight_outlined,
+                        size: 12.5.sp,
+                        color: AppColors.accent,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      SizedBox(width: 3.w),
+                      Flexible(
+                        child: Text(
+                          volumeText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.sp, color: mutedColor),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 8.w),
-          Container(
-            width: 32.w,
-            height: 32.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? const Color(0xFF1E2D45)
-                  : const Color(0xFFE0EEFC),
+            SizedBox(width: 8.w),
+            Container(
+              width: 32.w,
+              height: 32.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark ? AppColors.darkBorder : AppColors.primaryColor,
+              ),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.accent,
+                size: 18.sp,
+              ),
             ),
-            child: Icon(
-              Icons.chevron_right_rounded,
-              color: const Color(0xFF1074DC),
-              size: 18.sp,
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -833,13 +849,13 @@ class ProgressView extends StatelessWidget {
     List<DailyActivityItem> activities,
     bool isDark,
   ) {
-    final bgColor = isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
-    final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final bgColor = isDark ? AppColors.darkBg : AppColors.lightSurface;
+    final cardColor = isDark ? AppColors.darkCard : AppColors.primaryColor;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     showModalBottomSheet(
       context: context,
@@ -910,19 +926,29 @@ class ProgressView extends StatelessWidget {
     final dt = DateTime.tryParse(iso)?.toLocal();
     if (dt == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
 
   Widget _personalRecordsSection(ProgressController controller, bool isDark) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
-    final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
-    final mutedColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightSurface;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final mutedColor = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     return Obx(() {
       final prs = controller.personalRecords;
@@ -933,7 +959,7 @@ class ProgressView extends StatelessWidget {
             children: [
               Icon(
                 Icons.emoji_events_rounded,
-                color: const Color(0xFF1074DC),
+                color: AppColors.accent,
                 size: 20.sp,
               ),
               SizedBox(width: 6.w),
@@ -951,7 +977,7 @@ class ProgressView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -978,7 +1004,9 @@ class ProgressView extends StatelessWidget {
                 final pb = entry.value;
                 return Expanded(
                   child: Container(
-                    margin: EdgeInsets.only(right: entry.key == 0 && prs.length > 1 ? 10.w : 0),
+                    margin: EdgeInsets.only(
+                      right: entry.key == 0 && prs.length > 1 ? 10.w : 0,
+                    ),
                     padding: EdgeInsets.all(12.r),
                     decoration: BoxDecoration(
                       color: cardColor,
@@ -989,7 +1017,7 @@ class ProgressView extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.fitness_center_rounded,
-                          color: const Color(0xFF1074DC),
+                          color: AppColors.accent,
                           size: 26.sp,
                         ),
                         SizedBox(width: 10.w),

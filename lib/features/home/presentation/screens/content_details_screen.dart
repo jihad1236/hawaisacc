@@ -35,10 +35,10 @@ class ContentDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(ContentDetailsController());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : AppColors.blackColor;
+    final textColor = isDark ? AppColors.darkText : AppColors.blackColor;
     final dividerColor = isDark
-        ? const Color(0xFF2C2C2E)
-        : const Color(0xFFE7E7E7);
+        ? AppColors.darkBorder
+        : AppColors.lightBorder;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -90,7 +90,7 @@ class ContentDetailsScreen extends StatelessWidget {
                           height: 18.w,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: isDark ? Colors.white : AppColors.blackColor,
+                            color: isDark ? AppColors.darkText : AppColors.blackColor,
                           ),
                         )
                       : Icon(
@@ -98,7 +98,7 @@ class ContentDetailsScreen extends StatelessWidget {
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
                           color: isBookmarked
-                              ? AppColors.primaryColor
+                              ? AppColors.accent
                               : textColor,
                           size: 24.sp,
                         ),
@@ -139,7 +139,7 @@ class ContentDetailsScreen extends StatelessWidget {
                   Icon(
                     Icons.error_outline_rounded,
                     size: 48.sp,
-                    color: Colors.red.shade400,
+                    color: AppColors.redLight,
                   ),
                   SizedBox(height: 16.h),
                   Text(
@@ -149,7 +149,7 @@ class ContentDetailsScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14.sp,
-                      color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                      color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSubtle,
                     ),
                   ),
                   SizedBox(height: 16.h),
@@ -162,7 +162,7 @@ class ContentDetailsScreen extends StatelessWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
-                      foregroundColor: const Color(0xFF111111),
+                      foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10.r),
                       ),
@@ -193,9 +193,9 @@ class ContentDetailsScreen extends StatelessWidget {
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isBookmarked
-                      ? (isDark ? const Color(0xFF242426) : const Color(0xFF111111))
+                      ? (isDark ? AppColors.darkSurfaceAlt : AppColors.lightText)
                       : AppColors.primaryColor,
-                  foregroundColor: isBookmarked ? Colors.white : const Color(0xFF111111),
+                  foregroundColor: isBookmarked ? AppColors.white : AppColors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14.r),
@@ -213,7 +213,7 @@ class ContentDetailsScreen extends StatelessWidget {
                         height: 18.w,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: isBookmarked ? Colors.white : const Color(0xFF111111),
+                          color: isBookmarked ? AppColors.white : AppColors.onPrimary,
                         ),
                       )
                     : Icon(
@@ -222,8 +222,8 @@ class ContentDetailsScreen extends StatelessWidget {
                             : Icons.bookmark_border_rounded,
                         size: 20.sp,
                         color: isBookmarked
-                            ? AppColors.primaryColor
-                            : const Color(0xFF111111),
+                            ? AppColors.accent
+                            : AppColors.onPrimary,
                       ),
                 label: Text(
                   isBookmarking
@@ -278,7 +278,7 @@ class ContentDetailsScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF1E2638)
+                      ? AppColors.darkSurfaceAlt
                       : AppColors.primaryColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
@@ -292,7 +292,7 @@ class ContentDetailsScreen extends StatelessWidget {
                     Icon(
                       _contentTypeIcon(tip.contentType),
                       size: 14.sp,
-                      color: isDark ? AppColors.primaryColor : const Color(0xFF1A1A1A),
+                      color: isDark ? AppColors.accent : AppColors.black,
                     ),
                     SizedBox(width: 5.w),
                     Text(
@@ -301,7 +301,7 @@ class ContentDetailsScreen extends StatelessWidget {
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
-                        color: isDark ? AppColors.primaryColor : const Color(0xFF1A1A1A),
+                        color: isDark ? AppColors.accent : AppColors.black,
                       ),
                     ),
                   ],
@@ -315,8 +315,8 @@ class ContentDetailsScreen extends StatelessWidget {
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF1E1E1E)
-                        : const Color(0xFFF3F4F6),
+                        ? AppColors.darkSurfaceAlt
+                        : AppColors.lightSurface,
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Row(
@@ -325,7 +325,7 @@ class ContentDetailsScreen extends StatelessWidget {
                       Icon(
                         Icons.calendar_today_rounded,
                         size: 12.sp,
-                        color: Colors.grey.shade500,
+                        color: AppColors.grey,
                       ),
                       SizedBox(width: 5.w),
                       Text(
@@ -333,8 +333,8 @@ class ContentDetailsScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade600,
+                              ? AppColors.darkTextMuted
+                              : AppColors.lightTextSubtle,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -347,8 +347,8 @@ class ContentDetailsScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF1A2E1E)
-                      : const Color(0xFFE8F5E9),
+                      ? AppColors.darkSurfaceAlt
+                      : AppColors.lightBorder,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Row(
@@ -357,14 +357,14 @@ class ContentDetailsScreen extends StatelessWidget {
                     Icon(
                       Icons.verified_rounded,
                       size: 13.sp,
-                      color: Colors.green.shade600,
+                      color: AppColors.successDark,
                     ),
                     SizedBox(width: 4.w),
                     Text(
                       'Verified Guide',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: Colors.green.shade600,
+                        color: AppColors.successDark,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -393,13 +393,13 @@ class ContentDetailsScreen extends StatelessWidget {
             padding: EdgeInsets.all(18.w),
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xFF161618)
-                  : const Color(0xFFF9FAFB),
+                  ? AppColors.darkCard
+                  : AppColors.lightSurface,
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
                 color: isDark
-                    ? const Color(0xFF28282A)
-                    : const Color(0xFFE5E7EB),
+                    ? AppColors.darkBorder
+                    : AppColors.lightBorder,
                 width: 1,
               ),
             ),
@@ -410,7 +410,7 @@ class ContentDetailsScreen extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.lightbulb_rounded,
-                      color: AppColors.primaryColor,
+                      color: AppColors.accent,
                       size: 20.sp,
                     ),
                     SizedBox(width: 8.w),
@@ -433,8 +433,8 @@ class ContentDetailsScreen extends StatelessWidget {
                     fontSize: 15.sp,
                     height: 1.6,
                     color: isDark
-                        ? const Color(0xFFD1D5DB)
-                        : const Color(0xFF374151),
+                        ? AppColors.darkTextSoft
+                        : AppColors.lightTextMuted,
                   ),
                 ),
               ],
@@ -477,10 +477,10 @@ class ContentDetailsScreen extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161618) : Colors.white,
+        color: isDark ? AppColors.darkCard : AppColors.lightBackground,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: isDark ? const Color(0xFF262628) : const Color(0xFFEAEAEA),
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           width: 1,
         ),
       ),
@@ -499,28 +499,28 @@ class ContentDetailsScreen extends StatelessWidget {
                       placeholder: (context, url) => AppShimmer(
                         child: Container(
                           color: isDark
-                              ? const Color(0xFF222222)
-                              : const Color(0xFFE5E7EB),
+                              ? AppColors.darkSurfaceAlt
+                              : AppColors.lightBorder,
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
                         color: isDark
-                            ? const Color(0xFF242426)
-                            : const Color(0xFFF3F4F6),
+                            ? AppColors.darkSurfaceAlt
+                            : AppColors.lightSurface,
                         child: Icon(
                           Icons.fitness_center_rounded,
-                          color: Colors.grey.shade400,
+                          color: AppColors.lightDisabled,
                           size: 26.sp,
                         ),
                       ),
                     )
                   : Container(
                       color: isDark
-                          ? const Color(0xFF242426)
-                          : const Color(0xFFF3F4F6),
+                          ? AppColors.darkSurfaceAlt
+                          : AppColors.lightSurface,
                       child: Icon(
                         Icons.fitness_center_rounded,
-                        color: Colors.grey.shade400,
+                        color: AppColors.lightDisabled,
                         size: 26.sp,
                       ),
                     ),
@@ -549,8 +549,8 @@ class ContentDetailsScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: isDark
-                        ? const Color(0xFFA0A0A0)
-                        : const Color(0xFF757575),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextSubtle,
                   ),
                 ),
               ],
@@ -569,7 +569,7 @@ class ContentDetailsScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.primaryColor : const Color(0xFF111111),
+                color: isDark ? AppColors.accent : AppColors.lightText,
               ),
             ),
           ),
@@ -602,8 +602,8 @@ class ContentDetailsScreen extends StatelessWidget {
                 placeholder: (context, url) => AppShimmer(
                   child: Container(
                     color: isDark
-                        ? const Color(0xFF1E1E1E)
-                        : const Color(0xFFE5E7EB),
+                        ? AppColors.darkSurfaceAlt
+                        : AppColors.lightBorder,
                   ),
                 ),
                 errorWidget: (context, url, error) =>
@@ -620,7 +620,7 @@ class ContentDetailsScreen extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.75),
+                    AppColors.pureBlack.withValues(alpha: 0.75),
                   ],
                   stops: const [0.45, 1.0],
                 ),
@@ -637,10 +637,10 @@ class ContentDetailsScreen extends StatelessWidget {
                   vertical: 5.h,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.72),
+                  color: AppColors.pureBlack.withValues(alpha: 0.72),
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: AppColors.white.withValues(alpha: 0.25),
                     width: 0.8,
                   ),
                 ),
@@ -649,7 +649,7 @@ class ContentDetailsScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryColor,
+                    color: AppColors.accent,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -667,14 +667,14 @@ class ContentDetailsScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E2638), Color(0xFF10141E)],
+          colors: [AppColors.darkSurfaceAlt, AppColors.lightPanel],
         ),
       ),
       child: Center(
         child: Icon(
           Icons.lightbulb_outline_rounded,
           size: 48.sp,
-          color: Colors.white.withValues(alpha: 0.2),
+          color: AppColors.white.withValues(alpha: 0.2),
         ),
       ),
     );
@@ -715,11 +715,11 @@ class ContentDetailsScreen extends StatelessWidget {
                 item.image,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
-                  color: isDark ? const Color(0xFF222222) : const Color(0xFFE5E7EB),
+                  color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder,
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.image_not_supported_outlined,
-                    color: Colors.grey.shade500,
+                    color: AppColors.grey,
                     size: 42.sp,
                   ),
                 ),
@@ -742,7 +742,7 @@ class ContentDetailsScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 height: 1.5,
-                color: Colors.grey.shade600,
+                color: AppColors.lightTextSubtle,
               ),
             ),
           ],

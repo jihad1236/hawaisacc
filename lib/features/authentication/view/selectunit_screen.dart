@@ -16,7 +16,7 @@ class SelectUnitsView extends StatelessWidget {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: isDarkMode ? AppColors.pureBlack : AppColors.lightBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -93,7 +93,7 @@ class SelectUnitsView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : const Color(0xFF111111),
+                  color: isDarkMode ? AppColors.darkText : AppColors.lightText,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -108,7 +108,7 @@ class SelectUnitsView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryColor,
+                    color: AppColors.accent,
                   ),
                 ),
               ),
@@ -117,7 +117,7 @@ class SelectUnitsView extends StatelessWidget {
         ),
         SizedBox(height: 14.h),
         Divider(
-          color: isDarkMode ? const Color(0xFF262626) : const Color(0xFFEEEEEE),
+          color: isDarkMode ? AppColors.darkBorder : AppColors.lightBorder,
           thickness: 1,
           height: 1,
         ),
@@ -137,10 +137,10 @@ class SelectUnitsView extends StatelessWidget {
     required RxString selectedRx,
     required void Function(String) onSelect,
   }) {
-    final cardBg = isDarkMode ? const Color(0xFF151515) : const Color(0xFFF9F9F9);
-    final cardBorder = isDarkMode ? const Color(0xFF262626) : const Color(0xFFE5E5E5);
-    final primaryTextColor = isDarkMode ? Colors.white : const Color(0xFF111111);
-    final secondaryTextColor = isDarkMode ? Colors.white60 : const Color(0xFF757575);
+    final cardBg = isDarkMode ? AppColors.darkCard : AppColors.lightSurface;
+    final cardBorder = isDarkMode ? AppColors.darkBorder : AppColors.lightBorder;
+    final primaryTextColor = isDarkMode ? AppColors.darkText : AppColors.lightText;
+    final secondaryTextColor = isDarkMode ? AppColors.white60 : AppColors.lightTextSubtle;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -159,8 +159,8 @@ class SelectUnitsView extends StatelessWidget {
                 height: 38.r,
                 decoration: BoxDecoration(
                   color: isDarkMode
-                      ? const Color(0xFF222222)
-                      : const Color(0xFFEFEFEF),
+                      ? AppColors.darkSurfaceAlt
+                      : AppColors.lightBorder,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 alignment: Alignment.center,
@@ -168,11 +168,11 @@ class SelectUnitsView extends StatelessWidget {
                   icon,
                   width: 20.r,
                   height: 20.r,
-                  color: isDarkMode ? Colors.white : const Color(0xFF111111),
+                  color: isDarkMode ? AppColors.darkText : AppColors.lightText,
                   errorBuilder: (context, error, stackTrace) => Icon(
                     fallbackIcon,
                     size: 20.r,
-                    color: isDarkMode ? Colors.white : const Color(0xFF111111),
+                    color: isDarkMode ? AppColors.darkText : AppColors.lightText,
                   ),
                 ),
               ),
@@ -236,11 +236,11 @@ class SelectUnitsView extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    final unselectedBg = isDarkMode ? const Color(0xFF1F1F1F) : Colors.white;
+    final unselectedBg = isDarkMode ? AppColors.darkSurfaceAlt : AppColors.lightBackground;
     final unselectedBorder =
-        isDarkMode ? const Color(0xFF333333) : const Color(0xFFDCDCDC);
+        isDarkMode ? AppColors.darkBorderStrong : AppColors.lightBorder;
     final unselectedTextColor =
-        isDarkMode ? Colors.white70 : const Color(0xFF333333);
+        isDarkMode ? AppColors.white70 : AppColors.darkBorderStrong;
 
     return GestureDetector(
       onTap: onTap,
@@ -272,7 +272,7 @@ class SelectUnitsView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.black : unselectedTextColor,
+            color: isSelected ? AppColors.pureBlack : unselectedTextColor,
           ),
         ),
       ),

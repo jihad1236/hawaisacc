@@ -28,7 +28,7 @@ class CustomSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final buttonColor = backgroundColor ?? (isDark ? AppColors.darkButtonColor : AppColors.secondaryColor);
-    final buttonTextColor = textColor ?? Colors.white;
+    final buttonTextColor = textColor ?? AppColors.white;
 
     return Padding(
       padding: margin ?? EdgeInsets.zero,
@@ -47,7 +47,7 @@ class CustomSecondaryButton extends StatelessWidget {
                   width: 22.r,
                   height: 22.r,
                   child: const CircularProgressIndicator(
-                    color: Colors.white,
+                    color: AppColors.white,
                     strokeWidth: 2.5,
                   ),
                 )

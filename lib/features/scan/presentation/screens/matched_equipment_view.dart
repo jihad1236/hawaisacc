@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -124,7 +125,7 @@ class MatchedEquipmentView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
-                          color: _Palette.primary,
+                          color: AppColors.accent,
                         ),
                       ),
                   ],
@@ -163,7 +164,7 @@ class MatchedEquipmentView extends StatelessWidget {
     final fallback = Icon(
       Icons.fitness_center_rounded,
       size: 72.r,
-      color: _Palette.primary,
+      color: AppColors.accent,
     );
 
     return Container(
@@ -172,7 +173,7 @@ class MatchedEquipmentView extends StatelessWidget {
       padding: EdgeInsets.all(16.r),
       // White in both themes: the equipment pictures have white backgrounds.
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: palette.border),
         boxShadow: [
@@ -220,7 +221,7 @@ class MatchedEquipmentView extends StatelessWidget {
 
     return Positioned.fill(
       child: ColoredBox(
-        color: Colors.black.withValues(alpha: 0.45),
+        color: AppColors.pureBlack.withValues(alpha: 0.45),
         child: SafeArea(
           child: Center(
             child: Container(
@@ -238,7 +239,7 @@ class MatchedEquipmentView extends StatelessWidget {
                       Icon(
                         Icons.sentiment_dissatisfied_outlined,
                         size: 24.r,
-                        color: _Palette.primary,
+                        color: AppColors.accent,
                       ),
                       SizedBox(width: 10.w),
                       Expanded(
@@ -286,7 +287,7 @@ class MatchedEquipmentView extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: controller.onScanAgainTapped,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _Palette.primary,
+                        foregroundColor: AppColors.accent,
                         side: const BorderSide(color: _Palette.primary),
                         shape: const StadiumBorder(),
                       ),
@@ -352,7 +353,7 @@ class _ExerciseCard extends StatelessWidget {
     final fallback = Icon(
       Icons.fitness_center_rounded,
       size: 30.r,
-      color: _Palette.primary,
+      color: AppColors.accent,
     );
 
     return GestureDetector(
@@ -382,7 +383,7 @@ class _ExerciseCard extends StatelessWidget {
               height: 80.r,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(14.r),
               ),
               child: image.isEmpty
@@ -432,7 +433,7 @@ class _ExerciseCard extends StatelessWidget {
                   ? Icons.check_circle_rounded
                   : Icons.radio_button_unchecked_rounded,
               size: 22.r,
-              color: selected ? _Palette.primary : palette.border,
+              color: selected ? AppColors.accent : palette.border,
             ),
           ],
         ),
@@ -450,13 +451,21 @@ class _Palette {
 
   final bool isDark;
 
-  static const Color primary = Color(0xFF1074DC);
+  // static const Color primary = AppColors.primaryColor;
+  static const Color primary = AppColors.primaryColor;
 
+  // Color get background =>
+  // isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
   Color get background =>
-      isDark ? const Color(0xFF0A0F1A) : const Color(0xFFF6F9FE);
-  Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
+      isDark ? AppColors.darkBg : AppColors.lightSurface;
+  // Color get card => isDark ? const Color(0xFF131C2B) : Colors.white;
+  Color get card => isDark ? AppColors.darkCard : AppColors.lightBackground;
+  // Color get border =>
+  // isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
   Color get border =>
-      isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-  Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
-  Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+      isDark ? AppColors.darkBorder : AppColors.lightBorder;
+  // Color get title => isDark ? Colors.white : const Color(0xFF0B2253);
+  Color get title => isDark ? AppColors.darkText : AppColors.lightText;
+  // Color get muted => isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+  Color get muted => isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 }

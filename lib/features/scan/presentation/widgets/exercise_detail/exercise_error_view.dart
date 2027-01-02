@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -54,7 +55,7 @@ class ExerciseErrorView extends StatelessWidget {
                       child: Icon(
                         Icons.wifi_off_rounded,
                         size: 34.r,
-                        color: ExerciseDetailColors.primary,
+                        color: AppColors.accent,
                       ),
                     ),
                     SizedBox(height: 16.h),
@@ -86,7 +87,7 @@ class ExerciseErrorView extends StatelessWidget {
                       label: const Text('Try Again'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ExerciseDetailColors.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onPrimary,
                         elevation: 0,
                         padding: EdgeInsets.symmetric(
                           horizontal: 26.w,

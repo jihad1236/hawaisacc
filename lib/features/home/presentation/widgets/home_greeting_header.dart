@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -28,7 +29,7 @@ class HomeGreetingHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 24.sp,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : const Color(0xFF111111),
+              color: isDark ? AppColors.darkText : AppColors.lightText,
               letterSpacing: -0.4,
               height: 1.2,
             ),
@@ -40,7 +41,7 @@ class HomeGreetingHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 15.sp,
             fontWeight: FontWeight.w400,
-            color: isDark ? const Color(0xFFA0A0A0) : const Color(0xFF6B7280),
+            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSubtle,
             letterSpacing: -0.2,
             height: 1.3,
           ),

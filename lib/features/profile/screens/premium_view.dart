@@ -75,7 +75,7 @@ class PremiumView extends StatelessWidget {
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryColor,
+              color: AppColors.accent,
             ),
           ),
         ),
@@ -116,7 +116,7 @@ class PremiumView extends StatelessWidget {
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.blackColor,
+              color: AppColors.onPrimary,
             ),
           ),
         ),
@@ -148,7 +148,7 @@ class PremiumView extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 7.h),
       child: Row(
         children: [
-          Icon(Icons.check, color: AppColors.primaryColor, size: 20.sp),
+          Icon(Icons.check, color: AppColors.accent, size: 20.sp),
           SizedBox(width: 14.w),
           Expanded(
             child: Text(
@@ -230,7 +230,9 @@ class PremiumView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.blackColor,
+                          color: isSelected
+                              ? AppColors.onPrimary
+                              : AppColors.blackColor,
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -262,7 +264,7 @@ class PremiumView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 22.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryColor,
+                        color: AppColors.accent,
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -369,7 +371,7 @@ class PremiumView extends StatelessWidget {
                 ),
                 Text(
                   '  •  ',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.grey),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.grey),
                 ),
                 Text(
                   'Terms of Service',
@@ -380,7 +382,7 @@ class PremiumView extends StatelessWidget {
                 ),
                 Text(
                   '  •  ',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.grey),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.grey),
                 ),
                 Text(
                   'Privacy Policy',

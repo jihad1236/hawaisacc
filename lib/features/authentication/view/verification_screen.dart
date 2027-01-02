@@ -152,7 +152,7 @@ class VerificationView extends StatelessWidget {
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.r),
             borderSide: BorderSide(
-              color: isFilled ? AppColors.primaryColor : Colors.grey.shade300,
+              color: isFilled ? AppColors.primaryColor : AppColors.lightBorder,
               width: 1.5,
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,6 +16,6 @@ TextStyle getTextStyle({
     height: lineHeight != null && fontSize != null
         ? lineHeight / fontSize
         : 21.0 / 14.0,
-    color: color ?? Colors.black,
+    color: color ?? AppColors.pureBlack,
   );
 }

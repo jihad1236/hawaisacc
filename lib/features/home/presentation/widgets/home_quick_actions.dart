@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -15,7 +16,7 @@ class HomeQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navyColor = isDark ? Colors.white : const Color(0xFF0B2253);
+    final navyColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,12 +109,12 @@ class _FitnessExploreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightPanel;
+    final titleColor = AppColors.onPanel;
     final subtitleColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.onPanelMuted;
 
     return Material(
       color: cardColor,
@@ -129,7 +130,7 @@ class _FitnessExploreCard extends StatelessWidget {
             boxShadow: [
               if (!isDark)
                 BoxShadow(
-                  color: const Color(0xFF1074DC).withValues(alpha: 0.05),
+                  color: AppColors.primaryColor.withValues(alpha: 0.05),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -141,7 +142,7 @@ class _FitnessExploreCard extends StatelessWidget {
                 width: 44.w,
                 child: Icon(
                   icon,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.primaryColor,
                   size: 32.sp,
                 ),
               ),
@@ -175,14 +176,12 @@ class _FitnessExploreCard extends StatelessWidget {
                 width: 34.w,
                 height: 34.w,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFE0EEFC),
+                  color: AppColors.darkBorder,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFF1074DC),
+                  color: AppColors.primaryColor,
                   size: 20.sp,
                 ),
               ),
@@ -202,12 +201,12 @@ class _RecommendedPlansCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = isDark ? const Color(0xFF131C2B) : const Color(0xFFEFF5FC);
+    final cardColor = isDark ? AppColors.darkCard : AppColors.lightPanel;
     final borderColor =
-        isDark ? const Color(0xFF23324B) : const Color(0xFFDCE8F8);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B2253);
+        isDark ? AppColors.darkBorder : AppColors.lightPanel;
+    final titleColor = AppColors.onPanel;
     final bodyColor =
-        isDark ? const Color(0xFF9FB0CA) : const Color(0xFF475B7D);
+        isDark ? AppColors.darkTextMuted : AppColors.onPanelMuted;
 
     return Container(
       width: double.infinity,
@@ -219,7 +218,7 @@ class _RecommendedPlansCard extends StatelessWidget {
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: const Color(0xFF1074DC).withValues(alpha: 0.06),
+              color: AppColors.primaryColor.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 5),
             ),
@@ -235,7 +234,7 @@ class _RecommendedPlansCard extends StatelessWidget {
               child: Icon(
                 Icons.fitness_center_rounded,
                 size: 62.sp,
-                color: const Color(0xFF1074DC).withValues(alpha: 0.16),
+                color: AppColors.primaryColor.withValues(alpha: 0.16),
               ),
             ),
           ),
@@ -245,9 +244,7 @@ class _RecommendedPlansCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E2D45)
-                      : const Color(0xFFDAEAFB),
+                  color: AppColors.darkBorder,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Row(
@@ -256,7 +253,7 @@ class _RecommendedPlansCard extends StatelessWidget {
                     Icon(
                       Icons.star_rounded,
                       size: 14.sp,
-                      color: const Color(0xFF1074DC),
+                      color: AppColors.primaryColor,
                     ),
                     SizedBox(width: 4.w),
                     Text(
@@ -264,7 +261,7 @@ class _RecommendedPlansCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1074DC),
+                        color: AppColors.primaryColor,
                       ),
                     ),
                   ],

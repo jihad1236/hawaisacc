@@ -1,3 +1,4 @@
+import 'package:hawiisaac/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -33,7 +34,7 @@ class ExerciseSectionCard extends StatelessWidget {
             ? null
             : [
                 BoxShadow(
-                  color: const Color(0xFF0B2253).withValues(alpha: 0.05),
+                  color: AppColors.lightPanel.withValues(alpha: 0.05),
                   blurRadius: 14,
                   offset: const Offset(0, 5),
                 ),
@@ -55,7 +56,7 @@ class ExerciseSectionCard extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: 17.sp,
-                    color: ExerciseDetailColors.primary,
+                    color: AppColors.accent,
                   ),
                 ),
                 SizedBox(width: 10.w),
